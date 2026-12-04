@@ -14,7 +14,7 @@ class RecordingErrorReporter implements ErrorReporter {
 
 /// The demo room as an entity, for use-case and bloc tests.
 Future<Room> demoRoom() async =>
-    (await const DemoRoomDataSource().read('demo')).toEntity();
+    (await const DemoRoomDataSource().read('demo_one_lamp')).toEntity();
 
 T okValue<T>(Result<T> r) =>
     r.when(ok: (v) => v, err: (f) => throw StateError('expected Ok, got $f'));

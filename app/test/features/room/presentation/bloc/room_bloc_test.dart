@@ -10,6 +10,7 @@ import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../helpers/fakes.dart';
 
@@ -26,7 +27,7 @@ void main() {
 
   RoomBloc build() => RoomBloc(
     repository: repo,
-    check: RunRoomCheck(),
+    check: const RunRoomCheck(CircuitSimulator()),
     flipSwitch: FlipSwitch(),
   );
 
@@ -40,8 +41,16 @@ void main() {
       bloc.add(const SwitchFlipped('s1'));
     },
     expect: () => [
-      isA<RoomReady>().having((s) => s.check.loadsOn['lamp1'], 'lamp', false),
-      isA<RoomReady>().having((s) => s.check.loadsOn['lamp1'], 'lamp', true),
+      isA<RoomReady>().having(
+        (s) => s.check.loads['lamp1'],
+        'lamp',
+        LoadState.off,
+      ),
+      isA<RoomReady>().having(
+        (s) => s.check.loads['lamp1'],
+        'lamp',
+        LoadState.bright,
+      ),
     ],
   );
 

@@ -15,7 +15,7 @@ Ohmly is a Flutter puzzle game that teaches practical house wiring to ITI, diplo
 ## Run the engine tests
 
 ```sh
-dart pub get
+flutter pub get          # the workspace includes the app, so use flutter
 cd packages/ohmly_domain && dart test
 ```
 

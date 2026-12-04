@@ -35,3 +35,6 @@ One `lib/main.dart`. `flutter run --flavor dev`, `flutter build appbundle --flav
 - Domain: `cd packages/ohmly_domain && dart test`
 - App: `cd app && flutter test`. Mirror `lib/` under `test/`; shared fakes in `test/helpers/`. Use cases and repositories get unit tests, blocs get `bloc_test`, view widgets get widget tests with `MockBloc`.
 - Before committing: `dart format .`, `dart analyze --fatal-infos packages`, `flutter analyze --fatal-infos` in `app/`.
+
+## Handing work to Dev
+Until the GitHub repo is reachable, every iteration ends with a NEW tar.gz plus a `ohmly-v<old>-to-v<new>.patch` of the new commits (Dev applies it with git am or git apply to see diffs) in the project's `code/` folder, named `ohmly-v<commit count>-<topic>.tar.gz` (for example `ohmly-v8-simulator.tar.gz`), with git history, no `.dart_tool`/`build`. Never reuse a name. Update `code/commit-messages.md` too.

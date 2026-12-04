@@ -1,14 +1,17 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/room/presentation/screen/room_list_screen.dart';
 import '../../features/room/presentation/screen/room_screen.dart';
 import 'routes.dart';
 
-/// Routes. Town, street, notebook and settings join as their features land.
-final appRouter = GoRouter(
+/// Routes. Town, street, notebook and settings join as their features land;
+/// until the town exists, home is the plain room list. A new router per
+/// app instance, so tests never share navigation state.
+GoRouter createAppRouter() => GoRouter(
   routes: [
     GoRoute(
       path: Routes.home,
-      redirect: (context, state) => Routes.roomFor('demo_one_lamp'),
+      builder: (context, state) => const RoomListScreen(),
     ),
     GoRoute(
       path: Routes.room,

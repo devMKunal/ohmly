@@ -32,5 +32,8 @@ abstract final class AppSizes {
   static const screwDiameter = 56.0;
 
   static const gutter = 16.0;
+
+  /// Placeholder lamp icon until the painted room lands.
+  static const lampIcon = 72.0;
   static const radius = 8.0;
 }

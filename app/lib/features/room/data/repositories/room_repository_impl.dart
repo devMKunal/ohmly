@@ -11,6 +11,12 @@ class RoomRepositoryImpl implements RoomRepository {
   final ErrorReporter _reporter;
 
   @override
+  Future<Result<List<Room>>> loadAll() => guard(
+    () async => [for (final m in await _source.readAll()) m.toEntity()],
+    reporter: _reporter,
+  );
+
+  @override
   Future<Result<Room>> load(String roomId) => guard(
     () async => (await _source.read(roomId)).toEntity(),
     reporter: _reporter,

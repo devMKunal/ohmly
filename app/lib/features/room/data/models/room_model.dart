@@ -8,6 +8,7 @@ import '../../domain/entities/room.dart';
 class RoomModel {
   const RoomModel({
     required this.id,
+    required this.title,
     required this.fittings,
     required this.given,
   });
@@ -21,6 +22,7 @@ class RoomModel {
           .cast<List<Object?>>();
       return RoomModel(
         id: json['id']! as String,
+        title: (json['title'] as String?) ?? json['id']! as String,
         fittings: [
           for (final f in fittings)
             (
@@ -37,6 +39,9 @@ class RoomModel {
   }
 
   final String id;
+
+  /// Shown in lists. Level files will hold an l10n key here.
+  final String title;
   final List<({String id, String kind, String at})> fittings;
   final List<(String, String)> given;
 
@@ -45,6 +50,7 @@ class RoomModel {
     try {
       return Room(
         id: id,
+        title: title,
         fittings: [
           for (final f in fittings)
             Fitting(id: f.id, kind: FittingKinds.of(f.kind), anchor: f.at),

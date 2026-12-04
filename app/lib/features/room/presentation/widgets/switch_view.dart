@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants/app_strings.dart';
+
 /// Placeholder wall switch: tap to flip.
 class SwitchView extends StatelessWidget {
   const SwitchView({
@@ -17,7 +19,7 @@ class SwitchView extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilledButton.tonal(
       onPressed: onTap,
-      child: Text('$label: ${state == 0 ? 'OFF' : 'ON'}'),
+      child: Text('$label: ${state == 0 ? AppStrings.off : AppStrings.on}'),
     );
   }
 }

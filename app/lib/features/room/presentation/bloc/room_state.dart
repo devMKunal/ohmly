@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/room.dart';
-import '../../domain/entities/room_check.dart';
 
 sealed class RoomState extends Equatable {
   const RoomState();
@@ -24,7 +24,7 @@ final class RoomReady extends RoomState {
 
   final Room room;
   final Map<String, int> switchStates;
-  final RoomCheck check;
+  final SimResult check;
 
   @override
   List<Object?> get props => [room, switchStates, check];

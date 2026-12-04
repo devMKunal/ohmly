@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/di/injector.dart';
 import '../bloc/room_bloc.dart';
 import '../bloc/room_event.dart';
+import '../widgets/room_title.dart';
 import '../widgets/room_view.dart';
 
 /// Route entry: creates the bloc and hands it to [RoomView]. The only place
@@ -17,7 +18,10 @@ class RoomScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<RoomBloc>()..add(RoomStarted(roomId)),
-      child: const Scaffold(body: SafeArea(child: RoomView())),
+      child: Scaffold(
+        appBar: AppBar(title: const RoomTitle()),
+        body: const SafeArea(child: RoomView()),
+      ),
     );
   }
 }

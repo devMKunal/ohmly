@@ -20,9 +20,22 @@ void main() {
 
   test('maps the data source model to a Room', () async {
     final repo = RoomRepositoryImpl(const DemoRoomDataSource(), reporter);
-    final room = okValue(await repo.load('demo'));
+    final room = okValue(await repo.load('demo_one_lamp'));
     expect(room.fittings.map((f) => f.id), ['db', 's1', 'lamp1']);
     expect(room.wiring.given, hasLength(3));
+  });
+
+  test('loadAll returns every demo room with titles', () async {
+    final repo = RoomRepositoryImpl(const DemoRoomDataSource(), reporter);
+    final rooms = okValue(await repo.loadAll());
+    expect(rooms.first.id, 'demo_one_lamp');
+    expect(rooms.map((r) => r.title), everyElement(isNotEmpty));
+  });
+
+  test('an unknown demo id is a ContentFailure', () async {
+    final repo = RoomRepositoryImpl(const DemoRoomDataSource(), reporter);
+    final r = await repo.load('nope');
+    expect((r as Err<Room>).failure, isA<ContentFailure>());
   });
 
   test('a missing room becomes a ContentFailure, not reported', () async {

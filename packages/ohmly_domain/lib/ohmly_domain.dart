@@ -8,3 +8,6 @@ export 'src/model/fitting_kind.dart';
 export 'src/model/terminal.dart';
 export 'src/model/wire.dart';
 export 'src/model/wiring.dart';
+export 'src/sim/circuit_simulator.dart';
+export 'src/sim/nodal_solver.dart';
+export 'src/sim/sim_result.dart';

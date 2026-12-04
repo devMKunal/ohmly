@@ -6,14 +6,14 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 import '../../../helpers/fakes.dart';
 
 void main() {
-  final check = RunRoomCheck();
+  const check = RunRoomCheck(CircuitSimulator());
   final flip = FlipSwitch();
 
   group('RunRoomCheck', () {
     test('lamp follows the switch', () async {
       final room = await demoRoom();
-      expect(check(room, {'s1': 0}).loadsOn['lamp1'], isFalse);
-      expect(check(room, {'s1': 1}).loadsOn['lamp1'], isTrue);
+      expect(check(room, {'s1': 0}).loads['lamp1'], LoadState.off);
+      expect(check(room, {'s1': 1}).loads['lamp1'], LoadState.bright);
     });
 
     test('a short trips the MCB and turns every load off', () async {
@@ -23,8 +23,22 @@ void main() {
       );
       final result = check(shorted, {'s1': 1});
       expect(result.mcbTripped, isTrue);
-      expect(result.loadsOn['lamp1'], isFalse);
+      expect(result.isOn('lamp1'), isFalse);
     });
+  });
+
+  test('RunRoomCheck reports a switch on the neutral', () async {
+    final room = await demoRoom();
+    final unsafe = room.copyWith(
+      wiring: Wiring(
+        given: [
+          Wire.parse('db.P', 'lamp1.L'),
+          Wire.parse('lamp1.N', 's1.A'),
+          Wire.parse('s1.B', 'db.N'),
+        ],
+      ),
+    );
+    expect(check(unsafe, {'s1': 0}).warnings, [const SwitchOnNeutral('lamp1')]);
   });
 
   group('FlipSwitch', () {

@@ -15,18 +15,31 @@ void bootstrap(Flavor flavor) {
   runApp(OhmlyApp(flavor: flavor));
 }
 
-class OhmlyApp extends StatelessWidget {
+class OhmlyApp extends StatefulWidget {
   const OhmlyApp({super.key, required this.flavor});
 
   final Flavor flavor;
 
   @override
+  State<OhmlyApp> createState() => _OhmlyAppState();
+}
+
+class _OhmlyAppState extends State<OhmlyApp> {
+  late final _router = createAppRouter();
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: flavor.appName,
-      debugShowCheckedModeBanner: flavor == Flavor.dev,
+      title: widget.flavor.appName,
+      debugShowCheckedModeBanner: widget.flavor == Flavor.dev,
       theme: AppTheme.dusk,
-      routerConfig: appRouter,
+      routerConfig: _router,
     );
   }
 }

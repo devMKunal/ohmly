@@ -1,11 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:ohmly_domain/ohmly_domain.dart';
+
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/app_strings.dart';
 import '../bloc/room_bloc.dart';
 import '../bloc/room_event.dart';
 import '../bloc/room_state.dart';
 import 'lamp_view.dart';
+import 'room_alert.dart';
 import 'switch_view.dart';
 
 /// Draws whatever [RoomBloc] above it says. No DI, so widget tests can
@@ -23,20 +27,31 @@ class RoomView extends StatelessWidget {
           child: Text(failure.messageKey),
         ),
         RoomReady(:final room, :final switchStates, :final check) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: AppSizes.gutter * 1.5,
-            children: [
-              for (final load in room.loads)
-                LampView(label: load.id, on: check.loadsOn[load.id] ?? false),
-              for (final s in room.switches)
-                SwitchView(
-                  label: s.id,
-                  state: switchStates[s.id] ?? 0,
-                  onTap: () =>
-                      context.read<RoomBloc>().add(SwitchFlipped(s.id)),
-                ),
-            ],
+          // Scrolls on short screens instead of overflowing.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSizes.gutter),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSizes.gutter * 1.5,
+              children: [
+                for (final load in room.loads)
+                  LampView(
+                    label: load.id,
+                    state: check.loads[load.id] ?? LoadState.off,
+                  ),
+                for (final s in room.switches)
+                  SwitchView(
+                    label: s.id,
+                    state: switchStates[s.id] ?? 0,
+                    onTap: () =>
+                        context.read<RoomBloc>().add(SwitchFlipped(s.id)),
+                  ),
+                if (check.mcbTripped)
+                  const RoomAlert(message: AppStrings.mcbTripped),
+                if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
+                  const RoomAlert(message: AppStrings.switchOnNeutral),
+              ],
+            ),
           ),
         ),
       },
