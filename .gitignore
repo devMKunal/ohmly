@@ -13,4 +13,3 @@ coverage/
 **/android/app/*.jks
 **/google-services.json
 **/GoogleService-Info.plist
-*.lock
