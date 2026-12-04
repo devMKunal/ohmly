@@ -1,0 +1,36 @@
+/// Game rules and limits from the design doc. Change them here only.
+abstract final class GameRules {
+  static const chapters = 9;
+  static const levelsPerChapter = 8;
+
+  /// A chapter opens when the previous one has this many levels solved.
+  static const levelsToUnlockNextChapter = 6;
+
+  static const freeHintsPerDay = 3;
+
+  /// Skip is offered (ad or Pro) after this many failed Tests on a level.
+  static const failedTestsBeforeSkip = 3;
+
+  static const bulbsPerLevel = 3;
+}
+
+/// Timings shared by animations; reduced motion skips them.
+abstract final class AppDurations {
+  static const snap = Duration(milliseconds: 120);
+  static const bulbClickOn = Duration(milliseconds: 350);
+  static const bulbFlight = Duration(milliseconds: 900);
+  static const pageTransition = Duration(milliseconds: 250);
+  static const adLoadTimeout = Duration(seconds: 5);
+}
+
+/// Sizes from the design doc and Android touch guidelines.
+abstract final class AppSizes {
+  /// Smallest tap target anywhere.
+  static const minTapTarget = 48.0;
+
+  /// Screws in the fitting close-up (about 12 mm on screen).
+  static const screwDiameter = 56.0;
+
+  static const gutter = 16.0;
+  static const radius = 8.0;
+}

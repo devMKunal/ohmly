@@ -1,0 +1,10 @@
+name: ohmly_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - app
+  - packages/ohmly_domain
+  - packages/ohmly_tools

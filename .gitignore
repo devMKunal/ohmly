@@ -1,0 +1,16 @@
+.dart_tool/
+.packages
+build/
+pubspec_overrides.yaml
+coverage/
+.idea/
+.vscode/*
+!.vscode/launch.json
+*.iml
+.DS_Store
+.fvm/flutter_sdk
+**/android/key.properties
+**/android/app/*.jks
+**/google-services.json
+**/GoogleService-Info.plist
+*.lock
