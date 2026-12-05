@@ -9,6 +9,26 @@ abstract final class OhmlyColors {
   static const fail = Color(0xFFC2560F);
 }
 
+/// Glass rating bulb (design canvas, "Bulb reward"). Lit = amber glass
+/// with a glowing filament; unlit = clear glass.
+abstract final class BulbColors {
+  static const halo = Color(0xFFFFD978);
+  static const clearCore = Color(0xFFE9EDF5);
+  static const clearMid = Color(0x8CB9C1D3);
+  static const clearEdge = Color(0x807E88A3);
+  static const clearLine = Color(0xFF8F98B3);
+  static const litCore = Color(0xFFFFFBEA);
+  static const litMid = Color(0xFFFFE08A);
+  static const litLine = OhmlyColors.lamp;
+  static const litLeads = Color(0xFFC9772E);
+  static const litFilament = Color(0xFFFF8A00);
+  static const highlight = Color(0xCCFFFFFF);
+  static const brassDark = Color(0xFF8A6A1E);
+  static const brassLight = Color(0xFFE9C46A);
+  static const brassRing = Color(0xFF7A5A1A);
+  static const tip = Color(0xFF3B3A3A);
+}
+
 abstract final class AppTheme {
   /// Game screens are always at dusk.
   static final dusk = ThemeData(

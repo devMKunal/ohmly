@@ -3,9 +3,9 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'glass_bulb.dart';
 
-/// The 3 glass bulbs with a label under each, so they never rely on colour.
+/// The 3 glass bulbs (design canvas, "Bulb reward") with a label under each, so they never rely on colour.
 class BulbsRow extends StatelessWidget {
   const BulbsRow({super.key, required this.bulbs});
 
@@ -15,21 +15,35 @@ class BulbsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       spacing: AppSizes.gutter,
       children: [
-        _Bulb(lit: bulbs.solved, label: AppStrings.solved),
-        _Bulb(lit: bulbs.withinPar, label: AppStrings.withinPar),
-        _Bulb(lit: bulbs.noHints, label: AppStrings.noHints),
+        _Bulb(
+          lit: bulbs.solved,
+          label: AppStrings.solved,
+          width: AppSizes.bulbWidth,
+        ),
+        _Bulb(
+          lit: bulbs.withinPar,
+          label: AppStrings.withinPar,
+          width: AppSizes.bulbWidthCentre,
+        ),
+        _Bulb(
+          lit: bulbs.noHints,
+          label: AppStrings.noHints,
+          width: AppSizes.bulbWidth,
+        ),
       ],
     );
   }
 }
 
 class _Bulb extends StatelessWidget {
-  const _Bulb({required this.lit, required this.label});
+  const _Bulb({required this.lit, required this.label, required this.width});
 
   final bool lit;
   final String label;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +53,7 @@ class _Bulb extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            lit ? Icons.lightbulb : Icons.lightbulb_outline,
-            color: lit ? OhmlyColors.lamp : Colors.white38,
-          ),
+          GlassBulb(lit: lit, width: width),
           Text(label, style: Theme.of(context).textTheme.labelSmall),
         ],
       ),

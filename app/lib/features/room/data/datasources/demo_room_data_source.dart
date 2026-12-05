@@ -58,7 +58,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_switch_on_neutral',
-      'title': 'Switch on the neutral (unsafe)',
+      'title': 'Faulty: switch on the neutral',
       'fittings': [_db, _sp('s1'), _lamp('lamp1')],
       'given': [
         ['db.P', 'lamp1.L'],
@@ -74,7 +74,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_short',
-      'title': 'Switch across the supply (MCB trips)',
+      'title': 'Faulty: switch across the supply',
       'fittings': [_db, _sp('s1'), _lamp('lamp1')],
       'given': [
         ['db.P', 'lamp1.L'],
