@@ -17,19 +17,23 @@ final class LevelIssue {
 /// The design doc's level checks, run in CI over every level file:
 /// it has tests, the given wiring does not already pass, the solver's
 /// wiring passes with exactly the stated par, and the lane router lays
-/// that wiring with no crossing.
+/// that wiring with no crossing. A level with a walk must also visit every
+/// case's switch positions on the walk, and the solver's wiring must pass
+/// the walk, so the walker and the results list can never disagree.
 final class LevelChecker {
   const LevelChecker({
     this.solver = const ParSolver(),
     this.walkTest = const LevelWalkTest(),
     this.router = const LaneRouter(),
     this.laneSpacing = 0.05,
+    this.walkRunner = const WalkRunner(),
   });
 
   final ParSolver solver;
   final LevelWalkTest walkTest;
   final LaneRouter router;
   final double laneSpacing;
+  final WalkRunner walkRunner;
 
   /// Every issue in [level]; empty when it is fine.
   List<LevelIssue> check(Level level) {
@@ -56,8 +60,49 @@ final class LevelChecker {
           issues.add(issue('par is ${level.par} but the solver needs $par'));
         }
         issues.addAll(_checkLanes(level, wiring, issue));
+        issues.addAll(_checkWalk(level, wiring, givenReport, issue));
     }
     return issues;
+  }
+
+  List<LevelIssue> _checkWalk(
+    Level level,
+    Wiring solution,
+    TestReport cases,
+    LevelIssue Function(String) issue,
+  ) {
+    final walk = level.walk;
+    if (walk == null) return const [];
+    WalkReport play(Wiring wiring) => walkRunner.run(
+      fittings: level.fittings,
+      wiring: wiring,
+      walk: walk,
+      scenarios: level.scenarios,
+      toggles: level.toggles,
+      safety: level.safety,
+    );
+    String key(Map<String, int> positions) => (positions.keys.toList()..sort())
+        .map((id) => '$id=${positions[id]}')
+        .join(',');
+    final switches = [
+      for (final f in level.fittings)
+        if (f.kind.isSwitch) f.id,
+    ];
+    final visited = {
+      for (final s in play(level.given).steps) key(s.moment.switches),
+    };
+    final missed = {
+      for (final c in cases.cases)
+        if (key({for (final id in switches) id: c.scenario.switches[id] ?? 0})
+            case final k when !visited.contains(k))
+          k,
+    };
+    return [
+      if (missed.isNotEmpty)
+        issue('the walk never reaches ${missed.join('; ')}'),
+      if (play(solution).firstFailure case final step?)
+        issue('the solver\'s wiring fails the walk at step $step'),
+    ];
   }
 
   List<LevelIssue> _checkLanes(

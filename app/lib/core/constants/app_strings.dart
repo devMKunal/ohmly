@@ -63,4 +63,33 @@ abstract final class AppStrings {
   static const saveFailed = 'Could not save this result on the phone.';
   static const on = 'ON';
   static const off = 'OFF';
+
+  /// Walk · Test walk (design canvas "Test results with walk"). The
+  /// walker's name comes from the design.
+  static const walker = 'Ravi';
+  static const skipWalk = 'Skip';
+  static const results = 'Results';
+  static const passedOf = 'passed';
+  static const tapToReplay =
+      'Tap a failed row to replay it slowly with the path current took.';
+  static const replayAgain = 'Replay again';
+  static const closeReplay = 'Back to the room';
+  static const replaying = 'Replay';
+  static const theLamp = 'The lamp';
+  static const lamp = 'Lamp';
+  static const start = 'Start';
+  static const notReached = 'not reached';
+  static String walkStep(int step, int of) => 'Walk step $step of $of';
+  static String walkComesIn(String name) => '$name comes in.';
+  static String walkFlips(String name, String sw) => '$name flips $sw.';
+  static String flipRow(String sw) => 'Flip $sw';
+  static String shouldBe(String load, String state) =>
+      '$load should be $state.';
+  static String stayed(String load, String state) => '$load stayed $state.';
+  static const tripped = 'The MCB tripped: the switch joined phase to neutral.';
+  static const trippedAtStart =
+      'The MCB tripped as soon as the power came on: phase is joined to '
+      'neutral.';
+  static const mcbShort = 'MCB tripped';
+  static const walkPassed = 'Every step works.';
 }

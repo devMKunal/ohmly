@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 470" width="358" height="470">
-<!-- Ohmly scene stairwell_a2 (design canvas WireA2). 100 units = 1 m; fittings, wires, lamp glow and the dusk dim are drawn in code. -->
+<!-- Ohmly scene stairwell_a2 (design canvas WireA2). 100 units = 1 m; fittings, wires, lamp glow, the dusk dim and the walker are drawn in code. -->
 <defs>
 <linearGradient id="wl2" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stop-color="#EDE3D1"/>
@@ -57,20 +57,4 @@
 <path d="M333 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
 <path d="M351 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
 <path d="M116 428 V352.9" stroke="#4A3526" stroke-width="6"/>
-<g transform="translate(600 0) scale(-1 1)">
-<path d="M296 225.45999999999998 L290 253 L294 269" stroke="#24566A" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M297 259 L298 292.5 L294 322" stroke="#2E3139" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M288 326 h16 v-4 h-13z" fill="#3A2A1E"/>
-<path d="M303 259 L320.4 292.5 L316 322" stroke="#3B3F4A" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M310 326 h17 v-4 h-14z" fill="#3A2A1E"/>
-<path d="M287 219.45999999999998 Q300 213.45999999999998 312 219.45999999999998 L315 279 Q300 283 285 279 Z" fill="#B5562E"/>
-<path d="M302 219.45999999999998 V239.45999999999998" stroke="#24566A" stroke-width="1.5"/>
-<rect x="296.5" y="210.39" width="8" height="9" fill="#A86B4A"/>
-<ellipse cx="301" cy="203.39" rx="8.2" ry="9.6" fill="#A86B4A"/>
-<path d="M292 202.39 Q292 191.39 302 192.39 Q310 193.39 309 199.39 Q302 196.39 297 200.39 Q296 208.39 293 208.39 Z" fill="#1C1717"/>
-<circle cx="305.5" cy="202.39" r="1" fill="#1C1717"/>
-<path d="M309 204.39 l1.8 2 l-2 0.6" stroke="#A86B4A" stroke-width="1.2" fill="#A86B4A"/>
-<path d="M305 225.45999999999998 L314 246" stroke="#B5562E" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M314 246 L320 243" stroke="#A86B4A" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
 </svg>

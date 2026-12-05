@@ -7,6 +7,7 @@ abstract final class OhmlyColors {
   static const lamp = Color(0xFFF2A93B);
   static const pass = Color(0xFF2563A8);
   static const fail = Color(0xFFC2560F);
+  static const white = Color(0xFFFFFFFF);
 }
 
 /// Glass rating bulb (design canvas, "Bulb reward"). Lit = amber glass
@@ -101,6 +102,36 @@ abstract final class SceneColors {
   static const rockerPressed = Color(0xFFD6D0C3);
   static const flipButton = Color(0xEB1B2340);
   static const flipIdle = Color(0x669AA1B2);
+
+  /// The room after an MCB trip: darker than the dusk wash.
+  static const tripped = Color(0x991B2340);
+
+  /// MCB lever on the DB (design canvas WireA2) and its slot.
+  static const mcbLever = OhmlyColors.pass;
+
+  /// The short path flashing and the spark at the short.
+  static const shortFlash = OhmlyColors.fail;
+  static const sparkCore = Color(0xFFFFFBEA);
+  static const sparkRay = OhmlyColors.lamp;
+}
+
+/// The walker figure (design canvas WireA2).
+abstract final class WalkerColors {
+  static const skin = Color(0xFFA86B4A);
+  static const hair = Color(0xFF1C1717);
+  static const kurta = Color(0xFFB5562E);
+  static const sleeveBack = Color(0xFF24566A);
+  static const trousersBack = Color(0xFF2E3139);
+  static const trousersFront = Color(0xFF3B3F4A);
+  static const shoe = Color(0xFF3A2A1E);
+}
+
+/// The Walk · Test results list (design canvas "Test results with walk").
+abstract final class ResultColors {
+  static const card = Color(0xFF26305A);
+  static const failCard = Color(0x33C2560F);
+  static const border = Color(0xFF3A4570);
+  static const muted = Color(0xFFC9CDDB);
 }
 
 abstract final class AppTheme {

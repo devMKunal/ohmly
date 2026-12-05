@@ -8,7 +8,17 @@ import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
+import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
+import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
+import 'package:ohmly/features/room/domain/usecases/route_room.dart';
+import 'package:ohmly/features/room/domain/usecases/run_walk.dart';
+import 'package:ohmly/features/room/presentation/widgets/fitting_chips.dart';
+import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_view.dart';
+import 'package:ohmly/features/room/presentation/widgets/short_flash.dart';
+import 'package:ohmly/features/room/presentation/widgets/walk/replay_stage.dart';
+import 'package:ohmly/features/room/presentation/widgets/walk/walk_stage.dart';
+import 'package:ohmly/features/room/presentation/widgets/walk_results_panel.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../helpers/fakes.dart';
@@ -181,5 +191,108 @@ void main() {
     await pump(tester);
     await tester.ensureVisible(find.text(AppStrings.lampPolaritySwapped));
     expect(find.text(AppStrings.lampPolaritySwapped), findsOneWidget);
+  });
+
+  group('walk', () {
+    Future<RoomReady> tested(List<Wire> placed) async {
+      final room = paintedStairs(placed: placed);
+      final states = {for (final s in room.switches) s.id: 0};
+      return RoomReady(
+        room: room,
+        switchStates: states,
+        check: const CircuitSimulator().simulate(
+          fittings: room.fittings,
+          wiring: room.wiring,
+          switchStates: states,
+        ),
+        report: const ScenarioRunner().run(
+          fittings: room.fittings,
+          wiring: room.wiring,
+          toggles: room.toggles,
+          safety: room.safety,
+        ),
+        walk: const RunWalk(WalkRunner())(room),
+        layout: const RouteRoom(LaneRouter())(room),
+      );
+    }
+
+    testWidgets('while walking: the walk plays, controls and results wait', (
+      tester,
+    ) async {
+      final state = (await tested(stairsOneTraveller))
+          .copyWith(walkPlaying: true);
+      when(() => bloc.state).thenReturn(state);
+      await pump(tester);
+      expect(find.byType(WalkStage), findsOneWidget);
+      expect(find.text(AppStrings.walkTest), findsNothing);
+      expect(find.byType(WalkResultsPanel), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('walk-skip')));
+      verify(() => bloc.add(const WalkFinished())).called(1);
+      await tester.pump(const Duration(seconds: 30));
+    });
+
+    testWidgets('after the walk: one row per step, a failed row replays', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(await tested(stairsOneTraveller));
+      await pump(tester);
+      expect(find.byType(WalkStage), findsNothing);
+      final row = find.byKey(const ValueKey('walk-row-3'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      verify(() => bloc.add(const ReplayRequested(3))).called(1);
+    });
+
+    testWidgets('a replay takes the room\'s place until closed', (
+      tester,
+    ) async {
+      final state = await tested(stairsOneTraveller);
+      when(() => bloc.state).thenReturn(
+        state.copyWith(
+          replay: () => const BuildReplay(MomentTracer())(
+            state.room,
+            index: 3,
+            walk: state.walk,
+          ),
+        ),
+      );
+      await pump(tester);
+      expect(find.byType(ReplayStage), findsOneWidget);
+      expect(find.byType(FittingChips), findsNothing);
+      final close = find.byKey(const ValueKey('replay-close'));
+      await tester.ensureVisible(close);
+      await tester.tap(close);
+      verify(() => bloc.add(const ReplayClosed())).called(1);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
+    testWidgets('a tripped room drops the MCB lever and flashes the short', (
+      tester,
+    ) async {
+      final room = paintedStairs(placed: stairsShort);
+      const states = {'s1': 1, 's2': 0};
+      when(() => bloc.state).thenReturn(
+        RoomReady(
+          room: room,
+          switchStates: states,
+          check: const CircuitSimulator().simulate(
+            fittings: room.fittings,
+            wiring: room.wiring,
+            switchStates: states,
+          ),
+          short: const FindShortPath(ShortPath())(room, states),
+          layout: const RouteRoom(LaneRouter())(room),
+        ),
+      );
+      await pump(tester);
+      expect(tester.widget<McbLever>(find.byType(McbLever)).tripped, isTrue);
+      expect(find.byType(ShortFlash), findsOneWidget);
+      expect(
+        tester.widget<RoomSceneView>(find.byType(RoomSceneView)).sparkAt,
+        's1',
+      );
+      await tester.pump(const Duration(seconds: 1));
+    });
   });
 }

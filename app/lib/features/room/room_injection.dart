@@ -10,11 +10,14 @@ import 'data/datasources/room_data_source.dart';
 import 'data/repositories/room_repository_impl.dart';
 import 'domain/repositories/room_repository.dart';
 import 'domain/usecases/apply_saved_wires.dart';
+import 'domain/usecases/build_replay.dart';
+import 'domain/usecases/find_short_path.dart';
 import 'domain/usecases/flip_switch.dart';
 import 'domain/usecases/pick_screw.dart';
 import 'domain/usecases/rate_room.dart';
 import 'domain/usecases/route_room.dart';
 import 'domain/usecases/run_room_check.dart';
+import 'domain/usecases/run_walk.dart';
 import 'domain/usecases/run_walk_test.dart';
 import 'domain/usecases/trace_current.dart';
 import 'domain/usecases/undo_wire.dart';
@@ -41,6 +44,14 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton(() => RunRoomCheck(di()))
     ..registerLazySingleton(CurrentFlow.new)
     ..registerLazySingleton(() => TraceCurrent(di()))
+    ..registerLazySingleton(ShortPath.new)
+    ..registerLazySingleton(() => FindShortPath(di()))
+    ..registerLazySingleton(
+      () => MomentTracer(simulator: di(), currentFlow: di(), shortPath: di()),
+    )
+    ..registerLazySingleton(() => WalkRunner(di()))
+    ..registerLazySingleton(() => RunWalk(di()))
+    ..registerLazySingleton(() => BuildReplay(di()))
     ..registerLazySingleton(FlipSwitch.new)
     ..registerLazySingleton(() => ScenarioRunner(di()))
     ..registerLazySingleton(() => RunWalkTest(di()))
@@ -57,8 +68,11 @@ void registerRoomFeature(GetIt di) {
         repository: di(),
         check: di(),
         traceCurrent: di(),
+        findShort: di(),
         flipSwitch: di(),
         runWalkTest: di(),
+        runWalk: di(),
+        buildReplay: di(),
         rate: di(),
         pickScrew: di(),
         undoWire: di(),

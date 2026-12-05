@@ -8,12 +8,15 @@ import '../../../../core/theme/app_theme.dart';
 import 'current_pulse.dart';
 import 'scene_bulb.dart';
 import 'scene_switch.dart';
+import 'short_flash.dart';
 import 'wire_paint.dart';
 
 /// The painted room: the scene art (SVG), the laid wires, and each fitting
 /// sitting on its lane node. Tapping a fitting opens its close-up. Lamps
 /// glow when the circuit lights them; while every lamp is off the room
-/// sits in the dusk wash from the design.
+/// sits in the dusk wash from the design. After an MCB trip the room goes
+/// dark, the DB lever drops and the short flashes with a spark. [overlay]
+/// draws on top in scene space (the walker).
 class RoomSceneView extends StatelessWidget {
   const RoomSceneView({
     super.key,
@@ -28,6 +31,11 @@ class RoomSceneView extends StatelessWidget {
     required this.onOpen,
     this.switchStates = const {},
     this.onFlip,
+    this.tripped = false,
+    this.short = const [],
+    this.sparkAt,
+    this.pulseSlowdown = 1,
+    this.overlay,
   });
 
   final SceneRef scene;
@@ -51,6 +59,23 @@ class RoomSceneView extends StatelessWidget {
   /// (the close-up's thumbnail).
   final ValueChanged<String>? onFlip;
 
+  /// The MCB has tripped: lever down, room dark.
+  final bool tripped;
+
+  /// The wires of the short, flashing while [tripped].
+  final List<Wire> short;
+
+  /// The fitting where the spark bursts, if any.
+  final String? sparkAt;
+
+  /// Current pulses run this many times slower (slow replay).
+  final int pulseSlowdown;
+
+  /// Painted over the room, given the scene-to-pixel mapping and the
+  /// pixels per metre.
+  final Widget Function(Offset Function(LanePoint) at, double perMetre)?
+  overlay;
+
   bool _isLit(String id) => switch (loads[id]) {
     null || LoadState.off => false,
     _ => true,
@@ -68,6 +93,15 @@ class RoomSceneView extends StatelessWidget {
             final perUnit = perMetre / AppSizes.sceneUnitsPerMetre;
             Offset at(LanePoint p) =>
                 Offset(p.x * perMetre, (scene.height - p.y) * perMetre);
+
+            final wires = WirePaint(
+              geometry: LaneGeometry(lanes, spacing: AppSizes.laneSpacing),
+              width: AppSizes.sceneWireWidth * perMetre,
+              dash: AppSizes.sceneDash * perMetre,
+              gap: AppSizes.sceneDashGap * perMetre,
+              pulseSpacing: AppSizes.scenePulseSpacing * perMetre,
+              pulseLength: AppSizes.scenePulseLength * perMetre,
+            );
 
             final lamps = [
               for (final f in fittings)
@@ -90,25 +124,17 @@ class RoomSceneView extends StatelessWidget {
                     painter: SceneLightPainter(
                       lamps: lamps,
                       radius: AppSizes.sceneGlowRadius * perMetre,
+                      tripped: tripped,
                     ),
                   ),
                 ),
                 Positioned.fill(
                   child: CurrentPulse(
                     running: live.isNotEmpty,
+                    period: AppDurations.currentPulse * pulseSlowdown,
                     builder: (context, pulse) => CustomPaint(
                       painter: SceneWiresPainter(
-                        wires: WirePaint(
-                          geometry: LaneGeometry(
-                            lanes,
-                            spacing: AppSizes.laneSpacing,
-                          ),
-                          width: AppSizes.sceneWireWidth * perMetre,
-                          dash: AppSizes.sceneDash * perMetre,
-                          gap: AppSizes.sceneDashGap * perMetre,
-                          pulseSpacing: AppSizes.scenePulseSpacing * perMetre,
-                          pulseLength: AppSizes.scenePulseLength * perMetre,
-                        ),
+                        wires: wires,
                         routes: routes,
                         roles: roles,
                         live: live,
@@ -120,6 +146,24 @@ class RoomSceneView extends StatelessWidget {
                 ),
                 for (final f in fittings)
                   if (_node(f) case final p?) _placed(f, at(p), perUnit),
+                if (tripped && short.isNotEmpty)
+                  Positioned.fill(
+                    child: ShortFlash(
+                      wires: wires,
+                      routes: routes,
+                      short: short,
+                      at: at,
+                      spark: switch (_nodeOf(sparkAt)) {
+                        null => null,
+                        final p => at(p),
+                      },
+                      sparkRadius: AppSizes.sparkRadius * perMetre,
+                    ),
+                  ),
+                if (overlay case final draw?)
+                  Positioned.fill(
+                    child: IgnorePointer(child: draw(at, perMetre)),
+                  ),
                 if (onFlip case final flip?)
                   for (final f in fittings)
                     if (f.kind.isSwitch)
@@ -172,6 +216,12 @@ class RoomSceneView extends StatelessWidget {
     null => null,
     final id => lanes.nodes[id],
   };
+
+  LanePoint? _nodeOf(String? fittingId) =>
+      switch (fittings.where((f) => f.id == fittingId).firstOrNull) {
+        null => null,
+        final f => _node(f),
+      };
 
   /// The fitting's art with its anchor point on [centre].
   Widget _placed(Fitting f, Offset centre, double perUnit) {
@@ -239,6 +289,14 @@ class RoomSceneView extends StatelessWidget {
                         painter: RockerPainter(on: _isOn(f.id)),
                       ),
                     ),
+                  if (f.kind.isSupply)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      width: size.width * perUnit,
+                      height: size.height * perUnit,
+                      child: McbLever(tripped: tripped, perUnit: perUnit),
+                    ),
                 ],
               ),
             ),
@@ -274,16 +332,27 @@ class RoomSceneView extends StatelessWidget {
   }
 }
 
-/// The dusk wash while every lamp is off, or a warm glow round each lit
-/// lamp.
+/// The dusk wash while every lamp is off, a darker one after an MCB trip,
+/// or a warm glow round each lit lamp.
 class SceneLightPainter extends CustomPainter {
-  const SceneLightPainter({required this.lamps, required this.radius});
+  const SceneLightPainter({
+    required this.lamps,
+    required this.radius,
+    this.tripped = false,
+  });
 
   final List<Offset> lamps;
   final double radius;
 
+  /// The MCB tripped: the room is darker than the dusk wash.
+  final bool tripped;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (tripped) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = SceneColors.tripped);
+      return;
+    }
     if (lamps.isEmpty) {
       canvas.drawRect(Offset.zero & size, Paint()..color = SceneColors.dim);
       return;
@@ -303,7 +372,9 @@ class SceneLightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SceneLightPainter old) =>
-      old.radius != radius || !_same(old.lamps, lamps);
+      old.radius != radius ||
+      old.tripped != tripped ||
+      !_same(old.lamps, lamps);
 
   static bool _same(List<Offset> a, List<Offset> b) {
     if (a.length != b.length) return false;

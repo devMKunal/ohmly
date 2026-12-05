@@ -40,6 +40,15 @@ void main() {
       'art': 'stairwell_a2',
       'size': [3.58, 4.7],
     },
+    'walk': {
+      'kind': 'stairs',
+      'steps': ['s1'],
+      'path': [
+        [0.3, 0.2],
+        [1, 0.2, 's1'],
+        [0.5, 0.2],
+      ],
+    },
   };
 
   test('reads every field', () {
@@ -63,6 +72,13 @@ void main() {
     );
     expect(l.scene!.contains(const LanePoint(1, 1.5)), isTrue);
     expect(l.scene!.contains(const LanePoint(4, 1)), isFalse);
+    expect(l.walk!.kind, WalkKind.stairs);
+    expect(l.walk!.steps, ['s1']);
+    expect(l.walk!.path[1], const WalkPoint(LanePoint(1, 0.2), flip: 's1'));
+  });
+
+  test('walk is optional', () {
+    expect(Level.fromJson({...json}..remove('walk')).walk, isNull);
   });
 
   test('scene is optional', () {
@@ -86,6 +102,41 @@ void main() {
       },
       {...json, 'lanes': 3},
       {...json, 'scene': 'x'},
+      {...json, 'walk': 'x'},
+      // Steps that do not match the path's stops.
+      {
+        ...json,
+        'walk': {
+          'kind': 'stairs',
+          'steps': ['s1', 's1'],
+          'path': [
+            [0, 0],
+            [1, 0, 's1'],
+          ],
+        },
+      },
+      // Flipping a lamp.
+      {
+        ...json,
+        'walk': {
+          'kind': 'stairs',
+          'steps': ['lamp1'],
+          'path': [
+            [0, 0],
+            [1, 0, 'lamp1'],
+          ],
+        },
+      },
+      {
+        ...json,
+        'walk': {
+          'kind': 'lift',
+          'steps': <String>[],
+          'path': [
+            [0, 0],
+          ],
+        },
+      },
       {
         ...json,
         'scene': {

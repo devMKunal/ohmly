@@ -13,6 +13,8 @@ import 'package:ohmly/features/progress/domain/usecases/load_level_progress.dart
 import 'package:ohmly/features/progress/domain/usecases/record_level_result.dart';
 import 'package:ohmly/features/progress/domain/usecases/save_draft.dart';
 import 'package:ohmly/features/room/domain/usecases/apply_saved_wires.dart';
+import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
+import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
@@ -20,6 +22,7 @@ import 'package:ohmly/features/room/domain/usecases/pick_screw.dart';
 import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
+import 'package:ohmly/features/room/domain/usecases/run_walk.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
 import 'package:ohmly/features/room/domain/usecases/trace_current.dart';
 import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
@@ -70,8 +73,11 @@ void main() {
     repository: repo,
     check: const RunRoomCheck(CircuitSimulator()),
     traceCurrent: const TraceCurrent(CurrentFlow()),
+    findShort: const FindShortPath(ShortPath()),
     flipSwitch: FlipSwitch(),
     runWalkTest: const RunWalkTest(ScenarioRunner()),
+    runWalk: const RunWalk(WalkRunner()),
+    buildReplay: const BuildReplay(MomentTracer()),
     rate: const RateRoom(),
     pickScrew: const PickScrew(ScrewPicker()),
     undoWire: const UndoWire(ScrewPicker()),
@@ -489,4 +495,161 @@ void main() {
       expect(drafts.drafts, isEmpty);
     },
   );
+
+  group('walk', () {
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    blocTest<RoomBloc, RoomState>(
+      'Walk · Test on a walk level plays the walk, then shows results',
+      setUp: () =>
+          when(() => repo.load(any())).thenAnswer((_) async => Ok(stairRoom())),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('stairs'));
+        await settle();
+        bloc.add(const TestPressed());
+        await settle();
+        // The walker owns the switches while walking.
+        bloc.add(const SwitchFlipped('s1'));
+        bloc.add(const WalkFinished());
+      },
+      skip: 1,
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.walkPlaying, 'playing', isTrue)
+            .having((s) => s.walk?.passed, 'walk passed', isTrue)
+            .having((s) => s.walk?.steps.length, 'steps', 5)
+            .having((s) => s.report?.passed, 'cases passed', isTrue),
+        isA<RoomReady>()
+            .having((s) => s.walkPlaying, 'playing', isFalse)
+            .having((s) => s.switchStates['s1'], 's1 untouched', 0),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a failed step replays slowly from the room before the flip',
+      setUp: () => when(() => repo.load(any()))
+          .thenAnswer((_) async => Ok(stairRoom(placed: stairsOneTraveller))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('stairs'));
+        await settle();
+        bloc.add(const TestPressed());
+        await settle();
+        bloc.add(const ReplayRequested(3));
+        bloc.add(const WalkFinished());
+        bloc.add(const ReplayRequested(3));
+        bloc.add(const ReplayClosed());
+      },
+      skip: 2,
+      expect: () => [
+        // No replay while the walk is still playing.
+        isA<RoomReady>()
+            .having((s) => s.walk?.firstFailure, 'stops at', 3)
+            .having((s) => s.replay, 'replay', isNull),
+        isA<RoomReady>()
+            .having((s) => s.replay?.index, 'row', 3)
+            .having((s) => s.replay?.flipped, 'flips', 's1')
+            .having((s) => s.replay?.before?.switches, 'before', {
+              's1': 1,
+              's2': 1,
+            })
+            .having((s) => s.replay?.after.switches, 'after', {
+              's1': 0,
+              's2': 1,
+            })
+            .having((s) => s.replay?.stop?.flip, 'walker at', 's1')
+            .having((s) => s.replay?.wrongLoads, 'wrong', ['lamp1']),
+        isA<RoomReady>().having((s) => s.replay, 'closed', isNull),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a short trips at the flip: the walk stops and the short is traced',
+      setUp: () =>
+          when(() => repo.load(any()))
+              .thenAnswer((_) async => Ok(stairRoom(placed: stairsShort))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('stairs'));
+        await settle();
+        bloc.add(const TestPressed());
+      },
+      skip: 1,
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.walk?.firstFailure, 'stops at', 1)
+            .having((s) => s.walk?.steps[1].mcbTripped, 'tripped', isTrue)
+            .having((s) => s.walk?.steps[1].moment.short, 'short', [
+              Wire.parse('db.P', 's1.C'),
+              Wire.parse('db.N', 's1.L2'),
+            ]),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'flipping into a short traces it for the flash',
+      setUp: () =>
+          when(() => repo.load(any()))
+              .thenAnswer((_) async => Ok(stairRoom(placed: stairsShort))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('stairs'));
+        await settle();
+        bloc.add(const SwitchFlipped('s1'));
+      },
+      expect: () => [
+        isA<RoomReady>().having((s) => s.short, 'short', isEmpty),
+        isA<RoomReady>()
+            .having((s) => s.check.mcbTripped, 'tripped', isTrue)
+            .having((s) => s.short, 'short', hasLength(2)),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'rewiring drops the walk and its replay',
+      setUp: () => when(() => repo.load(any()))
+          .thenAnswer((_) async => Ok(stairRoom(placed: stairsOneTraveller))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('stairs'));
+        await settle();
+        bloc.add(const TestPressed());
+        bloc.add(const WalkFinished());
+        bloc.add(const ReplayRequested(3));
+        bloc.add(const UndoPressed());
+      },
+      skip: 4,
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.walk, 'walk', isNull)
+            .having((s) => s.walkPlaying, 'playing', isFalse)
+            .having((s) => s.replay, 'replay', isNull),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a level without a walk replays a failed case with no walker',
+      setUp: () =>
+          when(() => repo.load(any()))
+              .thenAnswer((_) async => Ok(room.copyWith(wiring: Wiring()))),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('demo'));
+        await settle();
+        bloc.add(const TestPressed());
+        await settle();
+        bloc.add(const ReplayRequested(99));
+        bloc.add(const ReplayRequested(1));
+      },
+      skip: 2,
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.walkPlaying, 'no walk', isFalse)
+            .having((s) => s.replay?.index, 'row', 1)
+            .having((s) => s.replay?.stop, 'no walker', isNull)
+            .having((s) => s.replay?.before, 'no before', isNull),
+      ],
+    );
+  });
 }

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/error/failure.dart';
+import '../../domain/entities/case_replay.dart';
 import '../../domain/entities/room.dart';
 
 sealed class RoomState extends Equatable {
@@ -21,7 +22,11 @@ final class RoomReady extends RoomState {
     required this.switchStates,
     required this.check,
     this.live = const {},
+    this.short = const [],
     this.report,
+    this.walk,
+    this.walkPlaying = false,
+    this.replay,
     this.bulbs,
     this.saveFailure,
     this.openFittingId,
@@ -40,9 +45,23 @@ final class RoomReady extends RoomState {
   /// from (see `TraceCurrent`).
   final Map<Wire, TerminalRef> live;
 
+  /// The wires of a short (P joined straight to N), flashing while the MCB
+  /// is tripped; empty otherwise.
+  final List<Wire> short;
+
   /// The last Walk · Test, or null before the first one or after the
   /// wiring changed.
   final TestReport? report;
+
+  /// The walk of the last Walk · Test, on levels that have one.
+  final WalkReport? walk;
+
+  /// The walker is on the move: results and bulbs wait until the walk
+  /// ends.
+  final bool walkPlaying;
+
+  /// A failed row being replayed slowly, if any.
+  final CaseReplay? replay;
 
   /// Bulbs earned by [report].
   final Bulbs? bulbs;
@@ -75,7 +94,11 @@ final class RoomReady extends RoomState {
     Map<String, int>? switchStates,
     SimResult? check,
     Map<Wire, TerminalRef>? live,
+    List<Wire>? short,
     TestReport? Function()? report,
+    WalkReport? Function()? walk,
+    bool? walkPlaying,
+    CaseReplay? Function()? replay,
     Bulbs? Function()? bulbs,
     Failure? Function()? saveFailure,
     String? Function()? openFittingId,
@@ -89,7 +112,11 @@ final class RoomReady extends RoomState {
     switchStates: switchStates ?? this.switchStates,
     check: check ?? this.check,
     live: live ?? this.live,
+    short: short ?? this.short,
     report: report != null ? report() : this.report,
+    walk: walk != null ? walk() : this.walk,
+    walkPlaying: walkPlaying ?? this.walkPlaying,
+    replay: replay != null ? replay() : this.replay,
     bulbs: bulbs != null ? bulbs() : this.bulbs,
     saveFailure: saveFailure != null ? saveFailure() : this.saveFailure,
     openFittingId: openFittingId != null ? openFittingId() : this.openFittingId,
@@ -106,7 +133,11 @@ final class RoomReady extends RoomState {
     switchStates,
     check,
     live,
+    short,
     report,
+    walk,
+    walkPlaying,
+    replay,
     bulbs,
     saveFailure,
     openFittingId,

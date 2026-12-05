@@ -13,7 +13,7 @@ Level read(String name) => Level.fromJson(
       as Map<String, Object?>,
 );
 
-Level withPar(Level l, int par, {Wiring? given}) => Level(
+Level withPar(Level l, int par, {Wiring? given, Walk? walk}) => Level(
   id: l.id,
   title: l.title,
   fittings: l.fittings,
@@ -23,6 +23,7 @@ Level withPar(Level l, int par, {Wiring? given}) => Level(
   safety: l.safety,
   par: par,
   lanes: l.lanes,
+  walk: walk ?? l.walk,
 );
 
 void main() {
@@ -75,6 +76,23 @@ void main() {
 
   group('LevelChecker catches', () {
     const checker = LevelChecker();
+
+    test('a walk that skips a case (up, then flip S2 back)', () {
+      final l = read('c06_l04.json');
+      final short = Walk(
+        kind: WalkKind.stairs,
+        path: const [
+          WalkPoint(LanePoint(0.3, 0.2)),
+          WalkPoint(LanePoint(1, 0.2), flip: 's1'),
+          WalkPoint(LanePoint(1, 2.6), flip: 's2'),
+          WalkPoint(LanePoint(1, 2.6), flip: 's2'),
+        ],
+      );
+      expect(
+        checker.check(withPar(l, l.par, walk: short)).single.message,
+        'the walk never reaches s1=0,s2=1',
+      );
+    });
 
     test('a wrong par', () {
       final issues = checker.check(withPar(read('c01_l01.json'), 3));

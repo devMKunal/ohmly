@@ -12,11 +12,14 @@ import '../../domain/entities/room.dart';
 import '../../../../core/error/result.dart';
 import '../../domain/repositories/room_repository.dart';
 import '../../domain/usecases/apply_saved_wires.dart';
+import '../../domain/usecases/build_replay.dart';
+import '../../domain/usecases/find_short_path.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
 import '../../domain/usecases/rate_room.dart';
 import '../../domain/usecases/route_room.dart';
 import '../../domain/usecases/run_room_check.dart';
+import '../../domain/usecases/run_walk.dart';
 import '../../domain/usecases/run_walk_test.dart';
 import '../../domain/usecases/trace_current.dart';
 import '../../domain/usecases/undo_wire.dart';
@@ -30,8 +33,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._repository,
     required this._check,
     required this._traceCurrent,
+    required this._findShort,
     required this._flipSwitch,
     required this._runWalkTest,
+    required this._runWalk,
+    required this._buildReplay,
     required this._rate,
     required this._pickScrew,
     required this._undoWire,
@@ -52,13 +58,19 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<UndoPressed>(_onUndoPressed);
     on<StartOverPressed>(_onStartOver);
     on<MyBestPressed>(_onMyBest);
+    on<WalkFinished>(_onWalkFinished);
+    on<ReplayRequested>(_onReplayRequested);
+    on<ReplayClosed>(_onReplayClosed);
   }
 
   final RoomRepository _repository;
   final RunRoomCheck _check;
   final TraceCurrent _traceCurrent;
+  final FindShortPath _findShort;
   final FlipSwitch _flipSwitch;
   final RunWalkTest _runWalkTest;
+  final RunWalk _runWalk;
+  final BuildReplay _buildReplay;
   final RateRoom _rate;
   final PickScrew _pickScrew;
   final UndoWire _undoWire;
@@ -92,6 +104,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             switchStates: Map.unmodifiable(states),
             check: _check(room, states),
             live: _traceCurrent(room, states),
+            short: _findShort(room, states),
             layout: _routeRoom(room),
             best: best,
             resumed: room.wiring.placed.isNotEmpty,
@@ -101,7 +114,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   }
 
   void _onSwitchFlipped(SwitchFlipped event, Emitter<RoomState> emit) {
-    if (state case final RoomReady current) {
+    // The walker owns the switches while the walk plays.
+    if (state case final RoomReady current when !current.walkPlaying) {
       final next = _flipSwitch(
         current.room,
         current.switchStates,
@@ -112,6 +126,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           switchStates: next,
           check: _check(current.room, next),
           live: _traceCurrent(current.room, next),
+          short: _findShort(current.room, next),
         ),
       );
     }
@@ -122,12 +137,18 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     Emitter<RoomState> emit,
   ) async {
     if (state case final RoomReady current) {
+      if (current.walkPlaying) return;
       final report = _runWalkTest(current.room);
+      final walk = _runWalk(current.room);
       // Hints arrive with the hint tokens feature; none can be used yet.
       final bulbs = _rate(current.room, report, hintsUsed: 0);
       emit(
         current.copyWith(
           report: () => report,
+          walk: () => walk,
+          walkPlaying: walk != null,
+          replay: () => null,
+          openFittingId: () => null,
           bulbs: () => bulbs,
           saveFailure: () => null,
         ),
@@ -155,7 +176,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   }
 
   void _onFittingOpened(FittingOpened event, Emitter<RoomState> emit) {
-    if (state case final RoomReady current) {
+    if (state case final RoomReady current when !current.walkPlaying) {
       final known = current.room.fittings.any((f) => f.id == event.fittingId);
       if (!known) return;
       emit(
@@ -221,6 +242,30 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     }
   }
 
+  void _onWalkFinished(WalkFinished event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current when current.walkPlaying) {
+      emit(current.copyWith(walkPlaying: false));
+    }
+  }
+
+  void _onReplayRequested(ReplayRequested event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current when !current.walkPlaying) {
+      final replay = _buildReplay(
+        current.room,
+        index: event.index,
+        walk: current.walk,
+        report: current.report,
+      );
+      if (replay != null) emit(current.copyWith(replay: () => replay));
+    }
+  }
+
+  void _onReplayClosed(ReplayClosed event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current when current.replay != null) {
+      emit(current.copyWith(replay: () => null));
+    }
+  }
+
   /// New wiring: keep it as the draft, re-check the room and drop the stale
   /// test report. The draft write is not awaited so taps never wait on
   /// disk; writes still land in order, and a failed one only costs the
@@ -231,8 +276,12 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       room: room,
       check: _check(room, current.switchStates),
       live: _traceCurrent(room, current.switchStates),
+      short: _findShort(room, current.switchStates),
       layout: () => _routeRoom(room),
       report: () => null,
+      walk: () => null,
+      walkPlaying: false,
+      replay: () => null,
       bulbs: () => null,
       saveFailure: () => null,
       held: () => null,

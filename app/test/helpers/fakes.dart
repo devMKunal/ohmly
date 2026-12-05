@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:ohmly/core/error/error_reporter.dart';
 import 'package:ohmly/core/error/result.dart';
 import 'package:ohmly/core/id/id_generator.dart';
@@ -6,6 +9,7 @@ import 'package:ohmly/features/progress/data/datasources/draft_local_data_source
 import 'package:ohmly/features/progress/data/datasources/progress_local_data_source.dart';
 import 'package:ohmly/features/progress/data/models/level_progress_model.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
+import 'package:ohmly/features/room/data/models/room_model.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
@@ -17,6 +21,69 @@ class RecordingErrorReporter implements ErrorReporter {
   void report(Object error, StackTrace? stack, {bool fatal = false}) =>
       errors.add(error);
 }
+
+/// A staircase with a three-stop walk (up, back down, up again would be
+/// four; three keep tests short): s1 at the foot, s2 at the top, s1 again.
+/// [placed] wires it; crossed travellers pass.
+Room stairRoom({List<Wire>? placed}) => Room(
+  id: 'stairs',
+  title: 'Stairs',
+  fittings: [
+    Fitting(id: 'db', kind: FittingKinds.db, anchor: 'db'),
+    Fitting(id: 's1', kind: FittingKinds.switch2, anchor: 's1'),
+    Fitting(id: 's2', kind: FittingKinds.switch2, anchor: 's2'),
+    Fitting(id: 'lamp1', kind: FittingKinds.lamp, anchor: 'lamp'),
+  ],
+  wiring: Wiring(placed: placed ?? stairsCrossed),
+  toggles: [
+    ToggleCheck(load: 'lamp1', switches: ['s1', 's2']),
+  ],
+  safety: SafetyRule.fail,
+  par: 5,
+  walk: Walk(
+    kind: WalkKind.stairs,
+    path: const [
+      WalkPoint(LanePoint(0.3, 0.2)),
+      WalkPoint(LanePoint(1, 0.2), flip: 's1'),
+      WalkPoint(LanePoint(1, 2.6), flip: 's2'),
+      WalkPoint(LanePoint(1, 0.2), flip: 's1'),
+      WalkPoint(LanePoint(1, 2.6), flip: 's2'),
+    ],
+  ),
+);
+
+/// Correct staircase wiring with crossed travellers: the lamp starts off.
+final stairsCrossed = [
+  Wire.parse('db.P', 's1.C'),
+  Wire.parse('s1.L1', 's2.L2'),
+  Wire.parse('s1.L2', 's2.L1'),
+  Wire.parse('s2.C', 'lamp1.L'),
+  Wire.parse('lamp1.N', 'db.N'),
+];
+
+/// One traveller only: passes a single trip up, fails the second.
+final stairsOneTraveller = [
+  Wire.parse('db.P', 's1.C'),
+  Wire.parse('s1.L2', 's2.L1'),
+  Wire.parse('s2.C', 'lamp1.L'),
+  Wire.parse('lamp1.N', 'db.N'),
+];
+
+/// s1.L2 back to N: flipping s1 shorts phase to neutral.
+final stairsShort = [
+  Wire.parse('db.P', 's1.C'),
+  Wire.parse('s1.L1', 's2.L2'),
+  Wire.parse('s1.L2', 'db.N'),
+  Wire.parse('s2.C', 'lamp1.L'),
+  Wire.parse('lamp1.N', 'db.N'),
+];
+
+/// The painted staircase level (c06_l04) from the app's level file, wired
+/// with [placed]. Widget tests run from the app folder.
+Room paintedStairs({List<Wire> placed = const []}) => RoomModel.fromJson(
+  jsonDecode(File('assets/levels/c06_l04.json').readAsStringSync())
+      as Map<String, Object?>,
+).toEntity().copyWith(wiring: Wiring(placed: placed));
 
 /// The demo room as an entity, for use-case and bloc tests.
 Future<Room> demoRoom() async =>

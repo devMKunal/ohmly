@@ -14,6 +14,7 @@ class Room extends Equatable {
     this.par = 0,
     this.lanes,
     this.scene,
+    this.walk,
   });
 
   final String id;
@@ -39,6 +40,9 @@ class Room extends Equatable {
   /// The painted room, or null while a level has no art yet.
   final SceneRef? scene;
 
+  /// The Walk · Test walk, or null to test without a walker.
+  final Walk? walk;
+
   /// Phase or neutral for every wire, from what it is joined to (drawing
   /// colours; see [wireRoles]).
   Map<Wire, WireRole> get roles => wireRoles(fittings, wiring.all);
@@ -57,6 +61,7 @@ class Room extends Equatable {
     par: par,
     lanes: lanes,
     scene: scene,
+    walk: walk,
   );
 
   @override
@@ -72,5 +77,6 @@ class Room extends Equatable {
     par,
     lanes,
     scene,
+    walk,
   ];
 }

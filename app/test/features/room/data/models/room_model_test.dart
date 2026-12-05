@@ -141,4 +141,43 @@ void main() {
       throwsA(isA<ContentException>()),
     );
   });
+
+  test('reads the walk; a walk that flips a lamp is a ContentException', () {
+    final room = RoomModel.fromJson(
+      _json(
+        extra: {
+          'walk': {
+            'kind': 'corridor',
+            'steps': ['s1'],
+            'path': [
+              [0, 0],
+              [1, 0, 's1'],
+            ],
+          },
+        },
+      ),
+    ).toEntity();
+    expect(room.walk!.kind, WalkKind.corridor);
+    expect(room.walk!.steps, ['s1']);
+    expect(room.copyWith(wiring: Wiring()).walk, room.walk);
+    expect(RoomModel.fromJson(_json()).toEntity().walk, isNull);
+
+    expect(
+      () => RoomModel.fromJson(
+        _json(
+          extra: {
+            'walk': {
+              'kind': 'corridor',
+              'steps': ['lamp1'],
+              'path': [
+                [0, 0],
+                [1, 0, 'lamp1'],
+              ],
+            },
+          },
+        ),
+      ),
+      throwsA(isA<ContentException>()),
+    );
+  });
 }

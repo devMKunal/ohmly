@@ -3,28 +3,29 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/theme/app_theme.dart';
+import 'result_badge.dart';
 
 /// One row per Walk · Test case: switch positions and pass or fail.
-/// Pass and fail differ by icon and word, never by colour alone.
+/// Pass and fail differ by mark shape and word, never by colour alone.
+/// Tapping a failed case replays it slowly.
 class TestResultsPanel extends StatelessWidget {
-  const TestResultsPanel({super.key, required this.report});
+  const TestResultsPanel({super.key, required this.report, this.onReplay});
 
   final TestReport report;
+  final ValueChanged<int>? onReplay;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final c in report.cases)
+        for (final (i, c) in report.cases.indexed)
           ListTile(
+            key: ValueKey('case-row-$i'),
             dense: true,
             minTileHeight: AppSizes.minTapTarget,
-            leading: Icon(
-              c.passed ? Icons.check_circle : Icons.cancel,
-              color: c.passed ? OhmlyColors.pass : OhmlyColors.fail,
-            ),
+            onTap: c.passed || onReplay == null ? null : () => onReplay!(i),
+            leading: ResultBadge(passed: c.passed),
             title: Text(_describe(c.scenario)),
             trailing: Text(
               c.passed ? AppStrings.casePassed : AppStrings.caseFailed,

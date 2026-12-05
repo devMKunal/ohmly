@@ -17,6 +17,11 @@ import 'room_scene_view.dart';
 import 'scene_thumbnail.dart';
 import 'switch_view.dart';
 import 'test_results_panel.dart';
+import 'walk/replay_stage.dart';
+import 'walk/walk_stage.dart';
+import 'walk/walk_timeline.dart';
+import 'walk/walker_figure.dart';
+import 'walk_results_panel.dart';
 import 'wall_view.dart';
 import 'wire_status.dart';
 import 'wires_counter.dart';
@@ -40,7 +45,11 @@ class RoomView extends StatelessWidget {
           :final switchStates,
           :final check,
           :final live,
+          :final short,
           :final report,
+          :final walk,
+          :final walkPlaying,
+          :final replay,
           :final bulbs,
           :final saveFailure,
           :final best,
@@ -59,7 +68,68 @@ class RoomView extends StatelessWidget {
                 spacing: AppSizes.gutter * 1.5,
                 children: [
                   WiresCounter(placed: room.wiring.placedCount, par: room.par),
-                  if (room.fittings
+                  if (walkPlaying && walk != null)
+                    if ((room.scene, room.lanes) case (
+                      final scene?,
+                      final lanes?,
+                    ))
+                      WalkStage(
+                        room: room,
+                        scene: scene,
+                        lanes: lanes,
+                        routes: _routes(layout),
+                        report: walk,
+                        onFinished: () =>
+                            context.read<RoomBloc>().add(const WalkFinished()),
+                      )
+                    else
+                      // A walk needs the painted room; without it the
+                      // results show straight away.
+                      _FinishWalk(
+                        onFinished: () =>
+                            context.read<RoomBloc>().add(const WalkFinished()),
+                      )
+                  else if (replay != null)
+                    if ((room.scene, room.lanes) case (
+                      final scene?,
+                      final lanes?,
+                    ))
+                      ReplayStage(
+                        key: ValueKey('replay-${replay.index}'),
+                        room: room,
+                        scene: scene,
+                        lanes: lanes,
+                        routes: _routes(layout),
+                        replay: replay,
+                        onClose: () =>
+                            context.read<RoomBloc>().add(const ReplayClosed()),
+                      )
+                    else ...[
+                      ReplayCaption(replay: replay, room: room),
+                      if ((room.lanes, layout) case (
+                        final lanes?,
+                        RouteLaidOut(:final routes),
+                      ))
+                        WallView(
+                          lanes: lanes,
+                          fittings: room.fittings,
+                          routes: routes,
+                          roles: room.roles,
+                          live: replay.after.live,
+                        ),
+                      for (final load in room.loads)
+                        LampView(
+                          label: load.id,
+                          state:
+                              replay.after.result.loads[load.id] ??
+                              LoadState.off,
+                        ),
+                      ReplayButtons(
+                        onClose: () =>
+                            context.read<RoomBloc>().add(const ReplayClosed()),
+                      ),
+                    ]
+                  else if (room.fittings
                           .where((f) => f.id == openFittingId)
                           .firstOrNull
                       case final open?)
@@ -111,6 +181,25 @@ class RoomView extends StatelessWidget {
                       switchStates: switchStates,
                       onFlip: (id) =>
                           context.read<RoomBloc>().add(SwitchFlipped(id)),
+                      tripped: check.mcbTripped,
+                      short: short,
+                      sparkAt: sparkAt(room, null, short),
+                      // The walker waits at the start of the walk.
+                      overlay: switch (room.walk) {
+                        null => null,
+                        final walk => (at, perMetre) => WalkerFigure(
+                          frame: WalkFrame(
+                            feet: walk.path.first.at,
+                            facing: 1,
+                            stride: 0,
+                            pose: WalkerPose.stand,
+                            poseProgress: 0,
+                            shown: 0,
+                          ),
+                          at: at,
+                          perMetre: perMetre,
+                        ),
+                      },
                     )
                   else if ((room.lanes, layout) case (
                     final lanes?,
@@ -123,80 +212,96 @@ class RoomView extends StatelessWidget {
                       roles: room.roles,
                       live: live,
                     ),
-                  if (layout is RouteFailed)
-                    const RoomAlert(message: AppStrings.routeFailed),
-                  // The painted scene shows its own lamps.
-                  if (room.scene == null)
-                    for (final load in room.loads)
-                      LampView(
-                        label: load.id,
-                        state: check.loads[load.id] ?? LoadState.off,
-                      ),
-                  // The painted scene flips switches on the wall.
-                  if (room.scene == null || room.lanes == null)
-                    for (final s in room.switches)
-                      SwitchView(
-                        label: s.id,
-                        state: switchStates[s.id] ?? 0,
-                        onTap: () =>
-                            context.read<RoomBloc>().add(SwitchFlipped(s.id)),
-                      ),
-                  if (check.mcbTripped)
-                    const RoomAlert(message: AppStrings.mcbTripped),
-                  if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
-                    const RoomAlert(message: AppStrings.switchOnNeutral),
-                  if (check.warnings
-                      .whereType<LampPolaritySwapped>()
-                      .isNotEmpty)
-                    const RoomAlert(message: AppStrings.lampPolaritySwapped),
-                  FittingChips(
-                    fittings: room.fittings,
-                    wiring: room.wiring,
-                    openFittingId: openFittingId,
-                    onOpen: (id) =>
-                        context.read<RoomBloc>().add(FittingOpened(id)),
-                  ),
-                  if (resumed) const Text(AppStrings.resumed),
-                  WireStatus(held: held, rejection: rejection),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppSizes.gutter,
-                    runSpacing: AppSizes.gutter / 2,
-                    children: [
-                      OutlinedButton(
-                        onPressed: room.wiring.placed.isEmpty
-                            ? null
-                            : () => context.read<RoomBloc>().add(
-                                const UndoPressed(),
-                              ),
-                        child: const Text(AppStrings.undo),
-                      ),
-                      OutlinedButton(
-                        onPressed: room.wiring.placed.isEmpty
-                            ? null
-                            : () => context.read<RoomBloc>().add(
-                                const StartOverPressed(),
-                              ),
-                        child: const Text(AppStrings.startOver),
-                      ),
-                      if (best.isNotEmpty)
-                        OutlinedButton(
-                          onPressed: () => context.read<RoomBloc>().add(
-                            const MyBestPressed(),
-                          ),
-                          child: const Text(AppStrings.myBest),
+                  if (!walkPlaying && replay == null) ...[
+                    if (layout is RouteFailed)
+                      const RoomAlert(message: AppStrings.routeFailed),
+                    // The painted scene shows its own lamps.
+                    if (room.scene == null)
+                      for (final load in room.loads)
+                        LampView(
+                          label: load.id,
+                          state: check.loads[load.id] ?? LoadState.off,
                         ),
-                      FilledButton(
-                        onPressed: () =>
-                            context.read<RoomBloc>().add(const TestPressed()),
-                        child: const Text(AppStrings.walkTest),
+                    // The painted scene flips switches on the wall.
+                    if (room.scene == null || room.lanes == null)
+                      for (final s in room.switches)
+                        SwitchView(
+                          label: s.id,
+                          state: switchStates[s.id] ?? 0,
+                          onTap: () =>
+                              context.read<RoomBloc>().add(SwitchFlipped(s.id)),
+                        ),
+                    if (check.mcbTripped)
+                      const RoomAlert(message: AppStrings.mcbTripped),
+                    if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
+                      const RoomAlert(message: AppStrings.switchOnNeutral),
+                    if (check.warnings
+                        .whereType<LampPolaritySwapped>()
+                        .isNotEmpty)
+                      const RoomAlert(message: AppStrings.lampPolaritySwapped),
+                    FittingChips(
+                      fittings: room.fittings,
+                      wiring: room.wiring,
+                      openFittingId: openFittingId,
+                      onOpen: (id) =>
+                          context.read<RoomBloc>().add(FittingOpened(id)),
+                    ),
+                    if (resumed) const Text(AppStrings.resumed),
+                    WireStatus(held: held, rejection: rejection),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: AppSizes.gutter,
+                      runSpacing: AppSizes.gutter / 2,
+                      children: [
+                        OutlinedButton(
+                          onPressed: room.wiring.placed.isEmpty
+                              ? null
+                              : () => context.read<RoomBloc>().add(
+                                  const UndoPressed(),
+                                ),
+                          child: const Text(AppStrings.undo),
+                        ),
+                        OutlinedButton(
+                          onPressed: room.wiring.placed.isEmpty
+                              ? null
+                              : () => context.read<RoomBloc>().add(
+                                  const StartOverPressed(),
+                                ),
+                          child: const Text(AppStrings.startOver),
+                        ),
+                        if (best.isNotEmpty)
+                          OutlinedButton(
+                            onPressed: () => context.read<RoomBloc>().add(
+                              const MyBestPressed(),
+                            ),
+                            child: const Text(AppStrings.myBest),
+                          ),
+                        FilledButton(
+                          onPressed: () =>
+                              context.read<RoomBloc>().add(const TestPressed()),
+                          child: const Text(AppStrings.walkTest),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (!walkPlaying) ...[
+                    if (walk != null)
+                      WalkResultsPanel(
+                        report: walk,
+                        loadCount: room.loads.length,
+                        onReplay: (i) =>
+                            context.read<RoomBloc>().add(ReplayRequested(i)),
+                      )
+                    else if (report != null)
+                      TestResultsPanel(
+                        report: report,
+                        onReplay: (i) =>
+                            context.read<RoomBloc>().add(ReplayRequested(i)),
                       ),
-                    ],
-                  ),
-                  if (report != null) TestResultsPanel(report: report),
-                  if (bulbs != null) BulbsRow(bulbs: bulbs),
-                  if (saveFailure != null)
-                    const RoomAlert(message: AppStrings.saveFailed),
+                    if (bulbs != null) BulbsRow(bulbs: bulbs),
+                    if (saveFailure != null)
+                      const RoomAlert(message: AppStrings.saveFailed),
+                  ],
                 ],
               ),
             ),
@@ -204,4 +309,32 @@ class RoomView extends StatelessWidget {
       },
     );
   }
+}
+
+List<RoutedWire> _routes(RouteResult? layout) => switch (layout) {
+  RouteLaidOut(:final routes) => routes,
+  _ => const [],
+};
+
+/// Ends a walk at once on a room with no painted scene.
+class _FinishWalk extends StatefulWidget {
+  const _FinishWalk({required this.onFinished});
+
+  final VoidCallback onFinished;
+
+  @override
+  State<_FinishWalk> createState() => _FinishWalkState();
+}
+
+class _FinishWalkState extends State<_FinishWalk> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onFinished();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }

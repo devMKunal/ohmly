@@ -30,5 +30,6 @@ class RoomModel {
     par: level.par,
     lanes: level.lanes,
     scene: level.scene,
+    walk: level.walk,
   );
 }

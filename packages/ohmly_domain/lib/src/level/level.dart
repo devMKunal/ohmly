@@ -4,6 +4,7 @@ import '../model/scenario.dart';
 import '../model/wire.dart';
 import '../model/wiring.dart';
 import '../routing/lane_map.dart';
+import '../walk/walk.dart';
 import 'scene_ref.dart';
 
 /// One level as authored in a level file: fittings, given wires, the Walk ·
@@ -21,6 +22,7 @@ final class Level {
     this.par = 0,
     this.lanes,
     this.scene,
+    this.walk,
   }) : fittings = List.unmodifiable(fittings),
        scenarios = List.unmodifiable(scenarios),
        toggles = List.unmodifiable(toggles);
@@ -32,7 +34,8 @@ final class Level {
   /// `[{switches, expect}]`, `toggles` `[{load, switches}]`,
   /// `rules.switchOnPhase` (`warn`/`fail`), `par`, and `lanes` with nodes
   /// `{id: [x, y]}`, edges `[a, b, tracks, awayX, awayY]` and ports
-  /// `{anchor: node}`, and `scene` `{art, size: [w, h]}` in metres.
+  /// `{anchor: node}`, `scene` `{art, size: [w, h]}` in metres, and `walk`
+  /// `{kind, steps, path}` (see [Walk]).
   ///
   /// Throws [FormatException] for anything missing, mistyped or unknown.
   factory Level.fromJson(Map<String, Object?> json) {
@@ -93,7 +96,12 @@ final class Level {
           final Map<String, Object?> sc => _scene(sc),
           _ => throw const FormatException('scene must be an object'),
         },
-      );
+        walk: switch (json['walk']) {
+          null => null,
+          final Map<String, Object?> w => _walk(w),
+          _ => throw const FormatException('walk must be an object'),
+        },
+      ).._checkWalk();
     } on FormatException catch (e) {
       throw FormatException('Level $id: ${e.message}');
     } on ArgumentError catch (e) {
@@ -121,6 +129,45 @@ final class Level {
 
   /// The painted room, or null for a level without art yet.
   final SceneRef? scene;
+
+  /// The Walk · Test walk (staircase, corridor and godown levels), or null
+  /// to test the cases without a walker.
+  final Walk? walk;
+
+  /// The walk may only flip this room's switches.
+  void _checkWalk() {
+    final w = walk;
+    if (w == null) return;
+    for (final id in w.steps) {
+      final f = fittings.where((f) => f.id == id).firstOrNull;
+      if (f == null || !f.kind.isSwitch) {
+        throw FormatException('walk flips $id, which is not a switch here');
+      }
+    }
+  }
+
+  /// `{kind, steps: [id], path: [[x, y] or [x, y, id]]}`; the path's stops
+  /// must flip exactly [steps], in order.
+  static Walk _walk(Map<String, Object?> json) {
+    double n(Object? v) => (v! as num).toDouble();
+    final walk = Walk(
+      kind: WalkKind.parse(json['kind']! as String),
+      path: [
+        for (final p in _list<List<Object?>>(json['path']!))
+          WalkPoint(
+            LanePoint(n(p[0]), n(p[1])),
+            flip: p.length > 2 ? p[2]! as String : null,
+          ),
+      ],
+    );
+    final steps = _list<String>(json['steps']!);
+    if (steps.join(',') != walk.steps.join(',')) {
+      throw FormatException(
+        'walk steps $steps differ from the path stops ${walk.steps}',
+      );
+    }
+    return walk;
+  }
 
   static List<T> _list<T>(Object value) => (value as List<Object?>).cast<T>();
 

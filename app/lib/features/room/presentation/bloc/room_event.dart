@@ -73,3 +73,24 @@ final class MyBestPressed extends RoomEvent {
 final class TestPressed extends RoomEvent {
   const TestPressed();
 }
+
+/// The walk animation ended, or the player skipped it.
+final class WalkFinished extends RoomEvent {
+  const WalkFinished();
+}
+
+/// The player tapped a failed row to watch it again slowly.
+final class ReplayRequested extends RoomEvent {
+  const ReplayRequested(this.index);
+
+  /// The row: a walk step, or a case on levels without a walk.
+  final int index;
+
+  @override
+  List<Object?> get props => [index];
+}
+
+/// The player closed the slow replay.
+final class ReplayClosed extends RoomEvent {
+  const ReplayClosed();
+}

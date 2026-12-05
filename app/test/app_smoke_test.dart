@@ -170,4 +170,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('s2.L1'), findsOneWidget);
   });
+
+  testWidgets('staircase Walk · Test: results per step, replay a failed one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Staircase: two 2-way switches'),
+      200,
+    );
+    await tester.tap(find.text('Staircase: two 2-way switches'));
+    await tester.pumpAndSettle();
+
+    // Nothing wired: the lamp never comes on, so the first flip fails.
+    await tester.ensureVisible(find.text('Walk · Test'));
+    await tester.tap(find.text('Walk · Test'));
+    // Reduced motion: the walk ends at once and the results show.
+    await tester.pumpAndSettle();
+    final failed = find.byKey(const ValueKey('walk-row-1'));
+    await tester.ensureVisible(failed);
+    expect(find.text('2. Flip S1'), findsOneWidget);
+    await tester.tap(failed);
+    await tester.pumpAndSettle();
+    expect(find.text('Replay · 2. Flip S1'), findsOneWidget);
+
+    final close = find.byKey(const ValueKey('replay-close'));
+    await tester.ensureVisible(close);
+    await tester.tap(close);
+    await tester.pumpAndSettle();
+    expect(find.text('Replay · 2. Flip S1'), findsNothing);
+    expect(find.byKey(const ValueKey('walk-row-1')), findsOneWidget);
+  });
 }

@@ -11,14 +11,18 @@ guides or textbooks quoting it; **to verify** = needs the BIS text.
 | Rule in the game | Where in code | Source | Status |
 |---|---|---|---|
 | A single-pole switch must be in the phase (line) conductor; a switch on the neutral leaves the holder live when off. Fails on `switchOnPhase: fail` levels, warns otherwise. | `SwitchOnNeutral`, `ScenarioRunner` | IS 732 (switch control in phase conductor); BS 7671 Reg. 132.14.1 / 643.6 polarity: single-pole devices in the line conductor only | secondary, clause to verify |
-| Phase joined straight to neutral trips the MCB; the case fails. | `CircuitSimulator` (`mcbTripped`) | IS 732 overcurrent protection; IS/IEC 60898-1 MCBs | secondary |
+| Phase joined straight to neutral trips the MCB; the case fails. | `CircuitSimulator` (`mcbTripped`), `WalkRunner` | IS 732 overcurrent protection; IS/IEC 60898-1 MCBs | secondary |
+| On a short the MCB trips at once (instantaneous, magnetic release), every lamp goes dark and the lever drops to OFF; nothing flows until it is reset. The lamp is bypassed, so it does not blow. | `ShortPath`, `MomentTracer`, `McbLever`, `SceneLightPainter` | IS/IEC 60898-1 (instantaneous tripping; trip-free mechanism, handle rests at OFF after a trip); IEC 60364-4-43 cl. 434 (short-circuit protection) | secondary, clauses to verify in the BIS text |
+| MCB handle up = ON, down = OFF. | `McbLever` | IEC 60447 actuating principles (upward movement = ON); "I"/"O" marking on IS/IEC 60898-1 devices | secondary, to verify |
+| Walk · Test walk: the walker flips the walk's switches in order; each flip of a two-way switch must change the lamp (same rule as the toggle cases), and the walk must reach every case's switch positions. | `WalkRunner`, `LevelChecker` | IS 732 two-way switching, as the toggle row below | to verify |
 | Lamp L and N swapped: warning only, never fails. B22 bayonet holders have no polarity. | `LampPolaritySwapped` | BS 7671 Reg. 643.6 (polarity check names Edison screw centre contacts, not bayonet); IS 1258 (bayonet lampholders) | secondary, to verify for IS 732 |
 | Two-way (staircase) switching: every flip at either switch must toggle the lamp. | `ToggleCheck` | IS 732 two-way switching; standard staircase circuit in IS / NCERT texts | to verify |
 | Wire colours on screen: phase red, neutral black, earth green; unpowered grey. | `WirePaint`, `wireRoles`, design tokens | IS 732 fixed-wiring colours (red/yellow/blue phases, black neutral, green earth). IEC 60445 uses brown/blue/green-yellow; sources disagree on whether IS 732:2019 moved to IEC colours | **to verify** (decide before chapters with earth) |
 | A wire is neutral only if it is joined to the supply N through wires; colour follows the conductor's function, not the screw it lands on. | `wireRoles` | IS 732 / IEC 60445: colour identifies the conductor's function | secondary |
 | Two equal lamps in series are dim (V² brightness). | `CircuitSimulator` | Physics (Ohm's law), not a wiring code | n/a |
 | Lit wires glow and pulse from the phase side: only wires that carry current, split over parallel paths by Kirchhoff's current law; a dead-end wire on a live net does not glow; nothing flows after an MCB trip. | `CurrentFlow`, `WirePaint` | Physics (Kirchhoff / Ohm), not a wiring code | n/a |
-| Switch rocker drawn pressed at the top when off (as in the design) and at the bottom when on (common Indian practice: press down for on). | `RockerPainter`, `FlipButtonPainter` | No clause found (IS 3854 / IS 732 not checked for an on-position rule) | **to verify**, asked Dev |
+| Switch rocker drawn pressed at the top when off (as in the design) and at the bottom when on (common Indian practice: press down for on). | `RockerPainter`, `FlipButtonPainter` | No clause found (IS 3854 / IS 732 not checked for an on-position rule) | **Dev's decision** (5 Dec 2026, "keep it"); no standard found |
+| Short path flashes and a spark shows where the short closed. | `ShortFlash` | Physics (an arc where the fault closes), not a wiring code | n/a |
 
 ## Adding or changing a rule
 

@@ -26,6 +26,25 @@ abstract final class AppDurations {
 
   /// Time for a current pulse to move one spacing along a live wire.
   static const currentPulse = Duration(milliseconds: 700);
+
+  /// Walk · Test walk: a pause at the door, the reach to flip a switch
+  /// (the switch flips half way), a pause to watch the lamp, the shrug at
+  /// a failing step, and a last look once the walk is done.
+  static const walkStart = Duration(milliseconds: 700);
+  static const walkFlip = Duration(milliseconds: 700);
+  static const walkWatch = Duration(milliseconds: 550);
+  static const walkShrug = Duration(milliseconds: 1600);
+  static const walkEnd = Duration(milliseconds: 500);
+
+  /// Slow replay of a failed row: the room before the flip, a slow reach,
+  /// and current pulses this many times slower.
+  static const replayBefore = Duration(milliseconds: 1200);
+  static const replayFlip = Duration(milliseconds: 1800);
+  static const replayAfter = Duration(milliseconds: 1200);
+  static const replaySlowdown = 3;
+
+  /// One on-off cycle of the short path flashing after an MCB trip.
+  static const shortFlash = Duration(milliseconds: 500);
 }
 
 /// Sizes from the design doc and Android touch guidelines.
@@ -106,6 +125,18 @@ abstract final class AppSizes {
   static const closeUpThumbSceneWidth = 315.0;
   static const closeUpThumbRing = 30.0;
   static const checkBadge = 16.0;
+
+  /// The walker (design canvas WireA2, "Ravi"): drawn in design units at
+  /// the scene's scale, so 134 units stand 1.34 m tall. Walking speed in
+  /// scene metres per second, and the distance of one full stride cycle.
+  static const walkSpeed = 1.5;
+  static const walkStride = 0.9;
+
+  /// How far a hand reaches from the shoulder, in design units.
+  static const walkerReach = 44.0;
+
+  /// Spark at a short, in metres.
+  static const sparkRadius = 0.16;
 
   /// Saved bulbs on list rows.
   static const savedBulbWidth = 18.0;
