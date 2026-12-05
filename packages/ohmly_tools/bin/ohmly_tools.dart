@@ -1,10 +1,96 @@
-/// Entry point for `dart run ohmly_tools`.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:ohmly_domain/ohmly_domain.dart';
+import 'package:ohmly_tools/ohmly_tools.dart';
+
+/// `dart run ohmly_tools <command>`:
 ///
-/// Commands arrive in week 2 to 4: validate, solve, daily_check,
-/// scene_import, size_report.
+/// - `validate <dir>`: checks every level file in a folder; exits 1 on any
+///   issue.
+/// - `solve <file>`: prints a level's par and one solution.
+///
+/// Planned later: daily_check, scene_import, size_report.
 void main(List<String> args) {
-  print(
-    'ohmly_tools: no commands yet. Planned: validate, solve, '
-    'daily_check, scene_import, size_report.',
+  final command = args.isEmpty ? '' : args.first;
+  final target = args.length > 1 ? args[1] : null;
+  switch ((command, target)) {
+    case ('validate', final String dir):
+      exitCode = _validate(Directory(dir));
+    case ('solve', final String file):
+      exitCode = _solve(File(file));
+    default:
+      stderr.writeln('Usage: ohmly_tools validate <dir> | solve <file>');
+      exitCode = 64;
+  }
+}
+
+Level _read(File file) =>
+    Level.fromJson(jsonDecode(file.readAsStringSync()) as Map<String, Object?>);
+
+/// Validates the levels listed in `index.json` (the order the game uses),
+/// and flags level files the index leaves out.
+int _validate(Directory dir) {
+  final index = File('${dir.path}/index.json');
+  if (!index.existsSync()) {
+    stdout.writeln('✗ ${index.path}: missing');
+    return 1;
+  }
+  final listed =
+      ((jsonDecode(index.readAsStringSync()) as Map<String, Object?>)['levels']!
+              as List<Object?>)
+          .cast<String>();
+  final onDisk = {
+    for (final f in dir.listSync().whereType<File>())
+      if (f.path.endsWith('.json') && !f.path.endsWith('/index.json'))
+        f.uri.pathSegments.last,
+  };
+  var failed = 0;
+  for (final name in onDisk.difference(listed.toSet()).toList()..sort()) {
+    stdout.writeln('✗ $name: not listed in index.json');
+    failed++;
+  }
+  for (final name in listed) {
+    final file = File('${dir.path}/$name');
+    if (!file.existsSync()) {
+      stdout.writeln('✗ $name: listed in index.json but missing');
+      failed++;
+      continue;
+    }
+    final List<LevelIssue> issues;
+    try {
+      issues = const LevelChecker().check(_read(file));
+    } on FormatException catch (e) {
+      stdout.writeln('✗ $name: ${e.message}');
+      failed++;
+      continue;
+    }
+    if (issues.isEmpty) {
+      stdout.writeln('✓ $name');
+    } else {
+      failed++;
+      for (final i in issues) {
+        stdout.writeln('✗ $name: ${i.message}');
+      }
+    }
+  }
+  stdout.writeln(
+    failed == 0 ? 'All ${listed.length} levels pass' : '$failed problem(s)',
   );
+  return failed == 0 ? 0 : 1;
+}
+
+int _solve(File file) {
+  final level = _read(file);
+  switch (const ParSolver().solve(level)) {
+    case Solved(:final par, :final wiring):
+      stdout.writeln('${level.id}: par $par');
+      for (final w in wiring.placed) {
+        stdout.writeln('  $w');
+      }
+      return 0;
+    case Unsolvable(:final searchedUpTo):
+      stdout.writeln('${level.id}: no solution up to $searchedUpTo wires');
+      return 1;
+  }
 }

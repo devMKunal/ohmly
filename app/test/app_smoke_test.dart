@@ -46,11 +46,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Wire it: one lamp, one switch'),
-      200,
-    );
-    await tester.tap(find.text('Wire it: one lamp, one switch'));
+    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
+    await tester.tap(find.text('Wire the switch room'));
     await tester.pumpAndSettle();
 
     Future<void> screw(String fitting, String ref) async {

@@ -7,6 +7,7 @@ export 'src/routing/lane_geometry.dart';
 export 'src/routing/lane_map.dart';
 export 'src/routing/lane_router.dart';
 export 'src/graph/union_find.dart';
+export 'src/level/level.dart';
 export 'src/model/fitting.dart';
 export 'src/model/fitting_kind.dart';
 export 'src/model/scenario.dart';

@@ -29,6 +29,12 @@ jobs:
       - name: Test ohmly_domain
         working-directory: packages/ohmly_domain
         run: dart test
+      - name: Test ohmly_tools
+        working-directory: packages/ohmly_tools
+        run: dart test
+      - name: Validate level files
+        working-directory: packages/ohmly_tools
+        run: dart run ohmly_tools validate ../../app/assets/levels
       - name: Test app
         working-directory: app
         run: flutter test

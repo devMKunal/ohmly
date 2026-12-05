@@ -2,8 +2,9 @@ import '../../../../core/error/exceptions.dart';
 import '../models/room_model.dart';
 import 'room_data_source.dart';
 
-/// Hand-written rooms, in the level-file shape, that show off each thing
-/// the engine can do until real levels load from JSON (week 4).
+/// Dev-only showcase rooms, already wired, that show off each thing the
+/// engine can do, faults included. Real levels are the JSON files in
+/// `assets/levels`.
 class DemoRoomDataSource implements RoomDataSource {
   const DemoRoomDataSource();
 
@@ -132,34 +133,6 @@ class DemoRoomDataSource implements RoomDataSource {
           'switches': ['s1', 's2'],
         },
       ],
-    },
-    {
-      'id': 'wire_one_lamp',
-      'title': 'Wire it: one lamp, one switch',
-      'fittings': [_db, _sp('s1'), _lamp('lamp1')],
-      'given': <List<String>>[],
-      'par': 3,
-      'lanes': _roomLanes,
-      'scenarios': [
-        _case({'s1': 0}, {'lamp1': 'off'}),
-        _case({'s1': 1}, {'lamp1': 'on'}),
-      ],
-      'rules': {'switchOnPhase': 'fail'},
-    },
-    {
-      'id': 'wire_staircase',
-      'title': 'Wire it: staircase',
-      'fittings': [_db, _twoWay('s1'), _twoWay('s2'), _lamp('lamp1')],
-      'given': <List<String>>[],
-      'par': 5,
-      'lanes': _stairLanes,
-      'toggles': [
-        {
-          'load': 'lamp1',
-          'switches': ['s1', 's2'],
-        },
-      ],
-      'rules': {'switchOnPhase': 'fail'},
     },
   ];
 

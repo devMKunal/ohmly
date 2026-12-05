@@ -107,18 +107,20 @@ void main() {
   });
 
   test('an unknown expected state is a ContentException', () {
-    final model = RoomModel.fromJson(
-      _json(
-        extra: {
-          'scenarios': [
-            {
-              'switches': {'s1': 1},
-              'expect': {'lamp1': 'sparkly'},
-            },
-          ],
-        },
+    expect(
+      () => RoomModel.fromJson(
+        _json(
+          extra: {
+            'scenarios': [
+              {
+                'switches': {'s1': 1},
+                'expect': {'lamp1': 'sparkly'},
+              },
+            ],
+          },
+        ),
       ),
+      throwsA(isA<ContentException>()),
     );
-    expect(model.toEntity, throwsA(isA<ContentException>()));
   });
 }

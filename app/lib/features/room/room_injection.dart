@@ -1,6 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
+import '../../core/config/flavor.dart';
+import 'data/datasources/asset_room_data_source.dart';
+import 'data/datasources/combined_room_data_source.dart';
 import 'data/datasources/demo_room_data_source.dart';
 import 'data/datasources/room_data_source.dart';
 import 'data/repositories/room_repository_impl.dart';
@@ -15,11 +19,18 @@ import 'domain/usecases/undo_wire.dart';
 import 'presentation/bloc/room_bloc.dart';
 import 'presentation/bloc/room_list_cubit.dart';
 
-/// Everything the room feature needs. Swapping the demo source for the
-/// level JSON source in week 4 changes one line here and nothing else.
+/// Everything the room feature needs. Rooms come from the bundled level
+/// files; dev builds also list the showcase rooms (dropped from prod).
 void registerRoomFeature(GetIt di) {
   di
-    ..registerLazySingleton<RoomDataSource>(DemoRoomDataSource.new)
+    ..registerLazySingleton<RoomDataSource>(
+      () => Flavor.isDev
+          ? CombinedRoomDataSource([
+              AssetRoomDataSource(rootBundle),
+              const DemoRoomDataSource(),
+            ])
+          : AssetRoomDataSource(rootBundle),
+    )
     ..registerLazySingleton<RoomRepository>(
       () => RoomRepositoryImpl(di(), di()),
     )
