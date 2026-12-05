@@ -8,6 +8,7 @@ import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
+import 'package:ohmly/features/room/domain/usecases/trace_current.dart';
 import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
@@ -33,6 +34,14 @@ void main() {
       expect(result.mcbTripped, isTrue);
       expect(result.isOn('lamp1'), isFalse);
     });
+  });
+
+  test('TraceCurrent lights the loop only while the switch is on', () async {
+    final room = await demoRoom();
+    const trace = TraceCurrent(CurrentFlow());
+    expect(trace(room, {'s1': 0}), isEmpty);
+    final live = trace(room, {'s1': 1});
+    expect(live.keys.toSet(), room.wiring.all.toSet());
   });
 
   test('RunRoomCheck reports a switch on the neutral', () async {

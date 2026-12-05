@@ -16,6 +16,7 @@ import 'domain/usecases/rate_room.dart';
 import 'domain/usecases/route_room.dart';
 import 'domain/usecases/run_room_check.dart';
 import 'domain/usecases/run_walk_test.dart';
+import 'domain/usecases/trace_current.dart';
 import 'domain/usecases/undo_wire.dart';
 import 'presentation/bloc/room_bloc.dart';
 import 'presentation/bloc/room_list_cubit.dart';
@@ -38,6 +39,8 @@ void registerRoomFeature(GetIt di) {
     )
     ..registerLazySingleton(CircuitSimulator.new)
     ..registerLazySingleton(() => RunRoomCheck(di()))
+    ..registerLazySingleton(CurrentFlow.new)
+    ..registerLazySingleton(() => TraceCurrent(di()))
     ..registerLazySingleton(FlipSwitch.new)
     ..registerLazySingleton(() => ScenarioRunner(di()))
     ..registerLazySingleton(() => RunWalkTest(di()))
@@ -53,6 +56,7 @@ void registerRoomFeature(GetIt di) {
       () => RoomBloc(
         repository: di(),
         check: di(),
+        traceCurrent: di(),
         flipSwitch: di(),
         runWalkTest: di(),
         rate: di(),

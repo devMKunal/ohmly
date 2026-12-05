@@ -5,7 +5,9 @@ import 'package:vector_graphics/vector_graphics.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/asset_paths.dart';
 import '../../../../core/theme/app_theme.dart';
+import 'current_pulse.dart';
 import 'scene_bulb.dart';
+import 'scene_switch.dart';
 import 'wire_paint.dart';
 
 /// The painted room: the scene art (SVG), the laid wires, and each fitting
@@ -20,9 +22,12 @@ class RoomSceneView extends StatelessWidget {
     required this.fittings,
     required this.routes,
     this.roles = const {},
+    this.live = const {},
     required this.loads,
     required this.openFittingId,
     required this.onOpen,
+    this.switchStates = const {},
+    this.onFlip,
   });
 
   final SceneRef scene;
@@ -32,9 +37,19 @@ class RoomSceneView extends StatelessWidget {
 
   /// Which wires are neutral; others are drawn as phase.
   final Map<Wire, WireRole> roles;
+
+  /// Wires carrying current, each with the end the current enters from.
+  final Map<Wire, TerminalRef> live;
   final Map<String, LoadState> loads;
   final String? openFittingId;
   final ValueChanged<String> onOpen;
+
+  /// Switch positions, shown on each plate's rocker.
+  final Map<String, int> switchStates;
+
+  /// Flips a switch from the button beside it; null shows no buttons
+  /// (the close-up's thumbnail).
+  final ValueChanged<String>? onFlip;
 
   bool _isLit(String id) => switch (loads[id]) {
     null || LoadState.off => false,
@@ -79,29 +94,76 @@ class RoomSceneView extends StatelessWidget {
                   ),
                 ),
                 Positioned.fill(
-                  child: CustomPaint(
-                    painter: SceneWiresPainter(
-                      wires: WirePaint(
-                        geometry: LaneGeometry(
-                          lanes,
-                          spacing: AppSizes.laneSpacing,
+                  child: CurrentPulse(
+                    running: live.isNotEmpty,
+                    builder: (context, pulse) => CustomPaint(
+                      painter: SceneWiresPainter(
+                        wires: WirePaint(
+                          geometry: LaneGeometry(
+                            lanes,
+                            spacing: AppSizes.laneSpacing,
+                          ),
+                          width: AppSizes.sceneWireWidth * perMetre,
+                          dash: AppSizes.sceneDash * perMetre,
+                          gap: AppSizes.sceneDashGap * perMetre,
+                          pulseSpacing: AppSizes.scenePulseSpacing * perMetre,
+                          pulseLength: AppSizes.scenePulseLength * perMetre,
                         ),
-                        width: AppSizes.sceneWireWidth * perMetre,
-                        dash: AppSizes.sceneDash * perMetre,
-                        gap: AppSizes.sceneDashGap * perMetre,
+                        routes: routes,
+                        roles: roles,
+                        live: live,
+                        pulse: pulse,
+                        at: at,
                       ),
-                      routes: routes,
-                      roles: roles,
-                      at: at,
                     ),
                   ),
                 ),
                 for (final f in fittings)
                   if (_node(f) case final p?) _placed(f, at(p), perUnit),
+                if (onFlip case final flip?)
+                  for (final f in fittings)
+                    if (f.kind.isSwitch)
+                      if (_node(f) case final p?)
+                        _flipButton(f, at(p), perUnit, box.maxWidth, flip),
               ],
             );
           },
         ),
+      ),
+    );
+  }
+
+  bool _isOn(String switchId) => (switchStates[switchId] ?? 0) != 0;
+
+  /// The flip button beside a switch plate, on the side with more room.
+  Widget _flipButton(
+    Fitting f,
+    Offset centre,
+    double perUnit,
+    double width,
+    ValueChanged<String> flip,
+  ) {
+    final reach =
+        (AppSizes.sceneSwitchSize.width / 2 +
+            AppSizes.sceneFlipGap +
+            AppSizes.sceneFlipDiameter / 2) *
+        perUnit;
+    final side = centre.dx < width / 2 ? 1 : -1;
+    final at = centre + Offset(side * reach, 0);
+    final diameter = AppSizes.sceneFlipDiameter * perUnit;
+    final hit = diameter < AppSizes.minTapTarget
+        ? AppSizes.minTapTarget
+        : diameter;
+    return Positioned(
+      left: at.dx - hit / 2,
+      top: at.dy - hit / 2,
+      width: hit,
+      height: hit,
+      child: SceneFlipButton(
+        switchId: f.id,
+        on: _isOn(f.id),
+        diameter: diameter,
+        onFlip: () => flip(f.id),
       ),
     );
   }
@@ -167,6 +229,16 @@ class RoomSceneView extends StatelessWidget {
                       fit: BoxFit.fill,
                     ),
                   ),
+                  if (f.kind.isSwitch)
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      width: size.width * perUnit,
+                      height: size.height * perUnit,
+                      child: CustomPaint(
+                        painter: RockerPainter(on: _isOn(f.id)),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -242,25 +314,32 @@ class SceneLightPainter extends CustomPainter {
   }
 }
 
-/// The laid wires over the scene.
+/// The laid wires over the scene; repaints on every [pulse] tick.
 class SceneWiresPainter extends CustomPainter {
-  const SceneWiresPainter({
+  SceneWiresPainter({
     required this.wires,
     required this.routes,
     this.roles = const {},
+    this.live = const {},
+    this.pulse,
     required this.at,
-  });
+  }) : super(repaint: pulse);
 
   final WirePaint wires;
   final List<RoutedWire> routes;
   final Map<Wire, WireRole> roles;
+  final Map<Wire, TerminalRef> live;
+  final Animation<double>? pulse;
   final Offset Function(LanePoint) at;
 
   @override
   void paint(Canvas canvas, Size size) =>
-      wires.paint(canvas, routes, roles, at);
+      wires.paint(canvas, routes, roles, at, live: live, pulse: pulse?.value);
 
   @override
   bool shouldRepaint(SceneWiresPainter old) =>
-      old.routes != routes || old.roles != roles;
+      old.routes != routes ||
+      old.roles != roles ||
+      old.live != live ||
+      old.pulse != pulse;
 }

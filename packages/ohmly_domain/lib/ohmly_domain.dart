@@ -17,6 +17,7 @@ export 'src/model/wire.dart';
 export 'src/model/wire_roles.dart';
 export 'src/model/wiring.dart';
 export 'src/sim/circuit_simulator.dart';
+export 'src/sim/current_flow.dart';
 export 'src/sim/nodal_solver.dart';
 export 'src/sim/sim_result.dart';
 export 'src/testing/bulb_rating.dart';

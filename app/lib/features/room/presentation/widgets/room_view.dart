@@ -14,6 +14,7 @@ import 'fitting_close_up.dart';
 import 'lamp_view.dart';
 import 'room_alert.dart';
 import 'room_scene_view.dart';
+import 'scene_thumbnail.dart';
 import 'switch_view.dart';
 import 'test_results_panel.dart';
 import 'wall_view.dart';
@@ -38,6 +39,7 @@ class RoomView extends StatelessWidget {
           :final room,
           :final switchStates,
           :final check,
+          :final live,
           :final report,
           :final bulbs,
           :final saveFailure,
@@ -57,7 +59,38 @@ class RoomView extends StatelessWidget {
                 spacing: AppSizes.gutter * 1.5,
                 children: [
                   WiresCounter(placed: room.wiring.placedCount, par: room.par),
-                  if ((room.scene, room.lanes) case (
+                  if (room.fittings
+                          .where((f) => f.id == openFittingId)
+                          .firstOrNull
+                      case final open?)
+                    FittingCloseUp(
+                      fitting: open,
+                      wiring: room.wiring,
+                      roles: room.roles,
+                      held: held,
+                      thumbnail: switch ((room.scene, room.lanes)) {
+                        (final scene?, final lanes?) => SceneThumbnail(
+                          scene: scene,
+                          lanes: lanes,
+                          fittings: room.fittings,
+                          routes: switch (layout) {
+                            RouteLaidOut(:final routes) => routes,
+                            _ => const [],
+                          },
+                          roles: room.roles,
+                          live: live,
+                          switchStates: switchStates,
+                          loads: check.loads,
+                          fittingId: open.id,
+                        ),
+                        _ => null,
+                      },
+                      onScrew: (t) =>
+                          context.read<RoomBloc>().add(ScrewPicked(t)),
+                      onClose: () =>
+                          context.read<RoomBloc>().add(const FittingClosed()),
+                    )
+                  else if ((room.scene, room.lanes) case (
                     final scene?,
                     final lanes?,
                   ))
@@ -70,10 +103,14 @@ class RoomView extends StatelessWidget {
                         _ => const [],
                       },
                       roles: room.roles,
+                      live: live,
                       loads: check.loads,
                       openFittingId: openFittingId,
                       onOpen: (id) =>
                           context.read<RoomBloc>().add(FittingOpened(id)),
+                      switchStates: switchStates,
+                      onFlip: (id) =>
+                          context.read<RoomBloc>().add(SwitchFlipped(id)),
                     )
                   else if ((room.lanes, layout) case (
                     final lanes?,
@@ -84,6 +121,7 @@ class RoomView extends StatelessWidget {
                       fittings: room.fittings,
                       routes: routes,
                       roles: room.roles,
+                      live: live,
                     ),
                   if (layout is RouteFailed)
                     const RoomAlert(message: AppStrings.routeFailed),
@@ -94,13 +132,15 @@ class RoomView extends StatelessWidget {
                         label: load.id,
                         state: check.loads[load.id] ?? LoadState.off,
                       ),
-                  for (final s in room.switches)
-                    SwitchView(
-                      label: s.id,
-                      state: switchStates[s.id] ?? 0,
-                      onTap: () =>
-                          context.read<RoomBloc>().add(SwitchFlipped(s.id)),
-                    ),
+                  // The painted scene flips switches on the wall.
+                  if (room.scene == null || room.lanes == null)
+                    for (final s in room.switches)
+                      SwitchView(
+                        label: s.id,
+                        state: switchStates[s.id] ?? 0,
+                        onTap: () =>
+                            context.read<RoomBloc>().add(SwitchFlipped(s.id)),
+                      ),
                   if (check.mcbTripped)
                     const RoomAlert(message: AppStrings.mcbTripped),
                   if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
@@ -116,19 +156,6 @@ class RoomView extends StatelessWidget {
                     onOpen: (id) =>
                         context.read<RoomBloc>().add(FittingOpened(id)),
                   ),
-                  if (room.fittings
-                          .where((f) => f.id == openFittingId)
-                          .firstOrNull
-                      case final open?)
-                    FittingCloseUp(
-                      fitting: open,
-                      wiring: room.wiring,
-                      held: held,
-                      onScrew: (t) =>
-                          context.read<RoomBloc>().add(ScrewPicked(t)),
-                      onClose: () =>
-                          context.read<RoomBloc>().add(const FittingClosed()),
-                    ),
                   if (resumed) const Text(AppStrings.resumed),
                   WireStatus(held: held, rejection: rejection),
                   Wrap(

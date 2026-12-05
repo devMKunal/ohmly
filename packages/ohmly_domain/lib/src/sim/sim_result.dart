@@ -10,6 +10,9 @@ sealed class SafetyWarning {
 
 /// The load is off but one of its terminals is still on phase: the switch
 /// is in the neutral, so the lamp holder stays live.
+///
+/// Standard: single-pole switches go in the phase (line) conductor only
+/// (IS 732; BS 7671 Reg. 643.6). See docs/wiring-standards.md.
 final class SwitchOnNeutral extends SafetyWarning {
   const SwitchOnNeutral(super.fittingId);
 
@@ -25,8 +28,11 @@ final class SwitchOnNeutral extends SafetyWarning {
 }
 
 /// A load's L screw is wired straight to the supply neutral (its L and N
-/// are swapped). It may still light, but the holder's outer contact is the
-/// live one, which is unsafe to touch when changing a bulb.
+/// are swapped). It still lights and the switch is still in the phase.
+///
+/// Standard: a warning only. BS 7671 Reg. 643.6 requires polarity at
+/// Edison screw holders (centre contact on line); B22 bayonet holders
+/// (IS 1258) have two identical pins. See docs/wiring-standards.md.
 final class LampPolaritySwapped extends SafetyWarning {
   const LampPolaritySwapped(super.fittingId);
 

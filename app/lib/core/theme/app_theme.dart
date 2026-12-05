@@ -38,6 +38,33 @@ abstract final class ScrewColors {
   static const panel = Color(0xFF26305A);
 }
 
+/// The fitting close-up (design canvas, "WireA2Zoom"): an open back box.
+abstract final class CloseUpColors {
+  static const boxOuter = Color(0xFF8E95A6);
+  static const boxInner = Color(0xFFC3C8D2);
+  static const boxEdge = Color(0xFFA3A9B7);
+  static const entryOuter = Color(0xFF5C6273);
+  static const entryInner = Color(0xFF3E4352);
+  static const mechanism = Color(0xFFF4F2EC);
+  static const mechanismEdge = Color(0xFFA9A49A);
+  static const mechanismInner = Color(0xFFE3DFD5);
+  static const rocker = Color(0xFFCFC9BC);
+  static const phaseEdge = Color(0xFF8F1F1B);
+  static const neutralEdge = Color(0xFF000000);
+  static const copper = Color(0xFFC9772E);
+  static const block = Color(0xFFD9B45A);
+  static const blockEdge = Color(0xFF8A6A1E);
+  static const ring = Color(0x59FFFFFF);
+  static const heldGlow = Color(0x38F2A93B);
+  static const finger = Color(0xE6FFFFFF);
+  static const symbolStrip = Color(0xFFF6F9FD);
+  static const symbolInk = Color(0xFF22283A);
+  static const chip = OhmlyColors.dusk;
+  static const chipText = OhmlyColors.paper;
+  static const tick = OhmlyColors.pass;
+  static const muted = Color(0xFFC9CDDB);
+}
+
 /// The wall view (design: phase red solid, neutral black dashed).
 abstract final class WallColors {
   static const wall = Color(0xFFEDE3D1);
@@ -47,6 +74,13 @@ abstract final class WallColors {
   static const box = Color(0xFFFFFFFF);
   static const boxEdge = Color(0xFFB9B2A2);
   static const label = OhmlyColors.dusk;
+}
+
+/// Live current on wires: a warm halo (the lamp amber) under the wire and
+/// pale pulses running along it.
+abstract final class WireColors {
+  static const currentHalo = Color(0x8CF2A93B);
+  static const currentPulse = Color(0xFFFFF4D6);
 }
 
 /// The painted room (design canvas, "Idea A2").
@@ -60,6 +94,13 @@ abstract final class SceneColors {
   static const shine = Color(0xCCFFFFFF);
   static const focus = OhmlyColors.lamp;
   static const focusFill = Color(0x2EF2A93B);
+
+  /// Switch rocker (design canvas WireA2) and the flip button beside it.
+  static const rocker = Color(0xFFEFEBE3);
+  static const rockerLine = Color(0xFFB9B2A2);
+  static const rockerPressed = Color(0xFFD6D0C3);
+  static const flipButton = Color(0xEB1B2340);
+  static const flipIdle = Color(0x669AA1B2);
 }
 
 abstract final class AppTheme {

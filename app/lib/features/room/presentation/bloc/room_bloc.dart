@@ -18,6 +18,7 @@ import '../../domain/usecases/rate_room.dart';
 import '../../domain/usecases/route_room.dart';
 import '../../domain/usecases/run_room_check.dart';
 import '../../domain/usecases/run_walk_test.dart';
+import '../../domain/usecases/trace_current.dart';
 import '../../domain/usecases/undo_wire.dart';
 import 'room_event.dart';
 import 'room_state.dart';
@@ -28,6 +29,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   RoomBloc({
     required this._repository,
     required this._check,
+    required this._traceCurrent,
     required this._flipSwitch,
     required this._runWalkTest,
     required this._rate,
@@ -54,6 +56,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
   final RoomRepository _repository;
   final RunRoomCheck _check;
+  final TraceCurrent _traceCurrent;
   final FlipSwitch _flipSwitch;
   final RunWalkTest _runWalkTest;
   final RateRoom _rate;
@@ -88,6 +91,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             room: room,
             switchStates: Map.unmodifiable(states),
             check: _check(room, states),
+            live: _traceCurrent(room, states),
             layout: _routeRoom(room),
             best: best,
             resumed: room.wiring.placed.isNotEmpty,
@@ -104,7 +108,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         event.switchId,
       );
       emit(
-        current.copyWith(switchStates: next, check: _check(current.room, next)),
+        current.copyWith(
+          switchStates: next,
+          check: _check(current.room, next),
+          live: _traceCurrent(current.room, next),
+        ),
       );
     }
   }
@@ -222,6 +230,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     return current.copyWith(
       room: room,
       check: _check(room, current.switchStates),
+      live: _traceCurrent(room, current.switchStates),
       layout: () => _routeRoom(room),
       report: () => null,
       bulbs: () => null,

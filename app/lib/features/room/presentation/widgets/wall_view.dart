@@ -3,6 +3,7 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import 'current_pulse.dart';
 import 'wire_paint.dart';
 
 /// The room wall with its lanes, fittings and every laid wire. Stands in
@@ -14,6 +15,7 @@ class WallView extends StatelessWidget {
     required this.fittings,
     required this.routes,
     this.roles = const {},
+    this.live = const {},
   });
 
   final LaneMap lanes;
@@ -23,6 +25,9 @@ class WallView extends StatelessWidget {
   /// Which wires are neutral; others are drawn as phase.
   final Map<Wire, WireRole> roles;
 
+  /// Wires carrying current, each with the end the current enters from.
+  final Map<Wire, TerminalRef> live;
+
   @override
   Widget build(BuildContext context) {
     final bounds = _bounds(lanes);
@@ -30,15 +35,22 @@ class WallView extends StatelessWidget {
       aspectRatio: bounds.width / bounds.height,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppSizes.radius * 2),
-        child: CustomPaint(
-          painter: WallPainter(
-            lanes: lanes,
-            fittings: fittings,
-            routes: routes,
-            roles: roles,
-            bounds: bounds,
-            labelStyle: Theme.of(context).textTheme.labelSmall!
-                .copyWith(color: WallColors.label, fontWeight: FontWeight.w700),
+        child: CurrentPulse(
+          running: live.isNotEmpty,
+          builder: (context, pulse) => CustomPaint(
+            painter: WallPainter(
+              lanes: lanes,
+              fittings: fittings,
+              routes: routes,
+              roles: roles,
+              live: live,
+              pulse: pulse,
+              bounds: bounds,
+              labelStyle: Theme.of(context).textTheme.labelSmall!.copyWith(
+                color: WallColors.label,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
       ),
@@ -69,14 +81,18 @@ class WallPainter extends CustomPainter {
     required this.fittings,
     required this.routes,
     this.roles = const {},
+    this.live = const {},
+    this.pulse,
     required this.bounds,
     required this.labelStyle,
-  });
+  }) : super(repaint: pulse);
 
   final LaneMap lanes;
   final List<Fitting> fittings;
   final List<RoutedWire> routes;
   final Map<Wire, WireRole> roles;
+  final Map<Wire, TerminalRef> live;
+  final Animation<double>? pulse;
 
   /// Scene area in metres (y up).
   final Rect bounds;
@@ -87,6 +103,8 @@ class WallPainter extends CustomPainter {
     width: AppSizes.wireWidth,
     dash: AppSizes.neutralDash,
     gap: AppSizes.neutralDash,
+    pulseSpacing: AppSizes.currentPulseSpacing,
+    pulseLength: AppSizes.currentPulseLength,
   );
 
   @override
@@ -105,7 +123,7 @@ class WallPainter extends CustomPainter {
       canvas.drawLine(at(lanes.nodes[e.a]!), at(lanes.nodes[e.b]!), lanePaint);
     }
 
-    _wires.paint(canvas, routes, roles, at);
+    _wires.paint(canvas, routes, roles, at, live: live, pulse: pulse?.value);
 
     for (final f in fittings) {
       final node = lanes.ports[f.anchor];
@@ -148,6 +166,8 @@ class WallPainter extends CustomPainter {
   bool shouldRepaint(WallPainter old) =>
       old.routes != routes ||
       old.roles != roles ||
+      old.live != live ||
+      old.pulse != pulse ||
       old.lanes != lanes ||
       old.fittings != fittings;
 }

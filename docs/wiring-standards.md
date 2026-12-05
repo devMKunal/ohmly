@@ -1,0 +1,29 @@
+# Wiring rules and the standards behind them
+
+Every electrical rule the game checks, teaches or draws must trace to a
+wiring standard. India first (IS 732, *Code of practice for electrical
+wiring installations*), then IEC 60364 / BS 7671 where IS 732 is silent.
+A rule with no source is not added; it is raised with Dev as a question.
+
+Status: **primary** = read in the standard itself; **secondary** = from
+guides or textbooks quoting it; **to verify** = needs the BIS text.
+
+| Rule in the game | Where in code | Source | Status |
+|---|---|---|---|
+| A single-pole switch must be in the phase (line) conductor; a switch on the neutral leaves the holder live when off. Fails on `switchOnPhase: fail` levels, warns otherwise. | `SwitchOnNeutral`, `ScenarioRunner` | IS 732 (switch control in phase conductor); BS 7671 Reg. 132.14.1 / 643.6 polarity: single-pole devices in the line conductor only | secondary, clause to verify |
+| Phase joined straight to neutral trips the MCB; the case fails. | `CircuitSimulator` (`mcbTripped`) | IS 732 overcurrent protection; IS/IEC 60898-1 MCBs | secondary |
+| Lamp L and N swapped: warning only, never fails. B22 bayonet holders have no polarity. | `LampPolaritySwapped` | BS 7671 Reg. 643.6 (polarity check names Edison screw centre contacts, not bayonet); IS 1258 (bayonet lampholders) | secondary, to verify for IS 732 |
+| Two-way (staircase) switching: every flip at either switch must toggle the lamp. | `ToggleCheck` | IS 732 two-way switching; standard staircase circuit in IS / NCERT texts | to verify |
+| Wire colours on screen: phase red, neutral black, earth green; unpowered grey. | `WirePaint`, `wireRoles`, design tokens | IS 732 fixed-wiring colours (red/yellow/blue phases, black neutral, green earth). IEC 60445 uses brown/blue/green-yellow; sources disagree on whether IS 732:2019 moved to IEC colours | **to verify** (decide before chapters with earth) |
+| A wire is neutral only if it is joined to the supply N through wires; colour follows the conductor's function, not the screw it lands on. | `wireRoles` | IS 732 / IEC 60445: colour identifies the conductor's function | secondary |
+| Two equal lamps in series are dim (V² brightness). | `CircuitSimulator` | Physics (Ohm's law), not a wiring code | n/a |
+| Lit wires glow and pulse from the phase side: only wires that carry current, split over parallel paths by Kirchhoff's current law; a dead-end wire on a live net does not glow; nothing flows after an MCB trip. | `CurrentFlow`, `WirePaint` | Physics (Kirchhoff / Ohm), not a wiring code | n/a |
+| Switch rocker drawn pressed at the top when off (as in the design) and at the bottom when on (common Indian practice: press down for on). | `RockerPainter`, `FlipButtonPainter` | No clause found (IS 3854 / IS 732 not checked for an on-position rule) | **to verify**, asked Dev |
+
+## Adding or changing a rule
+
+1. Find the clause (IS 732 first). Quote it, with edition and clause
+   number, in the PR description and in a code comment on the rule.
+2. Add a row here with its status. "to verify" rows are fine for a
+   draft, but must be primary before the closed test (Mon 11 Jan 2027).
+3. If standards disagree or are silent, ask Dev; do not pick silently.

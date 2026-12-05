@@ -23,6 +23,9 @@ abstract final class AppDurations {
   static const bulbFlight = Duration(milliseconds: 900);
   static const pageTransition = Duration(milliseconds: 250);
   static const adLoadTimeout = Duration(seconds: 5);
+
+  /// Time for a current pulse to move one spacing along a live wire.
+  static const currentPulse = Duration(milliseconds: 700);
 }
 
 /// Sizes from the design doc and Android touch guidelines.
@@ -47,6 +50,10 @@ abstract final class AppSizes {
   static const laneWidth = 8.0;
   static const neutralDash = 6.0;
 
+  /// Current pulses on live wires on the wall view.
+  static const currentPulseSpacing = 26.0;
+  static const currentPulseLength = 7.0;
+
   /// Fitting box on the wall view.
   static const fittingBox = 22.0;
 
@@ -64,6 +71,8 @@ abstract final class AppSizes {
   static const sceneWireWidth = 0.042;
   static const sceneDash = 0.09;
   static const sceneDashGap = 0.06;
+  static const scenePulseSpacing = 0.3;
+  static const scenePulseLength = 0.08;
 
   /// Fittings on the scene, in design units, and where the lane node sits
   /// inside each (the box centre; the rose's centre for the lamp).
@@ -84,6 +93,19 @@ abstract final class AppSizes {
 
   /// Amber ring round the open fitting, in design units.
   static const sceneFocusPadding = 4.0;
+
+  /// Flip button beside a scene switch: drawn diameter, and the gap from
+  /// the plate's edge, in design units.
+  static const sceneFlipDiameter = 20.0;
+  static const sceneFlipGap = 8.0;
+
+  /// Fitting close-up: the back box is drawn in design units (358 wide)
+  /// and scaled to fit; the scene thumbnail beside the checklist.
+  static const closeUpDesignWidth = 358.0;
+  static const closeUpThumb = Size(132, 96);
+  static const closeUpThumbSceneWidth = 315.0;
+  static const closeUpThumbRing = 30.0;
+  static const checkBadge = 16.0;
 
   /// Saved bulbs on list rows.
   static const savedBulbWidth = 18.0;

@@ -12,6 +12,9 @@ This is a real product, not a demo. Code must be clean, SOLID and testable. Sour
   - `presentation/bloc/`, `presentation/screen/`, `presentation/widgets/`
   - `<name>_injection.dart` → `registerXFeature(GetIt)`; `core/di/injector.dart` only calls these.
 
+## Electrical rules follow standards
+Every rule the game checks, teaches or draws (safety checks, colours, switching) must trace to a wiring standard: IS 732 first, then IEC 60364 / BS 7671. Record it in `docs/wiring-standards.md` (source, clause, status) and cite it in a comment on the rule. No source = ask Dev, do not invent a rule.
+
 ## SOLID, concretely
 - **S**: a bloc maps events to use cases and results to states; rules live in use cases or `ohmly_domain`. A screen creates the bloc; a view widget only renders it.
 - **O**: new behaviour = a new class behind an existing interface (a new data source, a new reporter), registered in DI. Do not edit callers to add a case.

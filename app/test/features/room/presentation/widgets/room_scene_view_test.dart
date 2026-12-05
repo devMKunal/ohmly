@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/scene_bulb.dart';
+import 'package:ohmly/features/room/presentation/widgets/scene_switch.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 void main() {
@@ -20,6 +21,9 @@ void main() {
   Future<List<String>> pump(
     WidgetTester tester, {
     LoadState lamp = LoadState.off,
+    Map<Wire, TerminalRef> live = const {},
+    Map<String, int> switchStates = const {},
+    ValueChanged<String>? onFlip,
   }) async {
     final opened = <String>[];
     await tester.pumpWidget(
@@ -31,9 +35,12 @@ void main() {
               lanes: level.lanes!,
               fittings: level.fittings,
               routes: const [],
+              live: live,
               loads: {'lamp1': lamp},
               openFittingId: 's1',
               onOpen: opened.add,
+              switchStates: switchStates,
+              onFlip: onFlip,
             ),
           ),
         ),
@@ -84,5 +91,53 @@ void main() {
   testWidgets('a lit lamp glows', (tester) async {
     await pump(tester, lamp: LoadState.bright);
     expect(light(tester).lamps, hasLength(1));
+  });
+
+  testWidgets('live wires reach the painter and start the pulses', (
+    tester,
+  ) async {
+    SceneWiresPainter wires() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<SceneWiresPainter>()
+        .single;
+    await pump(tester);
+    expect(wires().pulse, isNull);
+
+    final w = Wire.parse('db.P', 's1.C');
+    await pump(tester, live: {w: w.a});
+    expect(wires().live, {w: w.a});
+    expect(wires().pulse, isNotNull);
+  });
+
+  testWidgets('switches flip from the button beside them', (tester) async {
+    final flipped = <String>[];
+    await pump(tester, switchStates: const {'s2': 1}, onFlip: flipped.add);
+    RockerPainter rocker(String id) =>
+        tester
+                .widget<CustomPaint>(
+                  find.descendant(
+                    of: find.byKey(ValueKey('scene-fitting-$id')),
+                    matching: find.byWidgetPredicate(
+                      (w) => w is CustomPaint && w.painter is RockerPainter,
+                    ),
+                  ),
+                )
+                .painter!
+            as RockerPainter;
+    expect(rocker('s1').on, isFalse);
+    expect(rocker('s2').on, isTrue);
+
+    final button = find.byKey(const ValueKey('scene-flip-s1'));
+    expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    expect(flipped, ['s1']);
+    expect(find.bySemanticsLabel('Flip S2'), findsOneWidget);
+  });
+
+  testWidgets('no flip buttons without onFlip', (tester) async {
+    await pump(tester);
+    expect(find.byKey(const ValueKey('scene-flip-s1')), findsNothing);
   });
 }

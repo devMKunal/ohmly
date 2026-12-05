@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
 import 'package:ohmly/features/room/presentation/widgets/brass_screw.dart';
+import 'package:ohmly/features/room/presentation/widgets/close_up/back_box_layout.dart';
 import 'package:ohmly/features/room/presentation/widgets/fitting_chips.dart';
 import 'package:ohmly/features/room/presentation/widgets/fitting_close_up.dart';
 import 'package:ohmly/features/room/presentation/widgets/wire_status.dart';
@@ -14,7 +15,7 @@ void main() {
 
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
     MaterialApp(
-      home: Scaffold(body: Center(child: child)),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
     ),
   );
 
@@ -35,17 +36,48 @@ void main() {
     );
 
     expect(find.byType(BrassScrew), findsNWidgets(2));
-    expect(find.text('→ db.P'), findsOneWidget);
-    expect(find.text(AppStrings.noWire), findsOneWidget);
+    expect(find.text('${AppStrings.inside} S1'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('A · ${AppStrings.phase} · db.P'), findsOneWidget);
+    expect(find.text('B: ${AppStrings.noWireYet}'), findsOneWidget);
     final held = tester.widget<BrassScrew>(
       find.byWidgetPredicate((w) => w is BrassScrew && w.label == 's1.B'),
     );
     expect(held.held, isTrue);
 
+    await tester.ensureVisible(find.bySemanticsLabel('s1.A'));
     await tester.tap(find.bySemanticsLabel('s1.A'));
     expect(picked, [TerminalRef.parse('s1.A')]);
+    await tester.ensureVisible(find.text(AppStrings.closeBox));
     await tester.tap(find.text(AppStrings.closeBox));
     expect(closed, isTrue);
+  });
+
+  testWidgets('close-up: neutral wire is named neutral', (tester) async {
+    final w = Wire.parse('db.N', 's1.B');
+    await pump(
+      tester,
+      SingleChildScrollView(
+        child: FittingCloseUp(
+          fitting: s1,
+          wiring: Wiring(given: [w]),
+          held: null,
+          roles: {w: WireRole.neutral},
+          onScrew: (_) {},
+          onClose: () {},
+        ),
+      ),
+    );
+    expect(find.text('B · ${AppStrings.neutral} · db.N'), findsOneWidget);
+  });
+
+  test('back box spreads screws evenly and centred', () {
+    for (final n in [1, 2, 3, 4]) {
+      final c = BackBoxLayout.screws(n);
+      expect(c, hasLength(n));
+      final mid = (c.first.dx + c.last.dx) / 2;
+      expect(mid, closeTo(BackBoxLayout.size.width / 2, 1e-9));
+    }
   });
 
   testWidgets('chips show landed screws and open a fitting', (tester) async {

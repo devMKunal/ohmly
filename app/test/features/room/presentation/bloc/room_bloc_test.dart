@@ -21,6 +21,7 @@ import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
+import 'package:ohmly/features/room/domain/usecases/trace_current.dart';
 import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
@@ -68,6 +69,7 @@ void main() {
   RoomBloc build({RecordLevelResult? recorder}) => RoomBloc(
     repository: repo,
     check: const RunRoomCheck(CircuitSimulator()),
+    traceCurrent: const TraceCurrent(CurrentFlow()),
     flipSwitch: FlipSwitch(),
     runWalkTest: const RunWalkTest(ScenarioRunner()),
     rate: const RateRoom(),
@@ -94,16 +96,12 @@ void main() {
       bloc.add(const SwitchFlipped('s1'));
     },
     expect: () => [
-      isA<RoomReady>().having(
-        (s) => s.check.loads['lamp1'],
-        'lamp',
-        LoadState.off,
-      ),
-      isA<RoomReady>().having(
-        (s) => s.check.loads['lamp1'],
-        'lamp',
-        LoadState.bright,
-      ),
+      isA<RoomReady>()
+          .having((s) => s.check.loads['lamp1'], 'lamp', LoadState.off)
+          .having((s) => s.live, 'live wires', isEmpty),
+      isA<RoomReady>()
+          .having((s) => s.check.loads['lamp1'], 'lamp', LoadState.bright)
+          .having((s) => s.live, 'live wires', isNotEmpty),
     ],
   );
 

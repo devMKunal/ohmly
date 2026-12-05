@@ -7,10 +7,25 @@ import 'package:ohmly/core/di/injector.dart';
 import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
 import 'package:ohmly/features/room/presentation/widgets/lamp_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
+import 'package:ohmly/features/room/presentation/widgets/scene_switch.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 void main() {
   setUp(() async {
+    // Live wires pulse forever; with reduced motion they hold still, so
+    // pumpAndSettle can settle. The pulse has its own tests.
+    TestWidgetsFlutterBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(
+      TestWidgetsFlutterBinding
+          .instance
+          .platformDispatcher
+          .clearAccessibilityFeaturesTestValue,
+    );
     await getIt.reset();
     configureDependencies(Flavor.dev, database: NativeDatabase.memory());
   });
@@ -135,7 +150,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RoomSceneView), findsOneWidget);
     expect(find.byType(LampView), findsNothing);
+    // The scene flips its own switches; no switch buttons below it.
+    expect(find.text('s1: OFF'), findsNothing);
+    final flip = find.byKey(const ValueKey('scene-flip-s1'));
+    await tester.ensureVisible(flip);
+    await tester.tap(flip);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SceneFlipButton>(
+            find.ancestor(of: flip, matching: find.byType(SceneFlipButton)),
+          )
+          .on,
+      isTrue,
+    );
 
+    await tester.ensureVisible(find.byKey(const ValueKey('scene-fitting-s2')));
     await tester.tap(find.byKey(const ValueKey('scene-fitting-s2')));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('s2.L1'), findsOneWidget);

@@ -20,6 +20,7 @@ final class RoomReady extends RoomState {
     required this.room,
     required this.switchStates,
     required this.check,
+    this.live = const {},
     this.report,
     this.bulbs,
     this.saveFailure,
@@ -34,6 +35,10 @@ final class RoomReady extends RoomState {
   final Room room;
   final Map<String, int> switchStates;
   final SimResult check;
+
+  /// Wires carrying current now, each with the end the current enters
+  /// from (see `TraceCurrent`).
+  final Map<Wire, TerminalRef> live;
 
   /// The last Walk · Test, or null before the first one or after the
   /// wiring changed.
@@ -69,6 +74,7 @@ final class RoomReady extends RoomState {
     Room? room,
     Map<String, int>? switchStates,
     SimResult? check,
+    Map<Wire, TerminalRef>? live,
     TestReport? Function()? report,
     Bulbs? Function()? bulbs,
     Failure? Function()? saveFailure,
@@ -82,6 +88,7 @@ final class RoomReady extends RoomState {
     room: room ?? this.room,
     switchStates: switchStates ?? this.switchStates,
     check: check ?? this.check,
+    live: live ?? this.live,
     report: report != null ? report() : this.report,
     bulbs: bulbs != null ? bulbs() : this.bulbs,
     saveFailure: saveFailure != null ? saveFailure() : this.saveFailure,
@@ -98,6 +105,7 @@ final class RoomReady extends RoomState {
     room,
     switchStates,
     check,
+    live,
     report,
     bulbs,
     saveFailure,
