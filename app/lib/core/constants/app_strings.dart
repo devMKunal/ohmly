@@ -11,6 +11,19 @@ abstract final class AppStrings {
   static const solved = 'Solved';
   static const withinPar = 'Within par';
   static const noHints = 'No hints';
+  static const wiresPar = 'wires / par';
+  static const undo = 'Undo';
+  static const closeBox = 'Close box';
+  static const inside = 'Inside';
+  static const openHint = 'Tap a fitting to open it, then pick two screws.';
+  static const pickOtherEnd = 'pick the other screw';
+  static const wireFrom = 'Wire from';
+  static const tapAgainToDrop = 'Tap it again to let go.';
+  static const noWire = 'No wire yet';
+  static const alreadyWired = 'That wire is already there.';
+  static const notInRoom = 'That screw is not in this room.';
+  static const allLanded = '✓';
+  static const of = 'of';
   static const on = 'ON';
   static const off = 'OFF';
 }

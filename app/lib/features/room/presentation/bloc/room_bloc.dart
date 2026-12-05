@@ -1,10 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
+
+import '../../domain/entities/room.dart';
 
 import '../../domain/repositories/room_repository.dart';
 import '../../domain/usecases/flip_switch.dart';
+import '../../domain/usecases/pick_screw.dart';
 import '../../domain/usecases/rate_room.dart';
 import '../../domain/usecases/run_room_check.dart';
 import '../../domain/usecases/run_walk_test.dart';
+import '../../domain/usecases/undo_wire.dart';
 import 'room_event.dart';
 import 'room_state.dart';
 
@@ -17,10 +22,16 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._flipSwitch,
     required this._runWalkTest,
     required this._rate,
+    required this._pickScrew,
+    required this._undoWire,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
     on<TestPressed>(_onTestPressed);
+    on<FittingOpened>(_onFittingOpened);
+    on<FittingClosed>(_onFittingClosed);
+    on<ScrewPicked>(_onScrewPicked);
+    on<UndoPressed>(_onUndoPressed);
   }
 
   final RoomRepository _repository;
@@ -28,6 +39,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final FlipSwitch _flipSwitch;
   final RunWalkTest _runWalkTest;
   final RateRoom _rate;
+  final PickScrew _pickScrew;
+  final UndoWire _undoWire;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
@@ -64,7 +77,70 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       final report = _runWalkTest(current.room);
       // Hints arrive with the hint tokens feature; none can be used yet.
       final bulbs = _rate(current.room, report, hintsUsed: 0);
-      emit(current.copyWith(report: report, bulbs: bulbs));
+      emit(current.copyWith(report: () => report, bulbs: () => bulbs));
     }
   }
+
+  void _onFittingOpened(FittingOpened event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current) {
+      final known = current.room.fittings.any((f) => f.id == event.fittingId);
+      if (!known) return;
+      emit(
+        current.copyWith(
+          openFittingId: () => event.fittingId,
+          rejection: () => null,
+        ),
+      );
+    }
+  }
+
+  void _onFittingClosed(FittingClosed event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current) {
+      emit(current.copyWith(openFittingId: () => null, rejection: () => null));
+    }
+  }
+
+  void _onScrewPicked(ScrewPicked event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current) {
+      final outcome = _pickScrew(
+        current.room,
+        held: current.held,
+        picked: event.screw,
+      );
+      emit(switch (outcome) {
+        WireStarted(:final end) => current.copyWith(
+          held: () => end,
+          rejection: () => null,
+        ),
+        WireCancelled() => current.copyWith(
+          held: () => null,
+          rejection: () => null,
+        ),
+        PickRejected(:final reason) => current.copyWith(
+          rejection: () => reason,
+        ),
+        WirePlaced(:final wiring) => _rewired(
+          current,
+          current.room.copyWith(wiring: wiring),
+        ),
+      });
+    }
+  }
+
+  void _onUndoPressed(UndoPressed event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current) {
+      if (current.room.wiring.placed.isEmpty) return;
+      emit(_rewired(current, _undoWire(current.room)));
+    }
+  }
+
+  /// New wiring: re-check the room and drop the stale test report.
+  RoomReady _rewired(RoomReady current, Room room) => current.copyWith(
+    room: room,
+    check: _check(room, current.switchStates),
+    report: () => null,
+    bulbs: () => null,
+    held: () => null,
+    rejection: () => null,
+  );
 }

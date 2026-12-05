@@ -37,4 +37,41 @@ void main() {
     final lamps = tester.widgetList<LampView>(find.byType(LampView));
     expect(lamps.map((l) => l.state), [LoadState.dim, LoadState.dim]);
   });
+
+  testWidgets('wire a blank room by tapping screws, then Walk · Test passes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Wire it: one lamp, one switch'),
+      200,
+    );
+    await tester.tap(find.text('Wire it: one lamp, one switch'));
+    await tester.pumpAndSettle();
+
+    Future<void> screw(String fitting, String ref) async {
+      final chip = find.textContaining(RegExp('^$fitting( ·| ✓)'));
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      final target = find.bySemanticsLabel(ref);
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await screw('db', 'db.P');
+    await screw('s1', 's1.A');
+    await screw('s1', 's1.B');
+    await screw('lamp1', 'lamp1.L');
+    await screw('lamp1', 'lamp1.N');
+    await screw('db', 'db.N');
+    expect(find.text('3 / 3'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Walk · Test'));
+    await tester.tap(find.text('Walk · Test'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pass'), findsNWidgets(2));
+  });
 }

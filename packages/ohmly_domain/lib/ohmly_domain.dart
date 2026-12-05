@@ -1,6 +1,7 @@
 /// Ohmly's circuit engine: pure Dart, no Flutter.
 library;
 
+export 'src/editing/screw_picker.dart';
 export 'src/graph/circuit_graph.dart';
 export 'src/graph/union_find.dart';
 export 'src/model/fitting.dart';

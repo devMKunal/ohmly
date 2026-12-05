@@ -22,33 +22,63 @@ final class RoomReady extends RoomState {
     required this.check,
     this.report,
     this.bulbs,
+    this.openFittingId,
+    this.held,
+    this.rejection,
   });
 
   final Room room;
   final Map<String, int> switchStates;
   final SimResult check;
 
-  /// The last Walk · Test, or null before the first one.
+  /// The last Walk · Test, or null before the first one or after the
+  /// wiring changed.
   final TestReport? report;
 
-  /// Bulbs earned by [report], or null before the first test.
+  /// Bulbs earned by [report].
   final Bulbs? bulbs;
 
+  /// The fitting whose close-up is open, if any.
+  final String? openFittingId;
+
+  /// The first end of a wire being placed, if any.
+  final TerminalRef? held;
+
+  /// Why the last screw tap did nothing, for the shake.
+  final PickRejection? rejection;
+
+  /// Nullable fields take a getter so they can be cleared.
   RoomReady copyWith({
+    Room? room,
     Map<String, int>? switchStates,
     SimResult? check,
-    TestReport? report,
-    Bulbs? bulbs,
+    TestReport? Function()? report,
+    Bulbs? Function()? bulbs,
+    String? Function()? openFittingId,
+    TerminalRef? Function()? held,
+    PickRejection? Function()? rejection,
   }) => RoomReady(
-    room: room,
+    room: room ?? this.room,
     switchStates: switchStates ?? this.switchStates,
     check: check ?? this.check,
-    report: report ?? this.report,
-    bulbs: bulbs ?? this.bulbs,
+    report: report != null ? report() : this.report,
+    bulbs: bulbs != null ? bulbs() : this.bulbs,
+    openFittingId: openFittingId != null ? openFittingId() : this.openFittingId,
+    held: held != null ? held() : this.held,
+    rejection: rejection != null ? rejection() : this.rejection,
   );
 
   @override
-  List<Object?> get props => [room, switchStates, check, report, bulbs];
+  List<Object?> get props => [
+    room,
+    switchStates,
+    check,
+    report,
+    bulbs,
+    openFittingId,
+    held,
+    rejection,
+  ];
 }
 
 final class RoomLoadFailed extends RoomState {

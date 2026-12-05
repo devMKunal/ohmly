@@ -29,6 +29,15 @@ abstract final class BulbColors {
   static const tip = Color(0xFF3B3A3A);
 }
 
+/// Brass screw heads in the fitting close-up (design canvas, "Open a
+/// fitting: big screws").
+abstract final class ScrewColors {
+  static const head = BulbColors.brassLight;
+  static const edge = BulbColors.brassRing;
+  static const held = OhmlyColors.lamp;
+  static const panel = Color(0xFF26305A);
+}
+
 abstract final class AppTheme {
   /// Game screens are always at dusk.
   static final dusk = ThemeData(

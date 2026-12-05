@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
+import 'package:ohmly/features/room/domain/usecases/pick_screw.dart';
 import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
+import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../helpers/fakes.dart';
@@ -128,6 +130,33 @@ void main() {
       final room = await demoRoom();
       final report = const RunWalkTest(ScenarioRunner())(room);
       expect(rate(room, report, hintsUsed: 1).noHints, isFalse);
+    });
+  });
+
+  group('PickScrew and UndoWire', () {
+    const pick = PickScrew(ScrewPicker());
+    const undo = UndoWire(ScrewPicker());
+
+    test('picks against the room fittings and wiring', () async {
+      final room = await demoRoom();
+      // db.P-s1.A is a given wire in the demo room.
+      final o = pick(
+        room,
+        held: TerminalRef.parse('db.P'),
+        picked: TerminalRef.parse('s1.A'),
+      );
+      expect(o, isA<PickRejected>());
+      expect(pick(room, picked: TerminalRef.parse('db.P')), isA<WireStarted>());
+    });
+
+    test('undo removes the last placed wire only', () async {
+      final room = await demoRoom();
+      final extra = room.copyWith(
+        wiring: room.wiring.add(Wire.parse('db.P', 'lamp1.L')),
+      );
+      expect(undo(extra).wiring.placed, isEmpty);
+      expect(undo(extra).wiring.given, room.wiring.given);
+      expect(undo(room), room);
     });
   });
 }

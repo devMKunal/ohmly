@@ -24,6 +24,13 @@ final class Wire {
 
   bool touches(TerminalRef t) => a == t || b == t;
 
+  /// The end that is not [t]. Throws [ArgumentError] if [t] is not an end.
+  TerminalRef other(TerminalRef t) {
+    if (t == a) return b;
+    if (t == b) return a;
+    throw ArgumentError.value(t, 't', 'Not an end of $this');
+  }
+
   @override
   bool operator ==(Object other) =>
       other is Wire && other.a == a && other.b == b;

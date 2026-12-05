@@ -126,6 +126,32 @@ class DemoRoomDataSource implements RoomDataSource {
         },
       ],
     },
+    {
+      'id': 'wire_one_lamp',
+      'title': 'Wire it: one lamp, one switch',
+      'fittings': [_db, _sp('s1'), _lamp('lamp1')],
+      'given': <List<String>>[],
+      'par': 3,
+      'scenarios': [
+        _case({'s1': 0}, {'lamp1': 'off'}),
+        _case({'s1': 1}, {'lamp1': 'on'}),
+      ],
+      'rules': {'switchOnPhase': 'fail'},
+    },
+    {
+      'id': 'wire_staircase',
+      'title': 'Wire it: staircase',
+      'fittings': [_db, _twoWay('s1'), _twoWay('s2'), _lamp('lamp1')],
+      'given': <List<String>>[],
+      'par': 5,
+      'toggles': [
+        {
+          'load': 'lamp1',
+          'switches': ['s1', 's2'],
+        },
+      ],
+      'rules': {'switchOnPhase': 'fail'},
+    },
   ];
 
   static Map<String, Object> _case(

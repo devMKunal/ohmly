@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
 
 sealed class RoomEvent extends Equatable {
   const RoomEvent();
@@ -25,6 +26,37 @@ final class SwitchFlipped extends RoomEvent {
 
   @override
   List<Object?> get props => [switchId];
+}
+
+/// The player opened a fitting's close-up.
+final class FittingOpened extends RoomEvent {
+  const FittingOpened(this.fittingId);
+
+  final String fittingId;
+
+  @override
+  List<Object?> get props => [fittingId];
+}
+
+/// The player closed the close-up. A held wire end stays held, so the
+/// other end can be landed in another fitting.
+final class FittingClosed extends RoomEvent {
+  const FittingClosed();
+}
+
+/// The player tapped a screw in the close-up.
+final class ScrewPicked extends RoomEvent {
+  const ScrewPicked(this.screw);
+
+  final TerminalRef screw;
+
+  @override
+  List<Object?> get props => [screw];
+}
+
+/// The player pressed Undo.
+final class UndoPressed extends RoomEvent {
+  const UndoPressed();
 }
 
 /// The player pressed Walk · Test.

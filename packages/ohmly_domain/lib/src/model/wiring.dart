@@ -1,3 +1,4 @@
+import 'terminal.dart';
 import 'wire.dart';
 
 /// The wires in a room: the level's given wires plus the player's.
@@ -21,6 +22,13 @@ final class Wiring {
 
   /// Wires the player placed; this is what counts against par.
   int get placedCount => placed.length;
+
+  /// Wires landed on screw [t], given first.
+  Iterable<Wire> at(TerminalRef t) => all.where((w) => w.touches(t));
+
+  /// How many of [screws] have at least one wire.
+  int landedCount(Iterable<TerminalRef> screws) =>
+      screws.where((t) => at(t).isNotEmpty).length;
 
   bool contains(Wire w) => given.contains(w) || placed.contains(w);
 

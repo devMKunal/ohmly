@@ -85,4 +85,24 @@ void main() {
       expect(() => FittingKinds.of('dimmer'), throwsArgumentError);
     });
   });
+
+  group('wire ends on screws', () {
+    final dbP = TerminalRef.parse('db.P');
+    final s1A = TerminalRef.parse('s1.A');
+    final s1B = TerminalRef.parse('s1.B');
+
+    test('other end of a wire', () {
+      final w = Wire(dbP, s1A);
+      expect(w.other(dbP), s1A);
+      expect(w.other(s1A), dbP);
+      expect(() => w.other(s1B), throwsArgumentError);
+    });
+
+    test('wires at a screw and landed count', () {
+      final wiring = Wiring(given: [Wire(dbP, s1A)]).add(Wire(s1A, s1B));
+      expect(wiring.at(s1A), hasLength(2));
+      expect(wiring.at(TerminalRef.parse('db.N')), isEmpty);
+      expect(wiring.landedCount([dbP, s1A, s1B, TerminalRef.parse('db.N')]), 3);
+    });
+  });
 }

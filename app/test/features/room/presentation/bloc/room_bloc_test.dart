@@ -6,9 +6,11 @@ import 'package:ohmly/core/error/result.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
+import 'package:ohmly/features/room/domain/usecases/pick_screw.dart';
 import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
+import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
@@ -33,6 +35,8 @@ void main() {
     flipSwitch: FlipSwitch(),
     runWalkTest: const RunWalkTest(ScenarioRunner()),
     rate: const RateRoom(),
+    pickScrew: const PickScrew(ScrewPicker()),
+    undoWire: const UndoWire(ScrewPicker()),
   );
 
   blocTest<RoomBloc, RoomState>(
@@ -108,4 +112,145 @@ void main() {
       expect(s.switchStates['s1'], 1);
     },
   );
+
+  group('wiring', () {
+    late Room blank;
+    final dbP = TerminalRef.parse('db.P');
+    final s1A = TerminalRef.parse('s1.A');
+
+    setUp(() {
+      blank = Room(
+        id: 'blank',
+        title: 'Blank',
+        fittings: room.fittings,
+        wiring: Wiring.empty,
+        scenarios: room.scenarios,
+        par: 3,
+      );
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(blank));
+    });
+
+    Future<void> start(RoomBloc bloc) async {
+      bloc.add(const RoomStarted('blank'));
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    blocTest<RoomBloc, RoomState>(
+      'open a fitting, hold one screw, land the other: wire placed',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc
+          ..add(const FittingOpened('db'))
+          ..add(ScrewPicked(dbP))
+          ..add(const FittingOpened('s1'))
+          ..add(ScrewPicked(s1A));
+      },
+      skip: 1,
+      expect: () => [
+        isA<RoomReady>().having((s) => s.openFittingId, 'open', 'db'),
+        isA<RoomReady>().having((s) => s.held, 'held', dbP),
+        isA<RoomReady>()
+            .having((s) => s.openFittingId, 'open', 's1')
+            .having((s) => s.held, 'held', dbP),
+        isA<RoomReady>().having((s) => s.held, 'held', isNull).having(
+          (s) => s.room.wiring.placed,
+          'placed',
+          {Wire(dbP, s1A)},
+        ),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a held end survives closing the box; tapping it again lets go',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc
+          ..add(const FittingOpened('db'))
+          ..add(ScrewPicked(dbP))
+          ..add(const FittingClosed())
+          ..add(const FittingOpened('db'))
+          ..add(ScrewPicked(dbP));
+      },
+      verify: (bloc) {
+        final s = bloc.state as RoomReady;
+        expect(s.held, isNull);
+        expect(s.room.wiring.placed, isEmpty);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a duplicate wire is rejected and the end stays held',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc
+          ..add(ScrewPicked(dbP))
+          ..add(ScrewPicked(s1A))
+          ..add(ScrewPicked(s1A))
+          ..add(ScrewPicked(dbP));
+      },
+      verify: (bloc) {
+        final s = bloc.state as RoomReady;
+        expect(s.rejection, PickRejection.duplicateWire);
+        expect(s.held, s1A);
+        expect(s.room.wiring.placedCount, 1);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a new wire clears the last test; undo takes it back',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc
+          ..add(const TestPressed())
+          ..add(ScrewPicked(dbP))
+          ..add(ScrewPicked(s1A));
+        await Future<void>.delayed(Duration.zero);
+        final wired = bloc.state as RoomReady;
+        expect(wired.report, isNull);
+        expect(wired.bulbs, isNull);
+        bloc.add(const UndoPressed());
+      },
+      verify: (bloc) {
+        expect((bloc.state as RoomReady).room.wiring.placed, isEmpty);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'wiring the room fully lets Walk · Test pass',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        for (final (a, b) in [
+          ('db.P', 's1.A'),
+          ('s1.B', 'lamp1.L'),
+          ('lamp1.N', 'db.N'),
+        ]) {
+          bloc
+            ..add(ScrewPicked(TerminalRef.parse(a)))
+            ..add(ScrewPicked(TerminalRef.parse(b)));
+        }
+        bloc.add(const TestPressed());
+      },
+      verify: (bloc) {
+        final s = bloc.state as RoomReady;
+        expect(s.report?.passed, isTrue);
+        expect(s.bulbs?.count, 3);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'opening an unknown fitting does nothing',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc.add(const FittingOpened('nope'));
+      },
+      skip: 1,
+      expect: () => <RoomState>[],
+    );
+  });
 }

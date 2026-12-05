@@ -9,10 +9,14 @@ import '../bloc/room_bloc.dart';
 import '../bloc/room_event.dart';
 import '../bloc/room_state.dart';
 import 'bulbs_row.dart';
+import 'fitting_chips.dart';
+import 'fitting_close_up.dart';
 import 'lamp_view.dart';
 import 'room_alert.dart';
 import 'switch_view.dart';
 import 'test_results_panel.dart';
+import 'wire_status.dart';
+import 'wires_counter.dart';
 
 /// Draws whatever [RoomBloc] above it says. No DI, so widget tests can
 /// provide any bloc.
@@ -34,6 +38,9 @@ class RoomView extends StatelessWidget {
           :final check,
           :final report,
           :final bulbs,
+          :final openFittingId,
+          :final held,
+          :final rejection,
         ) =>
           Center(
             // Scrolls on short screens instead of overflowing.
@@ -43,6 +50,7 @@ class RoomView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: AppSizes.gutter * 1.5,
                 children: [
+                  WiresCounter(placed: room.wiring.placedCount, par: room.par),
                   for (final load in room.loads)
                     LampView(
                       label: load.id,
@@ -59,10 +67,45 @@ class RoomView extends StatelessWidget {
                     const RoomAlert(message: AppStrings.mcbTripped),
                   if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
                     const RoomAlert(message: AppStrings.switchOnNeutral),
-                  FilledButton(
-                    onPressed: () =>
-                        context.read<RoomBloc>().add(const TestPressed()),
-                    child: const Text(AppStrings.walkTest),
+                  FittingChips(
+                    fittings: room.fittings,
+                    wiring: room.wiring,
+                    openFittingId: openFittingId,
+                    onOpen: (id) =>
+                        context.read<RoomBloc>().add(FittingOpened(id)),
+                  ),
+                  if (room.fittings
+                          .where((f) => f.id == openFittingId)
+                          .firstOrNull
+                      case final open?)
+                    FittingCloseUp(
+                      fitting: open,
+                      wiring: room.wiring,
+                      held: held,
+                      onScrew: (t) =>
+                          context.read<RoomBloc>().add(ScrewPicked(t)),
+                      onClose: () =>
+                          context.read<RoomBloc>().add(const FittingClosed()),
+                    ),
+                  WireStatus(held: held, rejection: rejection),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSizes.gutter,
+                    children: [
+                      OutlinedButton(
+                        onPressed: room.wiring.placed.isEmpty
+                            ? null
+                            : () => context.read<RoomBloc>().add(
+                                const UndoPressed(),
+                              ),
+                        child: const Text(AppStrings.undo),
+                      ),
+                      FilledButton(
+                        onPressed: () =>
+                            context.read<RoomBloc>().add(const TestPressed()),
+                        child: const Text(AppStrings.walkTest),
+                      ),
+                    ],
                   ),
                   if (report != null) TestResultsPanel(report: report),
                   if (bulbs != null) BulbsRow(bulbs: bulbs),

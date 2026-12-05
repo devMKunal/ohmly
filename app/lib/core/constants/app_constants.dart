@@ -37,6 +37,9 @@ abstract final class AppSizes {
   static const lampIcon = 72.0;
   static const radius = 8.0;
 
+  /// Ring around the held screw.
+  static const heldRing = 4.0;
+
   /// Rating bulbs: the middle one is drawn larger, as in the design.
   static const bulbWidth = 44.0;
   static const bulbWidthCentre = 52.0;
