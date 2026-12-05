@@ -29,5 +29,6 @@ class RoomModel {
     safety: level.safety,
     par: level.par,
     lanes: level.lanes,
+    scene: level.scene,
   );
 }

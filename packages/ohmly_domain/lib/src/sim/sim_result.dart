@@ -24,6 +24,23 @@ final class SwitchOnNeutral extends SafetyWarning {
   String toString() => 'SwitchOnNeutral($fittingId)';
 }
 
+/// A load's L screw is wired straight to the supply neutral (its L and N
+/// are swapped). It may still light, but the holder's outer contact is the
+/// live one, which is unsafe to touch when changing a bulb.
+final class LampPolaritySwapped extends SafetyWarning {
+  const LampPolaritySwapped(super.fittingId);
+
+  @override
+  bool operator ==(Object other) =>
+      other is LampPolaritySwapped && other.fittingId == fittingId;
+
+  @override
+  int get hashCode => Object.hash(LampPolaritySwapped, fittingId);
+
+  @override
+  String toString() => 'LampPolaritySwapped($fittingId)';
+}
+
 /// What the room does for one set of switch positions.
 final class SimResult {
   const SimResult({

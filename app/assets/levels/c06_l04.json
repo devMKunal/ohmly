@@ -2,35 +2,64 @@
   "id": "c06_l04",
   "title": "Staircase: two 2-way switches",
   "fittings": [
-    {"id": "db", "kind": "db", "at": "ground_wall_left"},
-    {"id": "s1", "kind": "switch2", "at": "wall_s1"},
-    {"id": "s2", "kind": "switch2", "at": "wall_s2"},
-    {"id": "lamp1", "kind": "lamp", "at": "ceiling_lamp1"}
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "ground_wall_left"
+    },
+    {
+      "id": "s1",
+      "kind": "switch2",
+      "at": "wall_s1"
+    },
+    {
+      "id": "s2",
+      "kind": "switch2",
+      "at": "wall_s2"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "ceiling_lamp1"
+    }
   ],
   "given": [],
   "par": 5,
-  "rules": {"switchOnPhase": "fail"},
-  "toggles": [{"load": "lamp1", "switches": ["s1", "s2"]}],
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "toggles": [
+    {
+      "load": "lamp1",
+      "switches": ["s1", "s2"]
+    }
+  ],
   "lanes": {
     "nodes": {
-      "s1": [0.3, 1.25],
-      "db": [0.3, 1.6],
-      "s2": [0.3, 4.25],
-      "top": [0.3, 5.6],
-      "lamp": [2.6, 5.6],
-      "nDb": [0.1, 1.6],
-      "nTop": [0.1, 5.8],
-      "nLamp": [2.6, 5.8]
+      "db": [0.81, 2.24],
+      "s1": [0.81, 1.23],
+      "s2": [0.81, 3.63],
+      "lamp": [2.62, 3.52],
+      "j1": [1.22, 1.23],
+      "j2": [1.22, 2.24],
+      "j3": [1.22, 3.63],
+      "c1": [1.22, 4.34],
+      "c2": [2.62, 4.34],
+      "n1": [0.3, 2.24],
+      "n2": [0.3, 4.34]
     },
     "edges": [
-      ["s1", "db", 4, 1, 0],
-      ["db", "s2", 4, 1, 0],
-      ["s2", "top", 4, 1, 0],
-      ["top", "lamp", 4, 0, -1],
-      ["db", "nDb", 2, 0, 1],
-      ["nDb", "nTop", 2, 1, 0],
-      ["nTop", "nLamp", 2, 0, -1],
-      ["nLamp", "lamp", 2, 1, 0]
+      ["s1", "j1", 4, 0, -1],
+      ["db", "j2", 4, 0, -1],
+      ["s2", "j3", 4, 0, 1],
+      ["j1", "j2", 4, 1, 0],
+      ["j2", "j3", 4, 1, 0],
+      ["j3", "c1", 4, 1, 0],
+      ["c1", "c2", 4, 0, -1],
+      ["c2", "lamp", 4, -1, 0],
+      ["db", "n1", 2, 0, 1],
+      ["n1", "n2", 2, 1, 0],
+      ["n2", "c1", 2, 0, -1]
     ],
     "ports": {
       "wall_s1": "s1",
@@ -38,5 +67,9 @@
       "wall_s2": "s2",
       "ceiling_lamp1": "lamp"
     }
+  },
+  "scene": {
+    "art": "stairwell_a2",
+    "size": [3.58, 4.7]
   }
 }

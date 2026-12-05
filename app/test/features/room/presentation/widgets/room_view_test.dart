@@ -164,4 +164,22 @@ void main() {
     await tester.tap(find.text(AppStrings.myBest));
     verify(() => bloc.add(const MyBestPressed())).called(1);
   });
+
+  testWidgets('warns when the lamp L and N are swapped', (tester) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 1},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.bright},
+          voltages: {'lamp1': 1},
+          warnings: [LampPolaritySwapped('lamp1')],
+        ),
+      ),
+    );
+    await pump(tester);
+    await tester.ensureVisible(find.text(AppStrings.lampPolaritySwapped));
+    expect(find.text(AppStrings.lampPolaritySwapped), findsOneWidget);
+  });
 }

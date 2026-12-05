@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 /// Game rules and limits from the design doc. Change them here only.
 abstract final class GameRules {
   static const chapters = 9;
@@ -54,6 +56,34 @@ abstract final class AppSizes {
   /// Rating bulbs: the middle one is drawn larger, as in the design.
   static const bulbWidth = 44.0;
   static const bulbWidthCentre = 52.0;
+
+  /// Room scenes: design-canvas units per metre of scene (art is drawn at
+  /// 1 unit = 1 cm), and wire drawing sizes in metres so they scale with
+  /// the art.
+  static const sceneUnitsPerMetre = 100.0;
+  static const sceneWireWidth = 0.042;
+  static const sceneDash = 0.09;
+  static const sceneDashGap = 0.06;
+
+  /// Fittings on the scene, in design units, and where the lane node sits
+  /// inside each (the box centre; the rose's centre for the lamp).
+  static const sceneDbSize = Size(34, 44);
+  static const sceneSwitchSize = Size(36, 36);
+  static const sceneRoseSize = Size(36, 44);
+  static const sceneRoseCentre = Offset(18, 18);
+
+  /// Glass bulb under the rose, in design units from the rose's top left.
+  static const sceneBulbOffset = Offset(1, 41);
+  static const sceneBulbSize = Size(34, 36);
+
+  /// Centre of the glass bulb from the rose's centre, in design units.
+  static const sceneGlowCentre = Offset(0, 41);
+
+  /// Lamp glow radius, in metres.
+  static const sceneGlowRadius = 1.6;
+
+  /// Amber ring round the open fitting, in design units.
+  static const sceneFocusPadding = 4.0;
 
   /// Saved bulbs on list rows.
   static const savedBulbWidth = 18.0;

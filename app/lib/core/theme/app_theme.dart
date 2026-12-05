@@ -49,6 +49,19 @@ abstract final class WallColors {
   static const label = OhmlyColors.dusk;
 }
 
+/// The painted room (design canvas, "Idea A2").
+abstract final class SceneColors {
+  /// Dusk wash over a room whose lamps are all off.
+  static const dim = Color(0x471B2340);
+  static const glow = Color(0xC7FFD978);
+  static const glassOff = Color(0xFFE7E4DC);
+  static const glassOffLine = Color(0xFFA9A497);
+  static const filamentOff = Color(0xFF8E897D);
+  static const shine = Color(0xCCFFFFFF);
+  static const focus = OhmlyColors.lamp;
+  static const focusFill = Color(0x2EF2A93B);
+}
+
 abstract final class AppTheme {
   /// Game screens are always at dusk.
   static final dusk = ThemeData(

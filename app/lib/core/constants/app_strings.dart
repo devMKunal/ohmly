@@ -4,6 +4,9 @@ abstract final class AppStrings {
   static const mcbTripped = 'MCB tripped: phase and neutral are joined.';
   static const switchOnNeutral =
       'Lamp holder still live: the switch is on the neutral.';
+  static const lampPolaritySwapped =
+      'Lamp L and N are swapped. It works on this bayonet holder, but land '
+      'the switched wire on L: screw-type holders need it.';
   static const allRooms = 'All rooms';
   static const walkTest = 'Walk · Test';
   static const casePassed = 'Pass';

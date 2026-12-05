@@ -6,6 +6,7 @@ import 'package:ohmly/core/config/flavor.dart';
 import 'package:ohmly/core/di/injector.dart';
 import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
 import 'package:ohmly/features/room/presentation/widgets/lamp_view.dart';
+import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 void main() {
@@ -17,7 +18,7 @@ void main() {
   testWidgets('tapping the switch lights the lamp', (tester) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('One lamp, one switch'));
+    await tester.tap(find.text('Demo, pre-wired · One lamp, one switch'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.lightbulb_outline), findsOneWidget);
 
@@ -34,7 +35,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Two lamps in series (dim)'));
+    await tester.tap(find.text('Demo, pre-wired · Two lamps in series (dim)'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('s1: OFF'));
     await tester.tap(find.text('s1: OFF'));
@@ -119,5 +120,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 / 3'), findsOneWidget);
     expect(find.text('Picked up where you left off.'), findsOneWidget);
+  });
+
+  testWidgets('the staircase opens in its painted room; tap a fitting', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Staircase: two 2-way switches'),
+      200,
+    );
+    await tester.tap(find.text('Staircase: two 2-way switches'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RoomSceneView), findsOneWidget);
+    expect(find.byType(LampView), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('scene-fitting-s2')));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('s2.L1'), findsOneWidget);
   });
 }

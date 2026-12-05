@@ -13,6 +13,7 @@ class Room extends Equatable {
     this.safety = SafetyRule.warn,
     this.par = 0,
     this.lanes,
+    this.scene,
   });
 
   final String id;
@@ -35,6 +36,13 @@ class Room extends Equatable {
   /// Where wires can run in this room, or null if it has no lane map.
   final LaneMap? lanes;
 
+  /// The painted room, or null while a level has no art yet.
+  final SceneRef? scene;
+
+  /// Phase or neutral for every wire, from what it is joined to (drawing
+  /// colours; see [wireRoles]).
+  Map<Wire, WireRole> get roles => wireRoles(fittings, wiring.all);
+
   Iterable<Fitting> get switches => fittings.where((f) => f.kind.isSwitch);
   Iterable<Fitting> get loads => fittings.where((f) => f.kind.load != null);
 
@@ -48,6 +56,7 @@ class Room extends Equatable {
     safety: safety,
     par: par,
     lanes: lanes,
+    scene: scene,
   );
 
   @override
@@ -62,5 +71,6 @@ class Room extends Equatable {
     safety,
     par,
     lanes,
+    scene,
   ];
 }

@@ -4,6 +4,7 @@ import '../model/scenario.dart';
 import '../model/wire.dart';
 import '../model/wiring.dart';
 import '../routing/lane_map.dart';
+import 'scene_ref.dart';
 
 /// One level as authored in a level file: fittings, given wires, the Walk ·
 /// Test rules, par and the lane map. The app and the level tools both read
@@ -19,6 +20,7 @@ final class Level {
     this.safety = SafetyRule.warn,
     this.par = 0,
     this.lanes,
+    this.scene,
   }) : fittings = List.unmodifiable(fittings),
        scenarios = List.unmodifiable(scenarios),
        toggles = List.unmodifiable(toggles);
@@ -30,7 +32,7 @@ final class Level {
   /// `[{switches, expect}]`, `toggles` `[{load, switches}]`,
   /// `rules.switchOnPhase` (`warn`/`fail`), `par`, and `lanes` with nodes
   /// `{id: [x, y]}`, edges `[a, b, tracks, awayX, awayY]` and ports
-  /// `{anchor: node}`.
+  /// `{anchor: node}`, and `scene` `{art, size: [w, h]}` in metres.
   ///
   /// Throws [FormatException] for anything missing, mistyped or unknown.
   factory Level.fromJson(Map<String, Object?> json) {
@@ -86,6 +88,11 @@ final class Level {
           final Map<String, Object?> l => _lanes(l),
           _ => throw const FormatException('lanes must be an object'),
         },
+        scene: switch (json['scene']) {
+          null => null,
+          final Map<String, Object?> sc => _scene(sc),
+          _ => throw const FormatException('scene must be an object'),
+        },
       );
     } on FormatException catch (e) {
       throw FormatException('Level $id: ${e.message}');
@@ -112,7 +119,18 @@ final class Level {
   final int par;
   final LaneMap? lanes;
 
+  /// The painted room, or null for a level without art yet.
+  final SceneRef? scene;
+
   static List<T> _list<T>(Object value) => (value as List<Object?>).cast<T>();
+
+  static SceneRef _scene(Map<String, Object?> json) {
+    final size = json['size']! as List<Object?>;
+    final w = (size[0]! as num).toDouble();
+    final h = (size[1]! as num).toDouble();
+    if (w <= 0 || h <= 0) throw const FormatException('scene size must be > 0');
+    return SceneRef(art: json['art']! as String, width: w, height: h);
+  }
 
   static LaneMap _lanes(Map<String, Object?> json) {
     double n(Object? v) => (v! as num).toDouble();

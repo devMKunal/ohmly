@@ -38,8 +38,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('a wire on an N screw is drawn as neutral', () {
-    expect(WallPainter.isNeutral(Wire.parse('lamp1.N', 'db.N')), isTrue);
-    expect(WallPainter.isNeutral(Wire.parse('db.P', 's1.A')), isFalse);
+  test('the room gives the wire roles the wall draws with', () async {
+    final roles = (await demoRoom()).roles;
+    expect(roles[Wire.parse('lamp1.N', 'db.N')], WireRole.neutral);
+    expect(roles[Wire.parse('db.P', 's1.A')], WireRole.phase);
   });
 }

@@ -43,7 +43,13 @@ final class ScenarioRunner {
         for (final MapEntry(key: id, value: expected) in s.expect.entries)
           if (!expected.matches(result.loads[id] ?? LoadState.off)) id,
       ]..sort(),
-      unsafe: safety == SafetyRule.fail && result.warnings.isNotEmpty,
+      // Only a switch on the neutral is a rule breach. Swapped lamp L/N is
+      // a warning only: B22 bayonet holders have no polarity, so it works
+      // and is allowed (BS 7671 643.6 checks polarity for Edison screw
+      // holders only).
+      unsafe:
+          safety == SafetyRule.fail &&
+          result.warnings.whereType<SwitchOnNeutral>().isNotEmpty,
     );
 
     for (final s in scenarios) {

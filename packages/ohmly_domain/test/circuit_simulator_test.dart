@@ -56,6 +56,21 @@ void main() {
       },
     );
 
+    test('L and N swapped at the lamp: lights, but flagged every time', () {
+      final wiring = Wiring(
+        placed: [w('db.P', 's1.A'), w('s1.B', 'lamp1.N'), w('lamp1.L', 'db.N')],
+      );
+      for (final s in [0, 1]) {
+        final r = sim.simulate(
+          fittings: fittings,
+          wiring: wiring,
+          switchStates: {'s1': s},
+        );
+        expect(r.loads['lamp1'], s == 1 ? LoadState.bright : LoadState.off);
+        expect(r.warnings, [const LampPolaritySwapped('lamp1')]);
+      }
+    });
+
     test('switch straight across the supply trips the MCB', () {
       final wiring = Wiring(placed: [w('db.P', 's1.A'), w('s1.B', 'db.N')]);
       final r = sim.simulate(

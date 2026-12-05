@@ -97,6 +97,24 @@ void main() {
     expect(room.safety, SafetyRule.warn);
     expect(room.par, 0);
     expect(room.lanes, isNull);
+    expect(room.scene, isNull);
+  });
+
+  test('reads the scene art and size', () {
+    final room = RoomModel.fromJson(
+      _json(
+        extra: {
+          'scene': {
+            'art': 'stairwell_a2',
+            'size': [3.58, 4.7],
+          },
+        },
+      ),
+    ).toEntity();
+    expect(
+      room.scene,
+      const SceneRef(art: 'stairwell_a2', width: 3.58, height: 4.7),
+    );
   });
 
   test('a missing field is a ContentException', () {

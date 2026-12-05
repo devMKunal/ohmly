@@ -13,6 +13,7 @@ import 'fitting_chips.dart';
 import 'fitting_close_up.dart';
 import 'lamp_view.dart';
 import 'room_alert.dart';
+import 'room_scene_view.dart';
 import 'switch_view.dart';
 import 'test_results_panel.dart';
 import 'wall_view.dart';
@@ -56,7 +57,25 @@ class RoomView extends StatelessWidget {
                 spacing: AppSizes.gutter * 1.5,
                 children: [
                   WiresCounter(placed: room.wiring.placedCount, par: room.par),
-                  if ((room.lanes, layout) case (
+                  if ((room.scene, room.lanes) case (
+                    final scene?,
+                    final lanes?,
+                  ))
+                    RoomSceneView(
+                      scene: scene,
+                      lanes: lanes,
+                      fittings: room.fittings,
+                      routes: switch (layout) {
+                        RouteLaidOut(:final routes) => routes,
+                        _ => const [],
+                      },
+                      roles: room.roles,
+                      loads: check.loads,
+                      openFittingId: openFittingId,
+                      onOpen: (id) =>
+                          context.read<RoomBloc>().add(FittingOpened(id)),
+                    )
+                  else if ((room.lanes, layout) case (
                     final lanes?,
                     RouteLaidOut(:final routes),
                   ))
@@ -64,14 +83,17 @@ class RoomView extends StatelessWidget {
                       lanes: lanes,
                       fittings: room.fittings,
                       routes: routes,
+                      roles: room.roles,
                     ),
                   if (layout is RouteFailed)
                     const RoomAlert(message: AppStrings.routeFailed),
-                  for (final load in room.loads)
-                    LampView(
-                      label: load.id,
-                      state: check.loads[load.id] ?? LoadState.off,
-                    ),
+                  // The painted scene shows its own lamps.
+                  if (room.scene == null)
+                    for (final load in room.loads)
+                      LampView(
+                        label: load.id,
+                        state: check.loads[load.id] ?? LoadState.off,
+                      ),
                   for (final s in room.switches)
                     SwitchView(
                       label: s.id,
@@ -83,6 +105,10 @@ class RoomView extends StatelessWidget {
                     const RoomAlert(message: AppStrings.mcbTripped),
                   if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
                     const RoomAlert(message: AppStrings.switchOnNeutral),
+                  if (check.warnings
+                      .whereType<LampPolaritySwapped>()
+                      .isNotEmpty)
+                    const RoomAlert(message: AppStrings.lampPolaritySwapped),
                   FittingChips(
                     fittings: room.fittings,
                     wiring: room.wiring,

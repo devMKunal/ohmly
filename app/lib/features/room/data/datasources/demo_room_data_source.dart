@@ -11,7 +11,7 @@ class DemoRoomDataSource implements RoomDataSource {
   static final _rooms = [
     {
       'id': 'demo_one_lamp',
-      'title': 'One lamp, one switch',
+      'title': 'Demo, pre-wired · One lamp, one switch',
       'fittings': [_db, _sp('s1'), _lamp('lamp1')],
       'given': [
         ['db.P', 's1.A'],
@@ -27,7 +27,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_series',
-      'title': 'Two lamps in series (dim)',
+      'title': 'Demo, pre-wired · Two lamps in series (dim)',
       'fittings': [_db, _sp('s1'), _lamp('lamp1'), _lamp('lamp2')],
       'given': [
         ['db.P', 's1.A'],
@@ -44,7 +44,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_parallel',
-      'title': 'Two lamps in parallel (bright)',
+      'title': 'Demo, pre-wired · Two lamps in parallel (bright)',
       'fittings': [_db, _sp('s1'), _lamp('lamp1'), _lamp('lamp2')],
       'given': [
         ['db.P', 's1.A'],
@@ -62,7 +62,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_switch_on_neutral',
-      'title': 'Faulty: switch on the neutral',
+      'title': 'Demo, pre-wired · Faulty: switch on the neutral',
       'fittings': [_db, _sp('s1'), _lamp('lamp1')],
       'given': [
         ['db.P', 'lamp1.L'],
@@ -79,7 +79,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_short',
-      'title': 'Faulty: switch across the supply',
+      'title': 'Demo, pre-wired · Faulty: switch across the supply',
       'fittings': [_db, _sp('s1'), _lamp('lamp1')],
       'given': [
         ['db.P', 'lamp1.L'],
@@ -96,7 +96,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_staircase',
-      'title': 'Staircase: two 2-way switches',
+      'title': 'Demo, pre-wired · Staircase: two 2-way switches',
       'fittings': [_db, _twoWay('s1'), _twoWay('s2'), _lamp('lamp1')],
       'given': [
         ['db.P', 's1.C'],
@@ -116,7 +116,7 @@ class DemoRoomDataSource implements RoomDataSource {
     },
     {
       'id': 'demo_staircase_crossed',
-      'title': 'Staircase: travellers crossed',
+      'title': 'Demo, pre-wired · Staircase: travellers crossed',
       'fittings': [_db, _twoWay('s1'), _twoWay('s2'), _lamp('lamp1')],
       'given': [
         ['db.P', 's1.C'],

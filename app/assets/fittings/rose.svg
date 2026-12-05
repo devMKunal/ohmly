@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="244 100 36 44" width="36" height="44">
+<!-- Ceiling rose and B22 batten holder (design canvas WireA2); the glass bulb is painted in code. -->
+<circle cx="262" cy="118" r="17" fill="#F6F3EC" stroke="#A89F8E" stroke-width="1.6"/>
+<circle cx="262" cy="118" r="11" fill="#ECE7DC" stroke="#C4BBA9"/>
+<rect x="256" y="124" width="12" height="16" rx="2" fill="#F1EDE4" stroke="#A89F8E" stroke-width="1.2"/>
+<rect x="254.5" y="137" width="15" height="6" rx="1.5" fill="#D9D2C3" stroke="#A89F8E"/>
+</svg>

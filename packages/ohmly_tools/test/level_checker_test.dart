@@ -120,5 +120,22 @@ void main() {
       );
       expect(checker.check(noLanes).single.message, contains('lane map'));
     });
+
+    test('lane nodes outside the scene art', () {
+      final l = read('c06_l04.json');
+      final tiny = Level(
+        id: l.id,
+        title: l.title,
+        fittings: l.fittings,
+        given: l.given,
+        scenarios: l.scenarios,
+        toggles: l.toggles,
+        safety: l.safety,
+        par: l.par,
+        lanes: l.lanes,
+        scene: const SceneRef(art: 'x', width: 0.5, height: 0.5),
+      );
+      expect(checker.check(tiny).single.message, contains('outside'));
+    });
   });
 }

@@ -36,6 +36,10 @@ void main() {
       ],
       'ports': {'wall': 'a'},
     },
+    'scene': {
+      'art': 'stairwell_a2',
+      'size': [3.58, 4.7],
+    },
   };
 
   test('reads every field', () {
@@ -53,6 +57,16 @@ void main() {
     expect(l.toggles.single.switches, ['s1']);
     expect(l.lanes!.edges.single.tracks, 3);
     expect(l.lanes!.nodes['b'], const LanePoint(1, 1.5));
+    expect(
+      l.scene,
+      const SceneRef(art: 'stairwell_a2', width: 3.58, height: 4.7),
+    );
+    expect(l.scene!.contains(const LanePoint(1, 1.5)), isTrue);
+    expect(l.scene!.contains(const LanePoint(4, 1)), isFalse);
+  });
+
+  test('scene is optional', () {
+    expect(Level.fromJson({...json}..remove('scene')).scene, isNull);
   });
 
   test('bad input is a FormatException naming the level', () {
@@ -71,6 +85,14 @@ void main() {
         ],
       },
       {...json, 'lanes': 3},
+      {...json, 'scene': 'x'},
+      {
+        ...json,
+        'scene': {
+          'art': 'a',
+          'size': [0, 2],
+        },
+      },
     ]) {
       expect(
         () => Level.fromJson(bad),

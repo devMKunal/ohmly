@@ -12,6 +12,12 @@ abstract final class AssetPaths {
 
   static String chapter(int n) =>
       '$levels/ch${n.toString().padLeft(2, '0')}.json';
-  static String scene(String id) => '$scenes/$id.vec';
-  static String sceneData(String id) => '$scenes/$id.scene.json';
+
+  /// Scene art, compiled from SVG at build time (load with
+  /// `AssetBytesLoader`).
+  static String scene(String art) => '$scenes/$art.svg';
+
+  static const fittingDb = '$fittings/db.svg';
+  static const fittingSwitch = '$fittings/switch.svg';
+  static const fittingRose = '$fittings/rose.svg';
 }

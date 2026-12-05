@@ -3,6 +3,7 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import 'wire_paint.dart';
 
 /// The room wall with its lanes, fittings and every laid wire. Stands in
 /// for the painted room scene until the art lands.
@@ -12,11 +13,15 @@ class WallView extends StatelessWidget {
     required this.lanes,
     required this.fittings,
     required this.routes,
+    this.roles = const {},
   });
 
   final LaneMap lanes;
   final List<Fitting> fittings;
   final List<RoutedWire> routes;
+
+  /// Which wires are neutral; others are drawn as phase.
+  final Map<Wire, WireRole> roles;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,7 @@ class WallView extends StatelessWidget {
             lanes: lanes,
             fittings: fittings,
             routes: routes,
+            roles: roles,
             bounds: bounds,
             labelStyle: Theme.of(context).textTheme.labelSmall!
                 .copyWith(color: WallColors.label, fontWeight: FontWeight.w700),
@@ -62,6 +68,7 @@ class WallPainter extends CustomPainter {
     required this.lanes,
     required this.fittings,
     required this.routes,
+    this.roles = const {},
     required this.bounds,
     required this.labelStyle,
   });
@@ -69,15 +76,18 @@ class WallPainter extends CustomPainter {
   final LaneMap lanes;
   final List<Fitting> fittings;
   final List<RoutedWire> routes;
+  final Map<Wire, WireRole> roles;
 
   /// Scene area in metres (y up).
   final Rect bounds;
   final TextStyle labelStyle;
 
-  late final _geometry = LaneGeometry(lanes, spacing: AppSizes.laneSpacing);
-
-  /// A wire on any N screw is drawn as neutral.
-  static bool isNeutral(Wire w) => w.a.terminal == 'N' || w.b.terminal == 'N';
+  late final _wires = WirePaint(
+    geometry: LaneGeometry(lanes, spacing: AppSizes.laneSpacing),
+    width: AppSizes.wireWidth,
+    dash: AppSizes.neutralDash,
+    gap: AppSizes.neutralDash,
+  );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -95,17 +105,7 @@ class WallPainter extends CustomPainter {
       canvas.drawLine(at(lanes.nodes[e.a]!), at(lanes.nodes[e.b]!), lanePaint);
     }
 
-    for (final r in routes) {
-      final points = _geometry.polyline(r).map(at).toList();
-      final neutral = isNeutral(r.wire);
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = AppSizes.wireWidth
-        ..strokeJoin = StrokeJoin.round
-        ..color = neutral ? WallColors.neutral : WallColors.phase;
-      final path = Path()..addPolygon(points, false);
-      canvas.drawPath(neutral ? _dashed(path) : path, paint);
-    }
+    _wires.paint(canvas, routes, roles, at);
 
     for (final f in fittings) {
       final node = lanes.ports[f.anchor];
@@ -144,22 +144,10 @@ class WallPainter extends CustomPainter {
     }
   }
 
-  static Path _dashed(Path source) {
-    final out = Path();
-    for (final metric in source.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        out.addPath(
-          metric.extractPath(d, d + AppSizes.neutralDash),
-          Offset.zero,
-        );
-        d += AppSizes.neutralDash * 2;
-      }
-    }
-    return out;
-  }
-
   @override
   bool shouldRepaint(WallPainter old) =>
-      old.routes != routes || old.lanes != lanes || old.fittings != fittings;
+      old.routes != routes ||
+      old.roles != roles ||
+      old.lanes != lanes ||
+      old.fittings != fittings;
 }

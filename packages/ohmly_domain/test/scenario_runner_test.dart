@@ -116,6 +116,22 @@ void main() {
       expect(r.cases.first.unsafe, isTrue);
       expect(r.cases.last.passed, isTrue);
     });
+
+    test('fail level: swapped lamp L/N only warns, never fails', () {
+      final swapped = Wiring(
+        placed: [w('db.P', 's1.A'), w('s1.B', 'lamp1.N'), w('lamp1.L', 'db.N')],
+      );
+      final r = runner.run(
+        fittings: fittings,
+        wiring: swapped,
+        scenarios: scenarios,
+        safety: SafetyRule.fail,
+      );
+      expect(r.passed, isTrue);
+      expect(r.cases.first.result.warnings, [
+        const LampPolaritySwapped('lamp1'),
+      ]);
+    });
   });
 
   test('an MCB trip fails the case even if it expected off', () {

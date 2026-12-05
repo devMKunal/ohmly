@@ -67,6 +67,16 @@ final class LevelChecker {
   ) {
     final lanes = level.lanes;
     if (lanes == null) return [issue('has no lane map')];
+    final scene = level.scene;
+    if (scene != null) {
+      final outside = [
+        for (final MapEntry(:key, :value) in lanes.nodes.entries)
+          if (!scene.contains(value)) key,
+      ];
+      if (outside.isNotEmpty) {
+        return [issue('lane nodes outside the scene: ${outside.join(', ')}')];
+      }
+    }
     return switch (router.route(
       map: lanes,
       fittings: level.fittings,

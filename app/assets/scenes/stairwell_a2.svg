@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 470" width="358" height="470">
+<!-- Ohmly scene stairwell_a2 (design canvas WireA2). 100 units = 1 m; fittings, wires, lamp glow and the dusk dim are drawn in code. -->
+<defs>
+<linearGradient id="wl2" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#EDE3D1"/>
+<stop offset="1" stop-color="#E0D3BC"/>
+</linearGradient>
+</defs>
+<rect width="358" height="470" fill="url(#wl2)"/>
+<rect x="0" y="446" width="358" height="24" fill="#8F877A"/>
+<rect x="0" y="446" width="358" height="3" fill="#B5AC9C"/>
+<rect x="0" y="206" width="110" height="16" fill="#9C9384"/>
+<rect x="0" y="206" width="110" height="3" fill="#B5AC9C"/>
+<rect x="0" y="198" width="110" height="8" fill="#CFC4B0"/>
+<rect x="300" y="28" width="48" height="80" fill="#2B3566" stroke="#F4EFE6" stroke-width="5"/>
+<path d="M324 28V108M300 68H348" stroke="#F4EFE6" stroke-width="3"/>
+<circle cx="336" cy="46" r="6" fill="#F7E7C0"/>
+<rect x="8" y="286" width="50" height="160" fill="#7A5634"/>
+<rect x="13" y="292" width="40" height="68" fill="#8A6440"/>
+<rect x="13" y="366" width="40" height="72" fill="#8A6440"/>
+<circle cx="50" cy="366" r="2.6" fill="#E9C46A"/>
+<path d="M229 326 V311.0 H212 V296.0 H195 V281.0 H178 V266.0 H161 V251.0 H144 V236.0 H127 V221.0 H110 V206.0 H108 V222 L199 340 H229 Z" fill="#B3A894"/>
+<rect x="211" y="308.0" width="20" height="4" fill="#776D5F"/>
+<rect x="194" y="293.0" width="20" height="4" fill="#776D5F"/>
+<rect x="177" y="278.0" width="20" height="4" fill="#776D5F"/>
+<rect x="160" y="263.0" width="20" height="4" fill="#776D5F"/>
+<rect x="143" y="248.0" width="20" height="4" fill="#776D5F"/>
+<rect x="126" y="233.0" width="20" height="4" fill="#776D5F"/>
+<rect x="109" y="218.0" width="20" height="4" fill="#776D5F"/>
+<path d="M225 239 L114 136" stroke="#6B5544" stroke-width="4" opacity="0.8"/>
+<path d="M218 296.0 V224.0" stroke="#7D8290" stroke-width="2" opacity="0.8"/>
+<path d="M184 266.0 V194.0" stroke="#7D8290" stroke-width="2" opacity="0.8"/>
+<path d="M150 236.0 V164.0" stroke="#7D8290" stroke-width="2" opacity="0.8"/>
+<path d="M116 206.0 V134.0" stroke="#7D8290" stroke-width="2" opacity="0.8"/>
+<rect x="229" y="326" width="129" height="14" fill="#9C9384"/>
+<rect x="229" y="326" width="129" height="3" fill="#857A6A"/>
+<rect x="239" y="340" width="119" height="106" fill="#D8CDB9"/>
+<path d="M110 446 V431.0 H127 V416.0 H144 V401.0 H161 V386.0 H178 V371.0 H195 V356.0 H212 V341.0 H229 V326.0 H239 V340 L144 446 Z" fill="#CFC6B6"/>
+<rect x="108" y="428.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<rect x="125" y="413.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<rect x="142" y="398.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<rect x="159" y="383.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<rect x="176" y="368.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<rect x="193" y="353.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<rect x="210" y="338.0" width="20" height="4" rx="1" fill="#857A6A"/>
+<path d="M144 446 L239 340" stroke="#9C9384" stroke-width="5"/>
+<path d="M114 355.0 L229 239.0 H358" stroke="#4A3526" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M118 428.0 V350.9" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M152 398.0 V316.6" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M186 368.0 V282.4" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M220 338.0 V248.1" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M243 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M261 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M279 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M297 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M315 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M333 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M351 326 V239.0" stroke="#5B6270" stroke-width="2.2"/>
+<path d="M116 428 V352.9" stroke="#4A3526" stroke-width="6"/>
+<g transform="translate(600 0) scale(-1 1)">
+<path d="M296 225.45999999999998 L290 253 L294 269" stroke="#24566A" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M297 259 L298 292.5 L294 322" stroke="#2E3139" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M288 326 h16 v-4 h-13z" fill="#3A2A1E"/>
+<path d="M303 259 L320.4 292.5 L316 322" stroke="#3B3F4A" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M310 326 h17 v-4 h-14z" fill="#3A2A1E"/>
+<path d="M287 219.45999999999998 Q300 213.45999999999998 312 219.45999999999998 L315 279 Q300 283 285 279 Z" fill="#B5562E"/>
+<path d="M302 219.45999999999998 V239.45999999999998" stroke="#24566A" stroke-width="1.5"/>
+<rect x="296.5" y="210.39" width="8" height="9" fill="#A86B4A"/>
+<ellipse cx="301" cy="203.39" rx="8.2" ry="9.6" fill="#A86B4A"/>
+<path d="M292 202.39 Q292 191.39 302 192.39 Q310 193.39 309 199.39 Q302 196.39 297 200.39 Q296 208.39 293 208.39 Z" fill="#1C1717"/>
+<circle cx="305.5" cy="202.39" r="1" fill="#1C1717"/>
+<path d="M309 204.39 l1.8 2 l-2 0.6" stroke="#A86B4A" stroke-width="1.2" fill="#A86B4A"/>
+<path d="M305 225.45999999999998 L314 246" stroke="#B5562E" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M314 246 L320 243" stroke="#A86B4A" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -93,6 +93,9 @@ final class CircuitSimulator {
       if (state == LoadState.off && (a == p || b == p)) {
         warnings.add(SwitchOnNeutral(f.id));
       }
+      if (a == n && b != n) {
+        warnings.add(LampPolaritySwapped(f.id));
+      }
     }
 
     return SimResult(
