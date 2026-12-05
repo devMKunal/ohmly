@@ -2,10 +2,12 @@ import 'package:ohmly/core/error/error_reporter.dart';
 import 'package:ohmly/core/error/result.dart';
 import 'package:ohmly/core/id/id_generator.dart';
 import 'package:ohmly/core/time/clock.dart';
+import 'package:ohmly/features/progress/data/datasources/draft_local_data_source.dart';
 import 'package:ohmly/features/progress/data/datasources/progress_local_data_source.dart';
 import 'package:ohmly/features/progress/data/models/level_progress_model.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
 
 /// Records reported errors instead of printing them.
 class RecordingErrorReporter implements ErrorReporter {
@@ -60,4 +62,21 @@ class CountingIdGenerator implements IdGenerator {
 
   @override
   String newId() => 'id-${++_n}';
+}
+
+/// Drafts kept in a map, honouring the [DraftLocalDataSource] contract.
+class InMemoryDraftSource implements DraftLocalDataSource {
+  final drafts = <String, List<Wire>>{};
+
+  @override
+  Future<List<Wire>> read(String levelId) async => drafts[levelId] ?? const [];
+
+  @override
+  Future<void> write(String levelId, List<Wire> wires, DateTime at) async {
+    if (wires.isEmpty) {
+      drafts.remove(levelId);
+    } else {
+      drafts[levelId] = List.unmodifiable(wires);
+    }
+  }
 }

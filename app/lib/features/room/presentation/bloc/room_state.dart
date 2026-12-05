@@ -27,6 +27,8 @@ final class RoomReady extends RoomState {
     this.held,
     this.rejection,
     this.layout,
+    this.best = const [],
+    this.resumed = false,
   });
 
   final Room room;
@@ -56,6 +58,12 @@ final class RoomReady extends RoomState {
   /// The wires laid along the room's lanes, or null with no lane map.
   final RouteResult? layout;
 
+  /// The wires of the player's best pass on this level; empty if none.
+  final List<Wire> best;
+
+  /// The wiring came back from a draft and has not been changed yet.
+  final bool resumed;
+
   /// Nullable fields take a getter so they can be cleared.
   RoomReady copyWith({
     Room? room,
@@ -68,6 +76,8 @@ final class RoomReady extends RoomState {
     TerminalRef? Function()? held,
     PickRejection? Function()? rejection,
     RouteResult? Function()? layout,
+    List<Wire>? best,
+    bool? resumed,
   }) => RoomReady(
     room: room ?? this.room,
     switchStates: switchStates ?? this.switchStates,
@@ -79,6 +89,8 @@ final class RoomReady extends RoomState {
     held: held != null ? held() : this.held,
     rejection: rejection != null ? rejection() : this.rejection,
     layout: layout != null ? layout() : this.layout,
+    best: best ?? this.best,
+    resumed: resumed ?? this.resumed,
   );
 
   @override
@@ -93,6 +105,8 @@ final class RoomReady extends RoomState {
     held,
     rejection,
     layout,
+    best,
+    resumed,
   ];
 }
 

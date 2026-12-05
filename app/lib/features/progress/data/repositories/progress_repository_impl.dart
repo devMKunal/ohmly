@@ -21,6 +21,12 @@ class ProgressRepositoryImpl implements ProgressRepository {
   }, reporter: _reporter);
 
   @override
+  Future<Result<LevelProgress?>> load(String levelId) => guard(
+    () async => (await _source.read(levelId))?.toEntity(),
+    reporter: _reporter,
+  );
+
+  @override
   Future<Result<Map<String, LevelProgress>>> loadAll() =>
       guard(() async => _byLevel(await _source.readAll()), reporter: _reporter);
 

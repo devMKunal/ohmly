@@ -40,6 +40,8 @@ class RoomView extends StatelessWidget {
           :final report,
           :final bulbs,
           :final saveFailure,
+          :final best,
+          :final resumed,
           :final openFittingId,
           :final held,
           :final rejection,
@@ -101,10 +103,12 @@ class RoomView extends StatelessWidget {
                       onClose: () =>
                           context.read<RoomBloc>().add(const FittingClosed()),
                     ),
+                  if (resumed) const Text(AppStrings.resumed),
                   WireStatus(held: held, rejection: rejection),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    alignment: WrapAlignment.center,
                     spacing: AppSizes.gutter,
+                    runSpacing: AppSizes.gutter / 2,
                     children: [
                       OutlinedButton(
                         onPressed: room.wiring.placed.isEmpty
@@ -114,6 +118,21 @@ class RoomView extends StatelessWidget {
                               ),
                         child: const Text(AppStrings.undo),
                       ),
+                      OutlinedButton(
+                        onPressed: room.wiring.placed.isEmpty
+                            ? null
+                            : () => context.read<RoomBloc>().add(
+                                const StartOverPressed(),
+                              ),
+                        child: const Text(AppStrings.startOver),
+                      ),
+                      if (best.isNotEmpty)
+                        OutlinedButton(
+                          onPressed: () => context.read<RoomBloc>().add(
+                            const MyBestPressed(),
+                          ),
+                          child: const Text(AppStrings.myBest),
+                        ),
                       FilledButton(
                         onPressed: () =>
                             context.read<RoomBloc>().add(const TestPressed()),

@@ -13,6 +13,9 @@ abstract final class AppStrings {
   static const noHints = 'No hints';
   static const wiresPar = 'wires / par';
   static const undo = 'Undo';
+  static const startOver = 'Start over';
+  static const myBest = 'My best';
+  static const resumed = 'Picked up where you left off.';
   static const closeBox = 'Close box';
   static const inside = 'Inside';
   static const openHint = 'Tap a fitting to open it, then pick two screws.';

@@ -82,6 +82,18 @@ class $LevelProgressTableTable extends LevelProgressTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _bestWiringMeta = const VerificationMeta(
+    'bestWiring',
+  );
+  @override
+  late final GeneratedColumn<String> bestWiring = GeneratedColumn<String>(
+    'best_wiring',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     levelId,
@@ -90,6 +102,7 @@ class $LevelProgressTableTable extends LevelProgressTable
     noHints,
     bestWires,
     updatedAt,
+    bestWiring,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -151,6 +164,12 @@ class $LevelProgressTableTable extends LevelProgressTable
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('best_wiring')) {
+      context.handle(
+        _bestWiringMeta,
+        bestWiring.isAcceptableOrUnknown(data['best_wiring']!, _bestWiringMeta),
+      );
+    }
     return context;
   }
 
@@ -184,6 +203,10 @@ class $LevelProgressTableTable extends LevelProgressTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      bestWiring: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}best_wiring'],
+      )!,
     );
   }
 
@@ -203,6 +226,10 @@ class LevelProgressRow extends DataClass
   /// Fewest wires placed in a passing run.
   final int bestWires;
   final DateTime updatedAt;
+
+  /// The wires placed in that best run, in order, as JSON
+  /// (`[["db.P","s1.C"], ...]`). Added in schema 2.
+  final String bestWiring;
   const LevelProgressRow({
     required this.levelId,
     required this.solved,
@@ -210,6 +237,7 @@ class LevelProgressRow extends DataClass
     required this.noHints,
     required this.bestWires,
     required this.updatedAt,
+    required this.bestWiring,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -220,6 +248,7 @@ class LevelProgressRow extends DataClass
     map['no_hints'] = Variable<bool>(noHints);
     map['best_wires'] = Variable<int>(bestWires);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['best_wiring'] = Variable<String>(bestWiring);
     return map;
   }
 
@@ -231,6 +260,7 @@ class LevelProgressRow extends DataClass
       noHints: Value(noHints),
       bestWires: Value(bestWires),
       updatedAt: Value(updatedAt),
+      bestWiring: Value(bestWiring),
     );
   }
 
@@ -246,6 +276,7 @@ class LevelProgressRow extends DataClass
       noHints: serializer.fromJson<bool>(json['noHints']),
       bestWires: serializer.fromJson<int>(json['bestWires']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      bestWiring: serializer.fromJson<String>(json['bestWiring']),
     );
   }
   @override
@@ -258,6 +289,7 @@ class LevelProgressRow extends DataClass
       'noHints': serializer.toJson<bool>(noHints),
       'bestWires': serializer.toJson<int>(bestWires),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'bestWiring': serializer.toJson<String>(bestWiring),
     };
   }
 
@@ -268,6 +300,7 @@ class LevelProgressRow extends DataClass
     bool? noHints,
     int? bestWires,
     DateTime? updatedAt,
+    String? bestWiring,
   }) => LevelProgressRow(
     levelId: levelId ?? this.levelId,
     solved: solved ?? this.solved,
@@ -275,6 +308,7 @@ class LevelProgressRow extends DataClass
     noHints: noHints ?? this.noHints,
     bestWires: bestWires ?? this.bestWires,
     updatedAt: updatedAt ?? this.updatedAt,
+    bestWiring: bestWiring ?? this.bestWiring,
   );
   LevelProgressRow copyWithCompanion(LevelProgressTableCompanion data) {
     return LevelProgressRow(
@@ -284,6 +318,9 @@ class LevelProgressRow extends DataClass
       noHints: data.noHints.present ? data.noHints.value : this.noHints,
       bestWires: data.bestWires.present ? data.bestWires.value : this.bestWires,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      bestWiring: data.bestWiring.present
+          ? data.bestWiring.value
+          : this.bestWiring,
     );
   }
 
@@ -295,14 +332,22 @@ class LevelProgressRow extends DataClass
           ..write('withinPar: $withinPar, ')
           ..write('noHints: $noHints, ')
           ..write('bestWires: $bestWires, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('bestWiring: $bestWiring')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(levelId, solved, withinPar, noHints, bestWires, updatedAt);
+  int get hashCode => Object.hash(
+    levelId,
+    solved,
+    withinPar,
+    noHints,
+    bestWires,
+    updatedAt,
+    bestWiring,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -312,7 +357,8 @@ class LevelProgressRow extends DataClass
           other.withinPar == this.withinPar &&
           other.noHints == this.noHints &&
           other.bestWires == this.bestWires &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.bestWiring == this.bestWiring);
 }
 
 class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
@@ -322,6 +368,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
   final Value<bool> noHints;
   final Value<int> bestWires;
   final Value<DateTime> updatedAt;
+  final Value<String> bestWiring;
   final Value<int> rowid;
   const LevelProgressTableCompanion({
     this.levelId = const Value.absent(),
@@ -330,6 +377,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
     this.noHints = const Value.absent(),
     this.bestWires = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.bestWiring = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LevelProgressTableCompanion.insert({
@@ -339,6 +387,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
     required bool noHints,
     required int bestWires,
     required DateTime updatedAt,
+    this.bestWiring = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : levelId = Value(levelId),
        solved = Value(solved),
@@ -353,6 +402,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
     Expression<bool>? noHints,
     Expression<int>? bestWires,
     Expression<DateTime>? updatedAt,
+    Expression<String>? bestWiring,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -362,6 +412,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
       if (noHints != null) 'no_hints': noHints,
       if (bestWires != null) 'best_wires': bestWires,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (bestWiring != null) 'best_wiring': bestWiring,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -373,6 +424,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
     Value<bool>? noHints,
     Value<int>? bestWires,
     Value<DateTime>? updatedAt,
+    Value<String>? bestWiring,
     Value<int>? rowid,
   }) {
     return LevelProgressTableCompanion(
@@ -382,6 +434,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
       noHints: noHints ?? this.noHints,
       bestWires: bestWires ?? this.bestWires,
       updatedAt: updatedAt ?? this.updatedAt,
+      bestWiring: bestWiring ?? this.bestWiring,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -407,6 +460,9 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (bestWiring.present) {
+      map['best_wiring'] = Variable<String>(bestWiring.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -422,6 +478,7 @@ class LevelProgressTableCompanion extends UpdateCompanion<LevelProgressRow> {
           ..write('noHints: $noHints, ')
           ..write('bestWires: $bestWires, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('bestWiring: $bestWiring, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -634,12 +691,284 @@ class MetaTableCompanion extends UpdateCompanion<MetaRow> {
   }
 }
 
+class $LevelDraftTableTable extends LevelDraftTable
+    with TableInfo<$LevelDraftTableTable, LevelDraftRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LevelDraftTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _levelIdMeta = const VerificationMeta(
+    'levelId',
+  );
+  @override
+  late final GeneratedColumn<String> levelId = GeneratedColumn<String>(
+    'level_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wiresMeta = const VerificationMeta('wires');
+  @override
+  late final GeneratedColumn<String> wires = GeneratedColumn<String>(
+    'wires',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [levelId, wires, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'level_draft';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LevelDraftRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('level_id')) {
+      context.handle(
+        _levelIdMeta,
+        levelId.isAcceptableOrUnknown(data['level_id']!, _levelIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelIdMeta);
+    }
+    if (data.containsKey('wires')) {
+      context.handle(
+        _wiresMeta,
+        wires.isAcceptableOrUnknown(data['wires']!, _wiresMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wiresMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {levelId};
+  @override
+  LevelDraftRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LevelDraftRow(
+      levelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}level_id'],
+      )!,
+      wires: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wires'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LevelDraftTableTable createAlias(String alias) {
+    return $LevelDraftTableTable(attachedDatabase, alias);
+  }
+}
+
+class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
+  final String levelId;
+
+  /// Placed wires in order, same JSON as `bestWiring`.
+  final String wires;
+  final DateTime updatedAt;
+  const LevelDraftRow({
+    required this.levelId,
+    required this.wires,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['level_id'] = Variable<String>(levelId);
+    map['wires'] = Variable<String>(wires);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  LevelDraftTableCompanion toCompanion(bool nullToAbsent) {
+    return LevelDraftTableCompanion(
+      levelId: Value(levelId),
+      wires: Value(wires),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory LevelDraftRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LevelDraftRow(
+      levelId: serializer.fromJson<String>(json['levelId']),
+      wires: serializer.fromJson<String>(json['wires']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'levelId': serializer.toJson<String>(levelId),
+      'wires': serializer.toJson<String>(wires),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  LevelDraftRow copyWith({
+    String? levelId,
+    String? wires,
+    DateTime? updatedAt,
+  }) => LevelDraftRow(
+    levelId: levelId ?? this.levelId,
+    wires: wires ?? this.wires,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  LevelDraftRow copyWithCompanion(LevelDraftTableCompanion data) {
+    return LevelDraftRow(
+      levelId: data.levelId.present ? data.levelId.value : this.levelId,
+      wires: data.wires.present ? data.wires.value : this.wires,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LevelDraftRow(')
+          ..write('levelId: $levelId, ')
+          ..write('wires: $wires, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(levelId, wires, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LevelDraftRow &&
+          other.levelId == this.levelId &&
+          other.wires == this.wires &&
+          other.updatedAt == this.updatedAt);
+}
+
+class LevelDraftTableCompanion extends UpdateCompanion<LevelDraftRow> {
+  final Value<String> levelId;
+  final Value<String> wires;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const LevelDraftTableCompanion({
+    this.levelId = const Value.absent(),
+    this.wires = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LevelDraftTableCompanion.insert({
+    required String levelId,
+    required String wires,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : levelId = Value(levelId),
+       wires = Value(wires),
+       updatedAt = Value(updatedAt);
+  static Insertable<LevelDraftRow> custom({
+    Expression<String>? levelId,
+    Expression<String>? wires,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (levelId != null) 'level_id': levelId,
+      if (wires != null) 'wires': wires,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LevelDraftTableCompanion copyWith({
+    Value<String>? levelId,
+    Value<String>? wires,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return LevelDraftTableCompanion(
+      levelId: levelId ?? this.levelId,
+      wires: wires ?? this.wires,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (levelId.present) {
+      map['level_id'] = Variable<String>(levelId.value);
+    }
+    if (wires.present) {
+      map['wires'] = Variable<String>(wires.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LevelDraftTableCompanion(')
+          ..write('levelId: $levelId, ')
+          ..write('wires: $wires, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $LevelProgressTableTable levelProgressTable =
       $LevelProgressTableTable(this);
   late final $MetaTableTable metaTable = $MetaTableTable(this);
+  late final $LevelDraftTableTable levelDraftTable = $LevelDraftTableTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -647,6 +976,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     levelProgressTable,
     metaTable,
+    levelDraftTable,
   ];
 }
 
@@ -658,6 +988,7 @@ typedef $$LevelProgressTableTableCreateCompanionBuilder =
       required bool noHints,
       required int bestWires,
       required DateTime updatedAt,
+      Value<String> bestWiring,
       Value<int> rowid,
     });
 typedef $$LevelProgressTableTableUpdateCompanionBuilder =
@@ -668,6 +999,7 @@ typedef $$LevelProgressTableTableUpdateCompanionBuilder =
       Value<bool> noHints,
       Value<int> bestWires,
       Value<DateTime> updatedAt,
+      Value<String> bestWiring,
       Value<int> rowid,
     });
 
@@ -707,6 +1039,11 @@ class $$LevelProgressTableTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bestWiring => $composableBuilder(
+    column: $table.bestWiring,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -749,6 +1086,11 @@ class $$LevelProgressTableTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get bestWiring => $composableBuilder(
+    column: $table.bestWiring,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LevelProgressTableTableAnnotationComposer
@@ -777,6 +1119,11 @@ class $$LevelProgressTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get bestWiring => $composableBuilder(
+    column: $table.bestWiring,
+    builder: (column) => column,
+  );
 }
 
 class $$LevelProgressTableTableTableManager
@@ -825,6 +1172,7 @@ class $$LevelProgressTableTableTableManager
                 Value<bool> noHints = const Value.absent(),
                 Value<int> bestWires = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> bestWiring = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LevelProgressTableCompanion(
                 levelId: levelId,
@@ -833,6 +1181,7 @@ class $$LevelProgressTableTableTableManager
                 noHints: noHints,
                 bestWires: bestWires,
                 updatedAt: updatedAt,
+                bestWiring: bestWiring,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -843,6 +1192,7 @@ class $$LevelProgressTableTableTableManager
                 required bool noHints,
                 required int bestWires,
                 required DateTime updatedAt,
+                Value<String> bestWiring = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LevelProgressTableCompanion.insert(
                 levelId: levelId,
@@ -851,6 +1201,7 @@ class $$LevelProgressTableTableTableManager
                 noHints: noHints,
                 bestWires: bestWires,
                 updatedAt: updatedAt,
+                bestWiring: bestWiring,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -1027,6 +1378,179 @@ typedef $$MetaTableTableProcessedTableManager =
       MetaRow,
       PrefetchHooks Function()
     >;
+typedef $$LevelDraftTableTableCreateCompanionBuilder =
+    LevelDraftTableCompanion Function({
+      required String levelId,
+      required String wires,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LevelDraftTableTableUpdateCompanionBuilder =
+    LevelDraftTableCompanion Function({
+      Value<String> levelId,
+      Value<String> wires,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$LevelDraftTableTableFilterComposer
+    extends Composer<_$AppDatabase, $LevelDraftTableTable> {
+  $$LevelDraftTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get levelId => $composableBuilder(
+    column: $table.levelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wires => $composableBuilder(
+    column: $table.wires,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LevelDraftTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $LevelDraftTableTable> {
+  $$LevelDraftTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get levelId => $composableBuilder(
+    column: $table.levelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wires => $composableBuilder(
+    column: $table.wires,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LevelDraftTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LevelDraftTableTable> {
+  $$LevelDraftTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get levelId =>
+      $composableBuilder(column: $table.levelId, builder: (column) => column);
+
+  GeneratedColumn<String> get wires =>
+      $composableBuilder(column: $table.wires, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$LevelDraftTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LevelDraftTableTable,
+          LevelDraftRow,
+          $$LevelDraftTableTableFilterComposer,
+          $$LevelDraftTableTableOrderingComposer,
+          $$LevelDraftTableTableAnnotationComposer,
+          $$LevelDraftTableTableCreateCompanionBuilder,
+          $$LevelDraftTableTableUpdateCompanionBuilder,
+          (
+            LevelDraftRow,
+            BaseReferences<_$AppDatabase, $LevelDraftTableTable, LevelDraftRow>,
+          ),
+          LevelDraftRow,
+          PrefetchHooks Function()
+        > {
+  $$LevelDraftTableTableTableManager(
+    _$AppDatabase db,
+    $LevelDraftTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LevelDraftTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LevelDraftTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LevelDraftTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> levelId = const Value.absent(),
+                Value<String> wires = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LevelDraftTableCompanion(
+                levelId: levelId,
+                wires: wires,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String levelId,
+                required String wires,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LevelDraftTableCompanion.insert(
+                levelId: levelId,
+                wires: wires,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LevelDraftTableTable, LevelDraftRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LevelDraftTableTable,
+                    LevelDraftRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LevelDraftTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LevelDraftTableTable,
+      LevelDraftRow,
+      $$LevelDraftTableTableFilterComposer,
+      $$LevelDraftTableTableOrderingComposer,
+      $$LevelDraftTableTableAnnotationComposer,
+      $$LevelDraftTableTableCreateCompanionBuilder,
+      $$LevelDraftTableTableUpdateCompanionBuilder,
+      (
+        LevelDraftRow,
+        BaseReferences<_$AppDatabase, $LevelDraftTableTable, LevelDraftRow>,
+      ),
+      LevelDraftRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1035,4 +1559,6 @@ class $AppDatabaseManager {
       $$LevelProgressTableTableTableManager(_db, _db.levelProgressTable);
   $$MetaTableTableTableManager get metaTable =>
       $$MetaTableTableTableManager(_db, _db.metaTable);
+  $$LevelDraftTableTableTableManager get levelDraftTable =>
+      $$LevelDraftTableTableTableManager(_db, _db.levelDraftTable);
 }

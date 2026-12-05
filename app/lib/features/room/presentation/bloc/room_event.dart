@@ -59,6 +59,16 @@ final class UndoPressed extends RoomEvent {
   const UndoPressed();
 }
 
+/// The player pressed Start over: remove every placed wire.
+final class StartOverPressed extends RoomEvent {
+  const StartOverPressed();
+}
+
+/// The player pressed My best: load the wiring of their best pass.
+final class MyBestPressed extends RoomEvent {
+  const MyBestPressed();
+}
+
 /// The player pressed Walk · Test.
 final class TestPressed extends RoomEvent {
   const TestPressed();

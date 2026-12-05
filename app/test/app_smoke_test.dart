@@ -91,4 +91,33 @@ void main() {
         .map((b) => b.lit);
     expect(lit, [true, true, true]);
   });
+
+  testWidgets('leaving mid-level and coming back resumes the wiring', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
+    await tester.tap(find.text('Wire the switch room'));
+    await tester.pumpAndSettle();
+
+    for (final (fitting, ref) in [('db', 'db.P'), ('s1', 's1.A')]) {
+      final chip = find.textContaining(RegExp('^$fitting( ·| ✓)'));
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.bySemanticsLabel(ref));
+      await tester.tap(find.bySemanticsLabel(ref));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('1 / 3'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
+    await tester.tap(find.text('Wire the switch room'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('Picked up where you left off.'), findsOneWidget);
+  });
 }

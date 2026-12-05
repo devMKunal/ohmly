@@ -1,7 +1,9 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../domain/entities/level_progress.dart';
+import 'wire_list_codec.dart';
 
 /// One level's saved best, as stored in the database and in snapshots.
 final class LevelProgressModel {
@@ -12,6 +14,7 @@ final class LevelProgressModel {
     required this.noHints,
     required this.bestWires,
     required this.updatedAt,
+    this.bestWiring = const [],
   });
 
   factory LevelProgressModel.fromEntity(LevelProgress p) => LevelProgressModel(
@@ -21,6 +24,7 @@ final class LevelProgressModel {
     noHints: p.bulbs.noHints,
     bestWires: p.bestWires,
     updatedAt: p.updatedAt,
+    bestWiring: p.bestWiring,
   );
 
   factory LevelProgressModel.fromRow(LevelProgressRow row) =>
@@ -31,6 +35,7 @@ final class LevelProgressModel {
         noHints: row.noHints,
         bestWires: row.bestWires,
         updatedAt: row.updatedAt,
+        bestWiring: WireListCodec.decode(row.bestWiring),
       );
 
   /// Throws [FormatException] or a [TypeError] on a bad map; the snapshot
@@ -43,6 +48,9 @@ final class LevelProgressModel {
         noHints: json[_noHints]! as bool,
         bestWires: json[_bestWires]! as int,
         updatedAt: DateTime.parse(json[_updatedAt]! as String),
+        bestWiring: WireListCodec.fromJson(
+          json[_bestWiring] as List<Object?>? ?? const [],
+        ),
       );
 
   final String levelId;
@@ -51,6 +59,7 @@ final class LevelProgressModel {
   final bool noHints;
   final int bestWires;
   final DateTime updatedAt;
+  final List<Wire> bestWiring;
 
   static const _levelId = 'levelId';
   static const _solved = 'solved';
@@ -58,6 +67,7 @@ final class LevelProgressModel {
   static const _noHints = 'noHints';
   static const _bestWires = 'bestWires';
   static const _updatedAt = 'updatedAt';
+  static const _bestWiring = 'bestWiring';
 
   Map<String, Object?> toJson() => {
     _levelId: levelId,
@@ -66,6 +76,7 @@ final class LevelProgressModel {
     _noHints: noHints,
     _bestWires: bestWires,
     _updatedAt: updatedAt.toUtc().toIso8601String(),
+    _bestWiring: WireListCodec.toJson(bestWiring),
   };
 
   LevelProgressTableCompanion toCompanion() =>
@@ -76,6 +87,7 @@ final class LevelProgressModel {
         noHints: noHints,
         bestWires: bestWires,
         updatedAt: updatedAt,
+        bestWiring: Value(WireListCodec.encode(bestWiring)),
       );
 
   LevelProgress toEntity() => LevelProgress(
@@ -83,5 +95,6 @@ final class LevelProgressModel {
     bulbs: Bulbs(solved: solved, withinPar: withinPar, noHints: noHints),
     bestWires: bestWires,
     updatedAt: updatedAt,
+    bestWiring: bestWiring,
   );
 }

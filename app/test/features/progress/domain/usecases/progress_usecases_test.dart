@@ -7,6 +7,10 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../helpers/fakes.dart';
 
+/// A wiring with [n] placed wires.
+Wiring _wiring(int n) =>
+    Wiring(placed: [for (var i = 0; i < n; i++) Wire.parse('a.$i', 'b.$i')]);
+
 void main() {
   late InMemoryProgressSource source;
   late ProgressRepositoryImpl repo;
@@ -24,11 +28,13 @@ void main() {
         await RecordLevelResult(repo, clock)(
           levelId: 'c01_l02',
           bulbs: const Bulbs(solved: true, withinPar: true, noHints: true),
-          wires: 3,
+          wiring: _wiring(3),
         ),
       );
       expect(saved?.bulbs.count, 3);
       expect(saved?.updatedAt, clock.time);
+      expect(saved?.bestWiring, _wiring(3).placed.toList());
+      expect(saved?.bestWires, 3);
       expect(source.rows.keys, ['c01_l02']);
     });
 
@@ -37,7 +43,7 @@ void main() {
         await RecordLevelResult(repo, clock)(
           levelId: 'c01_l02',
           bulbs: Bulbs.none,
-          wires: 3,
+          wiring: _wiring(3),
         ),
       );
       expect(saved, isNull);
@@ -49,7 +55,7 @@ void main() {
     await RecordLevelResult(repo, clock)(
       levelId: 'c01_l01',
       bulbs: const Bulbs(solved: true, withinPar: false, noHints: true),
-      wires: 5,
+      wiring: _wiring(5),
     );
     final all = okValue(await LoadAllProgress(repo)());
     expect(all['c01_l01']?.bulbs.count, 2);

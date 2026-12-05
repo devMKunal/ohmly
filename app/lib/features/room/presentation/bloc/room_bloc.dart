@@ -1,9 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
+import '../../../progress/domain/usecases/clear_draft.dart';
+import '../../../progress/domain/usecases/load_draft.dart';
+import '../../../progress/domain/usecases/load_level_progress.dart';
 import '../../../progress/domain/usecases/record_level_result.dart';
+import '../../../progress/domain/usecases/save_draft.dart';
 import '../../domain/entities/room.dart';
+import '../../../../core/error/result.dart';
 import '../../domain/repositories/room_repository.dart';
+import '../../domain/usecases/apply_saved_wires.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
 import '../../domain/usecases/rate_room.dart';
@@ -27,6 +35,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._undoWire,
     required this._routeRoom,
     required this._recordResult,
+    required this._loadProgress,
+    required this._loadDraft,
+    required this._saveDraft,
+    required this._clearDraft,
+    required this._applyWires,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
@@ -35,6 +48,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<FittingClosed>(_onFittingClosed);
     on<ScrewPicked>(_onScrewPicked);
     on<UndoPressed>(_onUndoPressed);
+    on<StartOverPressed>(_onStartOver);
+    on<MyBestPressed>(_onMyBest);
   }
 
   final RoomRepository _repository;
@@ -46,23 +61,39 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final UndoWire _undoWire;
   final RouteRoom _routeRoom;
   final RecordLevelResult _recordResult;
+  final LoadLevelProgress _loadProgress;
+  final LoadDraft _loadDraft;
+  final SaveDraft _saveDraft;
+  final ClearDraft _clearDraft;
+  final ApplySavedWires _applyWires;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
-    emit(
-      result.when(
-        ok: (room) {
-          final states = {for (final s in room.switches) s.id: 0};
-          return RoomReady(
+    switch (result) {
+      case Err(:final failure):
+        emit(RoomLoadFailed(failure));
+      case Ok(value: final level):
+        // Drafts and bests are conveniences: if either cannot be read the
+        // room still opens, fresh. The repositories report anything odd.
+        final draft = (await _loadDraft(level.id))
+            .when(ok: (wires) => wires, err: (_) => const <Wire>[]);
+        final best = (await _loadProgress(level.id)).when(
+          ok: (p) => p?.bestWiring ?? const <Wire>[],
+          err: (_) => const <Wire>[],
+        );
+        final room = draft.isEmpty ? level : _applyWires(level, draft);
+        final states = {for (final s in room.switches) s.id: 0};
+        emit(
+          RoomReady(
             room: room,
             switchStates: Map.unmodifiable(states),
             check: _check(room, states),
             layout: _routeRoom(room),
-          );
-        },
-        err: RoomLoadFailed.new,
-      ),
-    );
+            best: best,
+            resumed: room.wiring.placed.isNotEmpty,
+          ),
+        );
+    }
   }
 
   void _onSwitchFlipped(SwitchFlipped event, Emitter<RoomState> emit) {
@@ -96,9 +127,16 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       final saved = await _recordResult(
         levelId: current.room.id,
         bulbs: bulbs,
-        wires: current.room.wiring.placedCount,
+        wiring: current.room.wiring,
       );
-      // Only flag the failure if the player is still looking at this test.
+      if (saved case Ok(value: final progress?)) {
+        // Passed: the next visit starts fresh, with "My best" to reload it.
+        unawaited(_clearDraft(current.room.id));
+        if (state case final RoomReady now) {
+          emit(now.copyWith(best: progress.bestWiring));
+        }
+      }
+      // Only flag a failure if the player is still looking at this test.
       if (state case final RoomReady now when now.report == report) {
         saved.when(
           ok: (_) {},
@@ -161,15 +199,36 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     }
   }
 
-  /// New wiring: re-check the room and drop the stale test report.
-  RoomReady _rewired(RoomReady current, Room room) => current.copyWith(
-    room: room,
-    check: _check(room, current.switchStates),
-    layout: () => _routeRoom(room),
-    report: () => null,
-    bulbs: () => null,
-    saveFailure: () => null,
-    held: () => null,
-    rejection: () => null,
-  );
+  void _onStartOver(StartOverPressed event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current) {
+      if (current.room.wiring.placed.isEmpty) return;
+      emit(_rewired(current, _applyWires(current.room, const [])));
+    }
+  }
+
+  void _onMyBest(MyBestPressed event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current) {
+      if (current.best.isEmpty) return;
+      emit(_rewired(current, _applyWires(current.room, current.best)));
+    }
+  }
+
+  /// New wiring: keep it as the draft, re-check the room and drop the stale
+  /// test report. The draft write is not awaited so taps never wait on
+  /// disk; writes still land in order, and a failed one only costs the
+  /// resume (the repository reports anything unexpected).
+  RoomReady _rewired(RoomReady current, Room room) {
+    unawaited(_saveDraft(room.id, room.wiring));
+    return current.copyWith(
+      room: room,
+      check: _check(room, current.switchStates),
+      layout: () => _routeRoom(room),
+      report: () => null,
+      bulbs: () => null,
+      saveFailure: () => null,
+      held: () => null,
+      rejection: () => null,
+      resumed: false,
+    );
+  }
 }

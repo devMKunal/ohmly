@@ -16,15 +16,16 @@ class RecordLevelResult {
   Future<Result<LevelProgress?>> call({
     required String levelId,
     required Bulbs bulbs,
-    required int wires,
+    required Wiring wiring,
   }) async {
     if (!bulbs.solved) return const Ok(null);
     return _repository.save(
       LevelProgress(
         levelId: levelId,
         bulbs: bulbs,
-        bestWires: wires,
+        bestWires: wiring.placedCount,
         updatedAt: _clock.now(),
+        bestWiring: wiring.placed.toList(),
       ),
     );
   }

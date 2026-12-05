@@ -15,6 +15,7 @@ void main() {
         bulbs: const Bulbs(solved: true, withinPar: true, noHints: false),
         bestWires: 2,
         updatedAt: DateTime.utc(2026, 12, 5, 9),
+        bestWiring: [Wire.parse('db.P', 's1.C'), Wire.parse('s1.L1', 'l.L')],
       ),
     },
   );

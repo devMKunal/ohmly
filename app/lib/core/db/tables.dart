@@ -15,6 +15,27 @@ class LevelProgressTable extends Table {
   IntColumn get bestWires => integer()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// The wires placed in that best run, in order, as JSON
+  /// (`[["db.P","s1.C"], ...]`). Added in schema 2.
+  TextColumn get bestWiring => text().withDefault(const Constant('[]'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {levelId};
+}
+
+/// Half-finished wiring per level, so leaving mid-level loses nothing.
+/// Device-only: never part of the progress snapshot. Added in schema 2.
+@DataClassName('LevelDraftRow')
+class LevelDraftTable extends Table {
+  @override
+  String get tableName => 'level_draft';
+
+  TextColumn get levelId => text()();
+
+  /// Placed wires in order, same JSON as `bestWiring`.
+  TextColumn get wires => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
   @override
   Set<Column<Object>> get primaryKey => {levelId};
 }

@@ -3,7 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ohmly/core/error/failure.dart';
 import 'package:ohmly/core/error/result.dart';
+import 'package:ohmly/features/progress/data/models/level_progress_model.dart';
+import 'package:ohmly/features/progress/data/repositories/draft_repository_impl.dart';
+import 'package:ohmly/features/progress/data/repositories/progress_repository_impl.dart';
+import 'package:ohmly/features/progress/domain/entities/level_progress.dart';
+import 'package:ohmly/features/progress/domain/usecases/clear_draft.dart';
+import 'package:ohmly/features/progress/domain/usecases/load_draft.dart';
+import 'package:ohmly/features/progress/domain/usecases/load_level_progress.dart';
 import 'package:ohmly/features/progress/domain/usecases/record_level_result.dart';
+import 'package:ohmly/features/progress/domain/usecases/save_draft.dart';
+import 'package:ohmly/features/room/domain/usecases/apply_saved_wires.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
@@ -24,27 +33,39 @@ class _MockRepo extends Mock implements RoomRepository {}
 
 class _MockRecord extends Mock implements RecordLevelResult {}
 
+final clock = FixedClock(DateTime.utc(2026, 12, 5));
+
+DraftRepositoryImpl _drafts(InMemoryDraftSource s) =>
+    DraftRepositoryImpl(s, RecordingErrorReporter());
+
 void main() {
   late _MockRepo repo;
   late _MockRecord record;
   late Room room;
+  late InMemoryDraftSource drafts;
+  late InMemoryProgressSource progress;
 
-  setUpAll(() => registerFallbackValue(Bulbs.none));
+  setUpAll(() {
+    registerFallbackValue(Bulbs.none);
+    registerFallbackValue(Wiring.empty);
+  });
 
   setUp(() async {
     repo = _MockRepo();
     record = _MockRecord();
+    drafts = InMemoryDraftSource();
+    progress = InMemoryProgressSource();
     when(
       () => record(
         levelId: any(named: 'levelId'),
         bulbs: any(named: 'bulbs'),
-        wires: any(named: 'wires'),
+        wiring: any(named: 'wiring'),
       ),
     ).thenAnswer((_) async => const Ok(null));
     room = await demoRoom();
   });
 
-  RoomBloc build() => RoomBloc(
+  RoomBloc build({RecordLevelResult? recorder}) => RoomBloc(
     repository: repo,
     check: const RunRoomCheck(CircuitSimulator()),
     flipSwitch: FlipSwitch(),
@@ -53,7 +74,14 @@ void main() {
     pickScrew: const PickScrew(ScrewPicker()),
     undoWire: const UndoWire(ScrewPicker()),
     routeRoom: const RouteRoom(LaneRouter()),
-    recordResult: record,
+    recordResult: recorder ?? record,
+    loadProgress: LoadLevelProgress(
+      ProgressRepositoryImpl(progress, RecordingErrorReporter()),
+    ),
+    loadDraft: LoadDraft(_drafts(drafts)),
+    saveDraft: SaveDraft(_drafts(drafts), clock),
+    clearDraft: ClearDraft(_drafts(drafts), clock),
+    applyWires: const ApplySavedWires(),
   );
 
   blocTest<RoomBloc, RoomState>(
@@ -114,7 +142,7 @@ void main() {
   );
 
   blocTest<RoomBloc, RoomState>(
-    'a passed test is saved with its bulbs and wire count',
+    'a passed test is saved with its bulbs and wiring',
     setUp: () => when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
     build: build,
     act: (bloc) async {
@@ -122,13 +150,22 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       bloc.add(const TestPressed());
     },
-    verify: (_) => verify(
-      () => record(
-        levelId: room.id,
-        bulbs: const Bulbs(solved: true, withinPar: true, noHints: true),
-        wires: room.wiring.placedCount,
-      ),
-    ).called(1),
+    verify: (_) {
+      final wiring =
+          verify(
+                () => record(
+                  levelId: room.id,
+                  bulbs: const Bulbs(
+                    solved: true,
+                    withinPar: true,
+                    noHints: true,
+                  ),
+                  wiring: captureAny(named: 'wiring'),
+                ),
+              ).captured.single
+              as Wiring;
+      expect(wiring.placed, room.wiring.placed);
+    },
   );
 
   blocTest<RoomBloc, RoomState>(
@@ -139,7 +176,7 @@ void main() {
         () => record(
           levelId: any(named: 'levelId'),
           bulbs: any(named: 'bulbs'),
-          wires: any(named: 'wires'),
+          wiring: any(named: 'wiring'),
         ),
       ).thenAnswer((_) async => const Err(StorageFailure('disk')));
     },
@@ -320,4 +357,138 @@ void main() {
       expect: () => <RoomState>[],
     );
   });
+
+  group('drafts and best wiring', () {
+    final dbP = TerminalRef.parse('db.P');
+    final s1A = TerminalRef.parse('s1.A');
+    late Room blank;
+
+    setUp(() {
+      blank = Room(
+        id: 'blank',
+        title: 'Blank',
+        fittings: room.fittings,
+        wiring: Wiring.empty,
+        scenarios: room.scenarios,
+        par: 3,
+      );
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(blank));
+    });
+
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    blocTest<RoomBloc, RoomState>(
+      'every placed wire is kept as the draft',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc
+          ..add(const FittingOpened('db'))
+          ..add(ScrewPicked(dbP))
+          ..add(ScrewPicked(s1A));
+        await settle();
+      },
+      verify: (_) => expect(drafts.drafts['blank'], [Wire(dbP, s1A)]),
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'reopening a level resumes its draft',
+      setUp: () => drafts.drafts['blank'] = [Wire(dbP, s1A)],
+      build: build,
+      act: (bloc) => bloc.add(const RoomStarted('blank')),
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.room.wiring.placed, 'placed', {Wire(dbP, s1A)})
+            .having((s) => s.resumed, 'resumed', isTrue),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a draft wire to a screw the level no longer has is dropped',
+      setUp: () => drafts.drafts['blank'] = [
+        Wire(dbP, s1A),
+        Wire.parse('db.P', 'gone.X'),
+      ],
+      build: build,
+      act: (bloc) => bloc.add(const RoomStarted('blank')),
+      expect: () => [
+        isA<RoomReady>().having((s) => s.room.wiring.placed, 'placed', {
+          Wire(dbP, s1A),
+        }),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'Start over removes every placed wire and clears the draft',
+      setUp: () => drafts.drafts['blank'] = [Wire(dbP, s1A)],
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc.add(const StartOverPressed());
+        await settle();
+      },
+      skip: 1,
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.room.wiring.placed, 'placed', isEmpty)
+            .having((s) => s.resumed, 'resumed', isFalse),
+      ],
+      verify: (_) => expect(drafts.drafts, isEmpty),
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'My best loads the saved best wiring',
+      setUp: () => progress.rows['blank'] = LevelProgressModel.fromEntity(
+        LevelProgress(
+          levelId: 'blank',
+          bulbs: const Bulbs(solved: true, withinPar: true, noHints: true),
+          bestWires: 1,
+          updatedAt: DateTime.utc(2026, 12, 4),
+          bestWiring: [Wire(dbP, s1A)],
+        ),
+      ),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc.add(const MyBestPressed());
+      },
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.best, 'best', [Wire(dbP, s1A)])
+            .having((s) => s.room.wiring.placed, 'placed', isEmpty),
+        isA<RoomReady>().having((s) => s.room.wiring.placed, 'placed', {
+          Wire(dbP, s1A),
+        }),
+      ],
+    );
+  });
+
+  blocTest<RoomBloc, RoomState>(
+    'passing saves the best wiring and clears the draft',
+    setUp: () {
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(room));
+      drafts.drafts[room.id] = room.wiring.placed.toList();
+    },
+    build: () => build(
+      recorder: RecordLevelResult(
+        ProgressRepositoryImpl(progress, RecordingErrorReporter()),
+        clock,
+      ),
+    ),
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+      await Future<void>.delayed(Duration.zero);
+    },
+    verify: (bloc) {
+      final s = bloc.state as RoomReady;
+      expect(s.best, room.wiring.placed.toList());
+      expect(progress.rows[room.id]?.bestWiring, room.wiring.placed.toList());
+      expect(drafts.drafts, isEmpty);
+    },
+  );
 }

@@ -140,4 +140,28 @@ void main() {
     await tester.ensureVisible(find.text(AppStrings.saveFailed));
     expect(find.text(AppStrings.saveFailed), findsOneWidget);
   });
+
+  testWidgets('My best shows only with a saved best and sends MyBestPressed', (
+    tester,
+  ) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 0},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.off},
+          voltages: {'lamp1': 0},
+          warnings: [],
+        ),
+        best: [Wire.parse('db.N', 's1.A')],
+        resumed: true,
+      ),
+    );
+    await pump(tester);
+    expect(find.text(AppStrings.resumed), findsOneWidget);
+    await tester.ensureVisible(find.text(AppStrings.myBest));
+    await tester.tap(find.text(AppStrings.myBest));
+    verify(() => bloc.add(const MyBestPressed())).called(1);
+  });
 }

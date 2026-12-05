@@ -11,11 +11,13 @@ void main() {
     bool hints = false,
     int wires = 5,
     int day = 1,
+    List<Wire> wiring = const [],
   }) => LevelProgress(
     levelId: id,
     bulbs: Bulbs(solved: solved, withinPar: par, noHints: hints),
     bestWires: wires,
     updatedAt: DateTime.utc(2026, 12, day),
+    bestWiring: wiring,
   );
 
   group('LevelProgress.merge', () {
@@ -23,6 +25,15 @@ void main() {
       final a = p('l1', par: true, wires: 6, day: 1);
       final b = p('l1', hints: true, wires: 4, day: 3);
       expect(a.merge(b), p('l1', par: true, hints: true, wires: 4, day: 3));
+    });
+
+    test('the wiring follows the run with fewer wires', () {
+      final short = [Wire.parse('db.P', 's1.C')];
+      final long = [Wire.parse('db.P', 's1.C'), Wire.parse('s1.L1', 'l.L')];
+      final a = p('l1', wires: 2, wiring: long, day: 4);
+      final b = p('l1', wires: 1, wiring: short, day: 1);
+      expect(a.merge(b).bestWiring, short);
+      expect(b.merge(a).bestWiring, short);
     });
 
     test('is order independent', () {

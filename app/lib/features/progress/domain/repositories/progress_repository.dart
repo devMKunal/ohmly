@@ -7,6 +7,9 @@ abstract interface class ProgressRepository {
   /// best.
   Future<Result<LevelProgress>> save(LevelProgress result);
 
+  /// The saved best for [levelId], or null if it was never passed.
+  Future<Result<LevelProgress?>> load(String levelId);
+
   /// Saved progress keyed by level id; empty on a fresh install.
   Future<Result<Map<String, LevelProgress>>> loadAll();
 

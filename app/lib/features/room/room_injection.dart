@@ -9,6 +9,7 @@ import 'data/datasources/demo_room_data_source.dart';
 import 'data/datasources/room_data_source.dart';
 import 'data/repositories/room_repository_impl.dart';
 import 'domain/repositories/room_repository.dart';
+import 'domain/usecases/apply_saved_wires.dart';
 import 'domain/usecases/flip_switch.dart';
 import 'domain/usecases/pick_screw.dart';
 import 'domain/usecases/rate_room.dart';
@@ -46,6 +47,7 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton(() => UndoWire(di()))
     ..registerLazySingleton(LaneRouter.new)
     ..registerLazySingleton(() => RouteRoom(di()))
+    ..registerLazySingleton(ApplySavedWires.new)
     ..registerFactory(() => RoomListCubit(repository: di(), loadProgress: di()))
     ..registerFactory(
       () => RoomBloc(
@@ -58,6 +60,11 @@ void registerRoomFeature(GetIt di) {
         undoWire: di(),
         routeRoom: di(),
         recordResult: di(),
+        loadProgress: di(),
+        loadDraft: di(),
+        saveDraft: di(),
+        clearDraft: di(),
+        applyWires: di(),
       ),
     );
 }
