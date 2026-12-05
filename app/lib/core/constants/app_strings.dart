@@ -5,6 +5,12 @@ abstract final class AppStrings {
   static const switchOnNeutral =
       'Lamp holder still live: the switch is on the neutral.';
   static const allRooms = 'All rooms';
+  static const walkTest = 'Walk · Test';
+  static const casePassed = 'Pass';
+  static const caseFailed = 'Fail';
+  static const solved = 'Solved';
+  static const withinPar = 'Within par';
+  static const noHints = 'No hints';
   static const on = 'ON';
   static const off = 'OFF';
 }

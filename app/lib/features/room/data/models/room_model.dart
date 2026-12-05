@@ -11,6 +11,9 @@ class RoomModel {
     required this.title,
     required this.fittings,
     required this.given,
+    required this.scenarios,
+    required this.switchOnPhase,
+    required this.par,
   });
 
   /// Throws [ContentException] on any malformed field.
@@ -20,6 +23,9 @@ class RoomModel {
           .cast<Map<String, Object?>>();
       final given = ((json['given'] as List<Object?>?) ?? const [])
           .cast<List<Object?>>();
+      final scenarios = ((json['scenarios'] as List<Object?>?) ?? const [])
+          .cast<Map<String, Object?>>();
+      final rules = (json['rules'] as Map<String, Object?>?) ?? const {};
       return RoomModel(
         id: json['id']! as String,
         title: (json['title'] as String?) ?? json['id']! as String,
@@ -32,6 +38,19 @@ class RoomModel {
             ),
         ],
         given: [for (final p in given) (p[0]! as String, p[1]! as String)],
+        scenarios: [
+          for (final sc in scenarios)
+            (
+              switches: (sc['switches']! as Map<String, Object?>).map(
+                (k, v) => MapEntry(k, v! as int),
+              ),
+              expect: (sc['expect']! as Map<String, Object?>).map(
+                (k, v) => MapEntry(k, v! as String),
+              ),
+            ),
+        ],
+        switchOnPhase: (rules['switchOnPhase'] as String?) ?? 'warn',
+        par: (json['par'] as int?) ?? 0,
       );
     } on Object catch (e) {
       throw ContentException('Bad room ${json['id']}: $e');
@@ -44,6 +63,12 @@ class RoomModel {
   final String title;
   final List<({String id, String kind, String at})> fittings;
   final List<(String, String)> given;
+  final List<({Map<String, int> switches, Map<String, String> expect})>
+  scenarios;
+
+  /// `warn` or `fail` (level file `rules.switchOnPhase`).
+  final String switchOnPhase;
+  final int par;
 
   /// Throws [ContentException] for unknown fitting kinds or terminals.
   Room toEntity() {
@@ -56,6 +81,17 @@ class RoomModel {
             Fitting(id: f.id, kind: FittingKinds.of(f.kind), anchor: f.at),
         ],
         wiring: Wiring(given: [for (final (a, b) in given) Wire.parse(a, b)]),
+        scenarios: [
+          for (final sc in scenarios)
+            Scenario(
+              switches: sc.switches,
+              expect: sc.expect.map(
+                (k, v) => MapEntry(k, ExpectedLoad.parse(v)),
+              ),
+            ),
+        ],
+        safety: SafetyRule.parse(switchOnPhase),
+        par: par,
       );
     } on ArgumentError catch (e) {
       throw ContentException('Bad room $id: ${e.message}');

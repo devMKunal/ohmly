@@ -23,7 +23,12 @@ void main() {
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
-      home: BlocProvider<RoomBloc>.value(value: bloc, child: const RoomView()),
+      home: Scaffold(
+        body: BlocProvider<RoomBloc>.value(
+          value: bloc,
+          child: const RoomView(),
+        ),
+      ),
     ),
   );
 
@@ -67,6 +72,47 @@ void main() {
     await pump(tester);
     expect(find.text(AppStrings.mcbTripped), findsOneWidget);
     expect(find.text(AppStrings.switchOnNeutral), findsOneWidget);
+  });
+
+  testWidgets('Walk · Test sends TestPressed; results and bulbs show', (
+    tester,
+  ) async {
+    final room = await demoRoom();
+    final report = const ScenarioRunner().run(
+      fittings: room.fittings,
+      wiring: room.wiring,
+      scenarios: room.scenarios,
+    );
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: room,
+        switchStates: const {'s1': 0},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.off},
+          voltages: {'lamp1': 0},
+          warnings: [],
+        ),
+        report: report,
+        bulbs: const Bulbs(solved: true, withinPar: true, noHints: false),
+      ),
+    );
+    await pump(tester);
+
+    expect(find.text(AppStrings.casePassed), findsNWidgets(2));
+    expect(find.text(AppStrings.caseFailed), findsNothing);
+    expect(
+      find.bySemanticsLabel('${AppStrings.solved} ${AppStrings.on}'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('${AppStrings.noHints} ${AppStrings.off}'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text(AppStrings.walkTest));
+    await tester.tap(find.text(AppStrings.walkTest));
+    verify(() => bloc.add(const TestPressed())).called(1);
   });
 
   testWidgets('shows the failure message key', (tester) async {

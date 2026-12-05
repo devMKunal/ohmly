@@ -26,3 +26,8 @@ final class SwitchFlipped extends RoomEvent {
   @override
   List<Object?> get props => [switchId];
 }
+
+/// The player pressed Walk · Test.
+final class TestPressed extends RoomEvent {
+  const TestPressed();
+}

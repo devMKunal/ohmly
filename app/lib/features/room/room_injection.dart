@@ -6,7 +6,9 @@ import 'data/datasources/room_data_source.dart';
 import 'data/repositories/room_repository_impl.dart';
 import 'domain/repositories/room_repository.dart';
 import 'domain/usecases/flip_switch.dart';
+import 'domain/usecases/rate_room.dart';
 import 'domain/usecases/run_room_check.dart';
+import 'domain/usecases/run_walk_test.dart';
 import 'presentation/bloc/room_bloc.dart';
 import 'presentation/bloc/room_list_cubit.dart';
 
@@ -21,8 +23,17 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton(CircuitSimulator.new)
     ..registerLazySingleton(() => RunRoomCheck(di()))
     ..registerLazySingleton(FlipSwitch.new)
+    ..registerLazySingleton(() => ScenarioRunner(di()))
+    ..registerLazySingleton(() => RunWalkTest(di()))
+    ..registerLazySingleton(RateRoom.new)
     ..registerFactory(() => RoomListCubit(repository: di()))
     ..registerFactory(
-      () => RoomBloc(repository: di(), check: di(), flipSwitch: di()),
+      () => RoomBloc(
+        repository: di(),
+        check: di(),
+        flipSwitch: di(),
+        runWalkTest: di(),
+        rate: di(),
+      ),
     );
 }

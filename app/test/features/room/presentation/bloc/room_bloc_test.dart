@@ -6,7 +6,9 @@ import 'package:ohmly/core/error/result.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
+import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
+import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
@@ -29,6 +31,8 @@ void main() {
     repository: repo,
     check: const RunRoomCheck(CircuitSimulator()),
     flipSwitch: FlipSwitch(),
+    runWalkTest: const RunWalkTest(ScenarioRunner()),
+    rate: const RateRoom(),
   );
 
   blocTest<RoomBloc, RoomState>(
@@ -69,5 +73,39 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(const SwitchFlipped('s1')),
     expect: () => <RoomState>[],
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'Walk · Test on the correct demo room passes and lights all 3 bulbs',
+    setUp: () => when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    skip: 1,
+    expect: () => [
+      isA<RoomReady>()
+          .having((s) => s.report?.passed, 'passed', isTrue)
+          .having((s) => s.bulbs?.count, 'bulbs', 3),
+    ],
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'a later switch flip keeps the last test report',
+    setUp: () => when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+      bloc.add(const SwitchFlipped('s1'));
+    },
+    verify: (bloc) {
+      final s = bloc.state as RoomReady;
+      expect(s.report, isNotNull);
+      expect(s.switchStates['s1'], 1);
+    },
   );
 }

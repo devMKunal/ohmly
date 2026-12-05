@@ -17,6 +17,11 @@ class DemoRoomDataSource implements RoomDataSource {
         ['s1.B', 'lamp1.L'],
         ['lamp1.N', 'db.N'],
       ],
+      'par': 3,
+      'scenarios': [
+        _case({'s1': 0}, {'lamp1': 'off'}),
+        _case({'s1': 1}, {'lamp1': 'on'}),
+      ],
     },
     {
       'id': 'demo_series',
@@ -27,6 +32,11 @@ class DemoRoomDataSource implements RoomDataSource {
         ['s1.B', 'lamp1.L'],
         ['lamp1.N', 'lamp2.L'],
         ['lamp2.N', 'db.N'],
+      ],
+      'par': 4,
+      'scenarios': [
+        _case({'s1': 0}, {'lamp1': 'off', 'lamp2': 'off'}),
+        _case({'s1': 1}, {'lamp1': 'dim', 'lamp2': 'dim'}),
       ],
     },
     {
@@ -40,6 +50,11 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp1.N', 'db.N'],
         ['lamp2.N', 'db.N'],
       ],
+      'par': 5,
+      'scenarios': [
+        _case({'s1': 0}, {'lamp1': 'off', 'lamp2': 'off'}),
+        _case({'s1': 1}, {'lamp1': 'bright', 'lamp2': 'bright'}),
+      ],
     },
     {
       'id': 'demo_switch_on_neutral',
@@ -49,6 +64,12 @@ class DemoRoomDataSource implements RoomDataSource {
         ['db.P', 'lamp1.L'],
         ['lamp1.N', 's1.A'],
         ['s1.B', 'db.N'],
+      ],
+      'par': 3,
+      'rules': {'switchOnPhase': 'fail'},
+      'scenarios': [
+        _case({'s1': 0}, {'lamp1': 'off'}),
+        _case({'s1': 1}, {'lamp1': 'on'}),
       ],
     },
     {
@@ -60,6 +81,11 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp1.N', 'db.N'],
         ['db.P', 's1.A'],
         ['s1.B', 'db.N'],
+      ],
+      'par': 3,
+      'scenarios': [
+        _case({'s1': 0}, {'lamp1': 'on'}),
+        _case({'s1': 1}, {'lamp1': 'on'}),
       ],
     },
     {
@@ -73,8 +99,20 @@ class DemoRoomDataSource implements RoomDataSource {
         ['s2.C', 'lamp1.L'],
         ['lamp1.N', 'db.N'],
       ],
+      'par': 5,
+      'scenarios': [
+        _case({'s1': 0, 's2': 0}, {'lamp1': 'on'}),
+        _case({'s1': 1, 's2': 0}, {'lamp1': 'off'}),
+        _case({'s1': 1, 's2': 1}, {'lamp1': 'on'}),
+        _case({'s1': 0, 's2': 1}, {'lamp1': 'off'}),
+      ],
     },
   ];
+
+  static Map<String, Object> _case(
+    Map<String, int> switches,
+    Map<String, String> expect,
+  ) => {'switches': switches, 'expect': expect};
 
   static const _db = {'id': 'db', 'kind': 'db', 'at': 'ground_wall_left'};
   static Map<String, String> _sp(String id) => {

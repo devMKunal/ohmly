@@ -8,12 +8,24 @@ class Room extends Equatable {
     required this.title,
     required this.fittings,
     required this.wiring,
+    this.scenarios = const [],
+    this.safety = SafetyRule.warn,
+    this.par = 0,
   });
 
   final String id;
   final String title;
   final List<Fitting> fittings;
   final Wiring wiring;
+
+  /// Walk · Test cases; all must pass to solve the room.
+  final List<Scenario> scenarios;
+
+  /// Whether a switch on the neutral warns or fails.
+  final SafetyRule safety;
+
+  /// Fewest wires the player must place (from the solver).
+  final int par;
 
   Iterable<Fitting> get switches => fittings.where((f) => f.kind.isSwitch);
   Iterable<Fitting> get loads => fittings.where((f) => f.kind.load != null);
@@ -23,8 +35,20 @@ class Room extends Equatable {
     title: title,
     fittings: fittings,
     wiring: wiring ?? this.wiring,
+    scenarios: scenarios,
+    safety: safety,
+    par: par,
   );
 
   @override
-  List<Object?> get props => [id, title, fittings, wiring.given, wiring.placed];
+  List<Object?> get props => [
+    id,
+    title,
+    fittings,
+    wiring.given,
+    wiring.placed,
+    scenarios,
+    safety,
+    par,
+  ];
 }

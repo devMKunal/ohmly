@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
+import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
+import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
+import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../helpers/fakes.dart';
@@ -54,6 +58,75 @@ void main() {
       final states = {'s1': 0};
       expect(flip(room, states, 'lamp1'), same(states));
       expect(flip(room, states, 'nope'), same(states));
+    });
+  });
+
+  group('RunWalkTest on the demo rooms', () {
+    const walk = RunWalkTest(ScenarioRunner());
+    Future<bool> passes(String id) async =>
+        walk((await const DemoRoomDataSource().read(id)).toEntity()).passed;
+
+    test('correct rooms pass', () async {
+      for (final id in [
+        'demo_one_lamp',
+        'demo_series',
+        'demo_parallel',
+        'demo_staircase',
+      ]) {
+        expect(await passes(id), isTrue, reason: id);
+      }
+    });
+
+    test('unsafe and shorted rooms fail', () async {
+      expect(await passes('demo_switch_on_neutral'), isFalse);
+      expect(await passes('demo_short'), isFalse);
+    });
+  });
+
+  group('RateRoom', () {
+    const rate = RateRoom();
+
+    Future<Room> roomWithPar(int par) async {
+      final base = await demoRoom();
+      // The player places the two switch-side wires; only the neutral is given.
+      return Room(
+        id: base.id,
+        title: base.title,
+        fittings: base.fittings,
+        wiring: Wiring(
+          given: [Wire.parse('lamp1.N', 'db.N')],
+          placed: [Wire.parse('db.P', 's1.A'), Wire.parse('s1.B', 'lamp1.L')],
+        ),
+        scenarios: base.scenarios,
+        par: par,
+      );
+    }
+
+    test('placed wires within par keep the second bulb', () async {
+      final room = await roomWithPar(2);
+      final report = const RunWalkTest(ScenarioRunner())(room);
+      expect(rate(room, report, hintsUsed: 0).count, 3);
+    });
+
+    test('placed wires over par lose the second bulb', () async {
+      final room = await roomWithPar(1);
+      final report = const RunWalkTest(ScenarioRunner())(room);
+      final bulbs = rate(room, report, hintsUsed: 0);
+      expect(bulbs.withinPar, isFalse);
+      expect(bulbs.count, 2);
+    });
+
+    test('a failed test earns no bulbs', () async {
+      final room = (await roomWithPar(2))
+          .copyWith(wiring: Wiring(given: [Wire.parse('lamp1.N', 'db.N')]));
+      final report = const RunWalkTest(ScenarioRunner())(room);
+      expect(rate(room, report, hintsUsed: 0), Bulbs.none);
+    });
+
+    test('a hint costs the third bulb', () async {
+      final room = await demoRoom();
+      final report = const RunWalkTest(ScenarioRunner())(room);
+      expect(rate(room, report, hintsUsed: 1).noHints, isFalse);
     });
   });
 }

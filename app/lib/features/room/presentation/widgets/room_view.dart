@@ -8,9 +8,11 @@ import '../../../../core/constants/app_strings.dart';
 import '../bloc/room_bloc.dart';
 import '../bloc/room_event.dart';
 import '../bloc/room_state.dart';
+import 'bulbs_row.dart';
 import 'lamp_view.dart';
 import 'room_alert.dart';
 import 'switch_view.dart';
+import 'test_results_panel.dart';
 
 /// Draws whatever [RoomBloc] above it says. No DI, so widget tests can
 /// provide any bloc.
@@ -26,34 +28,48 @@ class RoomView extends StatelessWidget {
         RoomLoadFailed(:final failure) => Center(
           child: Text(failure.messageKey),
         ),
-        RoomReady(:final room, :final switchStates, :final check) => Center(
-          // Scrolls on short screens instead of overflowing.
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSizes.gutter),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: AppSizes.gutter * 1.5,
-              children: [
-                for (final load in room.loads)
-                  LampView(
-                    label: load.id,
-                    state: check.loads[load.id] ?? LoadState.off,
+        RoomReady(
+          :final room,
+          :final switchStates,
+          :final check,
+          :final report,
+          :final bulbs,
+        ) =>
+          Center(
+            // Scrolls on short screens instead of overflowing.
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSizes.gutter),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSizes.gutter * 1.5,
+                children: [
+                  for (final load in room.loads)
+                    LampView(
+                      label: load.id,
+                      state: check.loads[load.id] ?? LoadState.off,
+                    ),
+                  for (final s in room.switches)
+                    SwitchView(
+                      label: s.id,
+                      state: switchStates[s.id] ?? 0,
+                      onTap: () =>
+                          context.read<RoomBloc>().add(SwitchFlipped(s.id)),
+                    ),
+                  if (check.mcbTripped)
+                    const RoomAlert(message: AppStrings.mcbTripped),
+                  if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
+                    const RoomAlert(message: AppStrings.switchOnNeutral),
+                  FilledButton(
+                    onPressed: () =>
+                        context.read<RoomBloc>().add(const TestPressed()),
+                    child: const Text(AppStrings.walkTest),
                   ),
-                for (final s in room.switches)
-                  SwitchView(
-                    label: s.id,
-                    state: switchStates[s.id] ?? 0,
-                    onTap: () =>
-                        context.read<RoomBloc>().add(SwitchFlipped(s.id)),
-                  ),
-                if (check.mcbTripped)
-                  const RoomAlert(message: AppStrings.mcbTripped),
-                if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
-                  const RoomAlert(message: AppStrings.switchOnNeutral),
-              ],
+                  if (report != null) TestResultsPanel(report: report),
+                  if (bulbs != null) BulbsRow(bulbs: bulbs),
+                ],
+              ),
             ),
           ),
-        ),
       },
     );
   }
