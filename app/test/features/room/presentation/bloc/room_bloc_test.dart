@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ohmly/core/error/failure.dart';
 import 'package:ohmly/core/error/result.dart';
+import 'package:ohmly/features/progress/domain/usecases/record_level_result.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
@@ -21,12 +22,25 @@ import '../../../../helpers/fakes.dart';
 
 class _MockRepo extends Mock implements RoomRepository {}
 
+class _MockRecord extends Mock implements RecordLevelResult {}
+
 void main() {
   late _MockRepo repo;
+  late _MockRecord record;
   late Room room;
+
+  setUpAll(() => registerFallbackValue(Bulbs.none));
 
   setUp(() async {
     repo = _MockRepo();
+    record = _MockRecord();
+    when(
+      () => record(
+        levelId: any(named: 'levelId'),
+        bulbs: any(named: 'bulbs'),
+        wires: any(named: 'wires'),
+      ),
+    ).thenAnswer((_) async => const Ok(null));
     room = await demoRoom();
   });
 
@@ -39,6 +53,7 @@ void main() {
     pickScrew: const PickScrew(ScrewPicker()),
     undoWire: const UndoWire(ScrewPicker()),
     routeRoom: const RouteRoom(LaneRouter()),
+    recordResult: record,
   );
 
   blocTest<RoomBloc, RoomState>(
@@ -95,6 +110,54 @@ void main() {
       isA<RoomReady>()
           .having((s) => s.report?.passed, 'passed', isTrue)
           .having((s) => s.bulbs?.count, 'bulbs', 3),
+    ],
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'a passed test is saved with its bulbs and wire count',
+    setUp: () => when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    verify: (_) => verify(
+      () => record(
+        levelId: room.id,
+        bulbs: const Bulbs(solved: true, withinPar: true, noHints: true),
+        wires: room.wiring.placedCount,
+      ),
+    ).called(1),
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'a failed save keeps the bulbs and flags the failure',
+    setUp: () {
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(room));
+      when(
+        () => record(
+          levelId: any(named: 'levelId'),
+          bulbs: any(named: 'bulbs'),
+          wires: any(named: 'wires'),
+        ),
+      ).thenAnswer((_) async => const Err(StorageFailure('disk')));
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    skip: 2,
+    expect: () => [
+      isA<RoomReady>()
+          .having((s) => s.bulbs?.count, 'bulbs', 3)
+          .having(
+            (s) => s.saveFailure,
+            'saveFailure',
+            const StorageFailure('disk'),
+          ),
     ],
   );
 

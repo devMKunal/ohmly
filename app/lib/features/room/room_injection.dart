@@ -21,6 +21,7 @@ import 'presentation/bloc/room_list_cubit.dart';
 
 /// Everything the room feature needs. Rooms come from the bundled level
 /// files; dev builds also list the showcase rooms (dropped from prod).
+/// Needs the progress feature registered first.
 void registerRoomFeature(GetIt di) {
   di
     ..registerLazySingleton<RoomDataSource>(
@@ -45,7 +46,7 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton(() => UndoWire(di()))
     ..registerLazySingleton(LaneRouter.new)
     ..registerLazySingleton(() => RouteRoom(di()))
-    ..registerFactory(() => RoomListCubit(repository: di()))
+    ..registerFactory(() => RoomListCubit(repository: di(), loadProgress: di()))
     ..registerFactory(
       () => RoomBloc(
         repository: di(),
@@ -56,6 +57,7 @@ void registerRoomFeature(GetIt di) {
         pickScrew: di(),
         undoWire: di(),
         routeRoom: di(),
+        recordResult: di(),
       ),
     );
 }

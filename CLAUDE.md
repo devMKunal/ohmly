@@ -5,7 +5,7 @@ This is a real product, not a demo. Code must be clean, SOLID and testable. Sour
 ## Layout
 - `packages/ohmly_domain`: pure Dart circuit engine. No Flutter, no I/O, no clocks, no `dart:math Random` (use the seeded RNG). Same input, same output.
 - `packages/ohmly_tools`: CLI tools (validator, solver, daily check) on top of the domain package.
-- `app/lib/core/`: shared only: config, constants, di, error, router, theme.
+- `app/lib/core/`: shared only: config, constants, db (Drift `AppDatabase`; run `dart run build_runner build` in `app/` after changing tables, commit the `.g.dart`), di, error, id, router, theme, time (`Clock`, never `DateTime.now()` in features).
 - `app/lib/features/<name>/` always has:
   - `data/` → `datasources/` (raw reads, may throw `AppException`), `models/` (JSON + `toEntity()`), `repositories/` (`*Impl`, wraps every call in `guard()`)
   - `domain/` → `entities/`, `repositories/` (abstract interfaces), `usecases/` (one public `call()` each)

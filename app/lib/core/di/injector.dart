@@ -1,18 +1,34 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../features/progress/progress_injection.dart';
 import '../../features/room/room_injection.dart';
 import '../config/flavor.dart';
+import '../db/app_database.dart';
 import '../error/error_reporter.dart';
+import '../id/id_generator.dart';
+import '../time/clock.dart';
 
 final getIt = GetIt.instance;
 
+/// The on-device database file (no extension; drift_flutter adds it).
+const _databaseName = 'ohmly';
+
 /// Registers shared services, then each feature's own module. A new feature
 /// adds one `registerXFeature(getIt)` line. Tests call [GetIt.reset] and
-/// register fakes instead.
-void configureDependencies(Flavor flavor) {
+/// register fakes instead, or pass an in-memory [database].
+void configureDependencies(Flavor flavor, {QueryExecutor? database}) {
   getIt
     ..registerSingleton<Flavor>(flavor)
-    ..registerSingleton<ErrorReporter>(const DebugErrorReporter());
+    ..registerSingleton<ErrorReporter>(const DebugErrorReporter())
+    ..registerSingleton<Clock>(const SystemClock())
+    ..registerLazySingleton<IdGenerator>(UuidV4Generator.new)
+    ..registerLazySingleton<AppDatabase>(
+      () => AppDatabase(database ?? driftDatabase(name: _databaseName)),
+      dispose: (db) => db.close(),
+    );
 
+  registerProgressFeature(getIt);
   registerRoomFeature(getIt);
 }

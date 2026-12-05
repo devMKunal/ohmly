@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
+import '../../../progress/domain/usecases/record_level_result.dart';
 import '../../domain/entities/room.dart';
-
 import '../../domain/repositories/room_repository.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
@@ -26,6 +26,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._pickScrew,
     required this._undoWire,
     required this._routeRoom,
+    required this._recordResult,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
@@ -44,6 +45,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final PickScrew _pickScrew;
   final UndoWire _undoWire;
   final RouteRoom _routeRoom;
+  final RecordLevelResult _recordResult;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
@@ -76,12 +78,33 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     }
   }
 
-  void _onTestPressed(TestPressed event, Emitter<RoomState> emit) {
+  Future<void> _onTestPressed(
+    TestPressed event,
+    Emitter<RoomState> emit,
+  ) async {
     if (state case final RoomReady current) {
       final report = _runWalkTest(current.room);
       // Hints arrive with the hint tokens feature; none can be used yet.
       final bulbs = _rate(current.room, report, hintsUsed: 0);
-      emit(current.copyWith(report: () => report, bulbs: () => bulbs));
+      emit(
+        current.copyWith(
+          report: () => report,
+          bulbs: () => bulbs,
+          saveFailure: () => null,
+        ),
+      );
+      final saved = await _recordResult(
+        levelId: current.room.id,
+        bulbs: bulbs,
+        wires: current.room.wiring.placedCount,
+      );
+      // Only flag the failure if the player is still looking at this test.
+      if (state case final RoomReady now when now.report == report) {
+        saved.when(
+          ok: (_) {},
+          err: (failure) => emit(now.copyWith(saveFailure: () => failure)),
+        );
+      }
     }
   }
 
@@ -145,6 +168,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     layout: () => _routeRoom(room),
     report: () => null,
     bulbs: () => null,
+    saveFailure: () => null,
     held: () => null,
     rejection: () => null,
   );

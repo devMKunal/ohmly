@@ -120,4 +120,24 @@ void main() {
     await pump(tester);
     expect(find.text('errorContent'), findsOneWidget);
   });
+
+  testWidgets('says when a passed result could not be saved', (tester) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 0},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.off},
+          voltages: {'lamp1': 0},
+          warnings: [],
+        ),
+        bulbs: const Bulbs(solved: true, withinPar: true, noHints: true),
+        saveFailure: const StorageFailure(),
+      ),
+    );
+    await pump(tester);
+    await tester.ensureVisible(find.text(AppStrings.saveFailed));
+    expect(find.text(AppStrings.saveFailed), findsOneWidget);
+  });
 }

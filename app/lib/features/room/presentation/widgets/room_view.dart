@@ -39,6 +39,7 @@ class RoomView extends StatelessWidget {
           :final check,
           :final report,
           :final bulbs,
+          :final saveFailure,
           :final openFittingId,
           :final held,
           :final rejection,
@@ -122,6 +123,8 @@ class RoomView extends StatelessWidget {
                   ),
                   if (report != null) TestResultsPanel(report: report),
                   if (bulbs != null) BulbsRow(bulbs: bulbs),
+                  if (saveFailure != null)
+                    const RoomAlert(message: AppStrings.saveFailed),
                 ],
               ),
             ),

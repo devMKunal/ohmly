@@ -1,15 +1,17 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/bootstrap.dart';
 import 'package:ohmly/core/config/flavor.dart';
 import 'package:ohmly/core/di/injector.dart';
+import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
 import 'package:ohmly/features/room/presentation/widgets/lamp_view.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 void main() {
   setUp(() async {
     await getIt.reset();
-    configureDependencies(Flavor.dev);
+    configureDependencies(Flavor.dev, database: NativeDatabase.memory());
   });
 
   testWidgets('tapping the switch lights the lamp', (tester) async {
@@ -73,5 +75,20 @@ void main() {
     await tester.tap(find.text('Walk · Test'));
     await tester.pumpAndSettle();
     expect(find.text('Pass'), findsNWidgets(2));
+
+    // Back on the list, the saved result shows as 3 lit bulbs.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
+    final row = find.ancestor(
+      of: find.text('Wire the switch room'),
+      matching: find.byType(ListTile),
+    );
+    final lit = tester
+        .widgetList<GlassBulb>(
+          find.descendant(of: row, matching: find.byType(GlassBulb)),
+        )
+        .map((b) => b.lit);
+    expect(lit, [true, true, true]);
   });
 }

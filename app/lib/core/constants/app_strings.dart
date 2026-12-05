@@ -24,7 +24,9 @@ abstract final class AppStrings {
   static const notInRoom = 'That screw is not in this room.';
   static const allLanded = '✓';
   static const of = 'of';
+  static const bulbs = 'bulbs';
   static const routeFailed = 'These wires do not fit the lanes.';
+  static const saveFailed = 'Could not save this result on the phone.';
   static const on = 'ON';
   static const off = 'OFF';
 }

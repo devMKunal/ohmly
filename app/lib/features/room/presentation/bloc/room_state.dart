@@ -22,6 +22,7 @@ final class RoomReady extends RoomState {
     required this.check,
     this.report,
     this.bulbs,
+    this.saveFailure,
     this.openFittingId,
     this.held,
     this.rejection,
@@ -38,6 +39,10 @@ final class RoomReady extends RoomState {
 
   /// Bulbs earned by [report].
   final Bulbs? bulbs;
+
+  /// Saving the passed test failed; the bulbs still show, a note says the
+  /// result was not kept.
+  final Failure? saveFailure;
 
   /// The fitting whose close-up is open, if any.
   final String? openFittingId;
@@ -58,6 +63,7 @@ final class RoomReady extends RoomState {
     SimResult? check,
     TestReport? Function()? report,
     Bulbs? Function()? bulbs,
+    Failure? Function()? saveFailure,
     String? Function()? openFittingId,
     TerminalRef? Function()? held,
     PickRejection? Function()? rejection,
@@ -68,6 +74,7 @@ final class RoomReady extends RoomState {
     check: check ?? this.check,
     report: report != null ? report() : this.report,
     bulbs: bulbs != null ? bulbs() : this.bulbs,
+    saveFailure: saveFailure != null ? saveFailure() : this.saveFailure,
     openFittingId: openFittingId != null ? openFittingId() : this.openFittingId,
     held: held != null ? held() : this.held,
     rejection: rejection != null ? rejection() : this.rejection,
@@ -81,6 +88,7 @@ final class RoomReady extends RoomState {
     check,
     report,
     bulbs,
+    saveFailure,
     openFittingId,
     held,
     rejection,

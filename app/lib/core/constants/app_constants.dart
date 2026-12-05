@@ -54,4 +54,8 @@ abstract final class AppSizes {
   /// Rating bulbs: the middle one is drawn larger, as in the design.
   static const bulbWidth = 44.0;
   static const bulbWidthCentre = 52.0;
+
+  /// Saved bulbs on list rows.
+  static const savedBulbWidth = 18.0;
+  static const savedBulbGap = 2.0;
 }
