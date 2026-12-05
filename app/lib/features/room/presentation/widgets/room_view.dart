@@ -15,6 +15,7 @@ import 'lamp_view.dart';
 import 'room_alert.dart';
 import 'switch_view.dart';
 import 'test_results_panel.dart';
+import 'wall_view.dart';
 import 'wire_status.dart';
 import 'wires_counter.dart';
 
@@ -41,6 +42,7 @@ class RoomView extends StatelessWidget {
           :final openFittingId,
           :final held,
           :final rejection,
+          :final layout,
         ) =>
           Center(
             // Scrolls on short screens instead of overflowing.
@@ -51,6 +53,17 @@ class RoomView extends StatelessWidget {
                 spacing: AppSizes.gutter * 1.5,
                 children: [
                   WiresCounter(placed: room.wiring.placedCount, par: room.par),
+                  if ((room.lanes, layout) case (
+                    final lanes?,
+                    RouteLaidOut(:final routes),
+                  ))
+                    WallView(
+                      lanes: lanes,
+                      fittings: room.fittings,
+                      routes: routes,
+                    ),
+                  if (layout is RouteFailed)
+                    const RoomAlert(message: AppStrings.routeFailed),
                   for (final load in room.loads)
                     LampView(
                       label: load.id,

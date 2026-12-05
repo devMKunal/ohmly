@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ohmly/core/constants/app_constants.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
 import 'package:ohmly/features/room/domain/usecases/pick_screw.dart';
 import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
+import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
 import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
@@ -157,6 +159,43 @@ void main() {
       expect(undo(extra).wiring.placed, isEmpty);
       expect(undo(extra).wiring.given, room.wiring.given);
       expect(undo(room), room);
+    });
+  });
+
+  group('RouteRoom', () {
+    const route = RouteRoom(LaneRouter());
+
+    test('every correctly wired demo room lays out with no crossing', () async {
+      for (final id in [
+        'demo_one_lamp',
+        'demo_series',
+        'demo_parallel',
+        'demo_staircase',
+        'demo_staircase_crossed',
+      ]) {
+        final room = (await const DemoRoomDataSource().read(id)).toEntity();
+        final out = route(room)! as RouteLaidOut;
+        expect(out.routes, hasLength(room.wiring.all.length), reason: id);
+        expect(
+          LaneGeometry(
+            room.lanes!,
+            spacing: AppSizes.laneSpacing,
+          ).crossings(out.routes),
+          0,
+          reason: id,
+        );
+      }
+    });
+
+    test('a room without lanes has nothing to route', () async {
+      final room = await demoRoom();
+      final bare = Room(
+        id: room.id,
+        title: room.title,
+        fittings: room.fittings,
+        wiring: room.wiring,
+      );
+      expect(route(bare), isNull);
     });
   });
 }

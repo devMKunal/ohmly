@@ -25,6 +25,7 @@ final class RoomReady extends RoomState {
     this.openFittingId,
     this.held,
     this.rejection,
+    this.layout,
   });
 
   final Room room;
@@ -47,6 +48,9 @@ final class RoomReady extends RoomState {
   /// Why the last screw tap did nothing, for the shake.
   final PickRejection? rejection;
 
+  /// The wires laid along the room's lanes, or null with no lane map.
+  final RouteResult? layout;
+
   /// Nullable fields take a getter so they can be cleared.
   RoomReady copyWith({
     Room? room,
@@ -57,6 +61,7 @@ final class RoomReady extends RoomState {
     String? Function()? openFittingId,
     TerminalRef? Function()? held,
     PickRejection? Function()? rejection,
+    RouteResult? Function()? layout,
   }) => RoomReady(
     room: room ?? this.room,
     switchStates: switchStates ?? this.switchStates,
@@ -66,6 +71,7 @@ final class RoomReady extends RoomState {
     openFittingId: openFittingId != null ? openFittingId() : this.openFittingId,
     held: held != null ? held() : this.held,
     rejection: rejection != null ? rejection() : this.rejection,
+    layout: layout != null ? layout() : this.layout,
   );
 
   @override
@@ -78,6 +84,7 @@ final class RoomReady extends RoomState {
     openFittingId,
     held,
     rejection,
+    layout,
   ];
 }
 

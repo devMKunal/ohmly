@@ -18,6 +18,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp1.N', 'db.N'],
       ],
       'par': 3,
+      'lanes': _roomLanes,
       'scenarios': [
         _case({'s1': 0}, {'lamp1': 'off'}),
         _case({'s1': 1}, {'lamp1': 'on'}),
@@ -34,6 +35,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp2.N', 'db.N'],
       ],
       'par': 4,
+      'lanes': _roomLanes,
       'scenarios': [
         _case({'s1': 0}, {'lamp1': 'off', 'lamp2': 'off'}),
         _case({'s1': 1}, {'lamp1': 'dim', 'lamp2': 'dim'}),
@@ -51,6 +53,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp2.N', 'db.N'],
       ],
       'par': 5,
+      'lanes': _roomLanes,
       'scenarios': [
         _case({'s1': 0}, {'lamp1': 'off', 'lamp2': 'off'}),
         _case({'s1': 1}, {'lamp1': 'bright', 'lamp2': 'bright'}),
@@ -66,6 +69,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['s1.B', 'db.N'],
       ],
       'par': 3,
+      'lanes': _roomLanes,
       'rules': {'switchOnPhase': 'fail'},
       'scenarios': [
         _case({'s1': 0}, {'lamp1': 'off'}),
@@ -83,6 +87,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['s1.B', 'db.N'],
       ],
       'par': 3,
+      'lanes': _roomLanes,
       'scenarios': [
         _case({'s1': 0}, {'lamp1': 'on'}),
         _case({'s1': 1}, {'lamp1': 'on'}),
@@ -100,6 +105,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp1.N', 'db.N'],
       ],
       'par': 5,
+      'lanes': _stairLanes,
       'toggles': [
         {
           'load': 'lamp1',
@@ -119,6 +125,7 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp1.N', 'db.N'],
       ],
       'par': 5,
+      'lanes': _stairLanes,
       'toggles': [
         {
           'load': 'lamp1',
@@ -132,6 +139,7 @@ class DemoRoomDataSource implements RoomDataSource {
       'fittings': [_db, _sp('s1'), _lamp('lamp1')],
       'given': <List<String>>[],
       'par': 3,
+      'lanes': _roomLanes,
       'scenarios': [
         _case({'s1': 0}, {'lamp1': 'off'}),
         _case({'s1': 1}, {'lamp1': 'on'}),
@@ -144,6 +152,7 @@ class DemoRoomDataSource implements RoomDataSource {
       'fittings': [_db, _twoWay('s1'), _twoWay('s2'), _lamp('lamp1')],
       'given': <List<String>>[],
       'par': 5,
+      'lanes': _stairLanes,
       'toggles': [
         {
           'load': 'lamp1',
@@ -153,6 +162,73 @@ class DemoRoomDataSource implements RoomDataSource {
       'rules': {'switchOnPhase': 'fail'},
     },
   ];
+
+  /// One storey, 3 m by 2.8 m: DB and switch on the wall, lamps on the
+  /// ceiling, a main lane above them and a neutral lane round the outside.
+  static const _roomLanes = {
+    'nodes': {
+      'db': [0.4, 1.6],
+      's1': [1.0, 1.25],
+      'l1': [1.8, 2.6],
+      'l2': [2.5, 2.6],
+      'dbTop': [0.4, 2.6],
+      's1Top': [1.0, 2.6],
+      'nDb': [0.2, 1.6],
+      'nTop': [0.2, 2.75],
+      'nL1': [1.8, 2.75],
+      'nL2': [2.5, 2.75],
+    },
+    'edges': [
+      ['db', 'dbTop', 4, 1, 0],
+      ['s1', 's1Top', 4, 1, 0],
+      ['dbTop', 's1Top', 4, 0, -1],
+      ['s1Top', 'l1', 4, 0, -1],
+      ['l1', 'l2', 4, 0, -1],
+      ['db', 'nDb', 2, 0, 1],
+      ['nDb', 'nTop', 2, 1, 0],
+      ['nTop', 'nL1', 2, 0, -1],
+      ['nL1', 'nL2', 2, 0, -1],
+      ['nL1', 'l1', 2, 1, 0],
+      ['nL2', 'l2', 2, 1, 0],
+    ],
+    'ports': {
+      'ground_wall_left': 'db',
+      'wall_s1': 's1',
+      'ceiling_lamp1': 'l1',
+      'ceiling_lamp2': 'l2',
+    },
+  };
+
+  /// Two storeys: DB and S1 downstairs, S2 upstairs, lamp on the top
+  /// ceiling, a main riser and a neutral riser (design canvas, level 6-4).
+  static const _stairLanes = {
+    'nodes': {
+      's1': [0.3, 1.25],
+      'db': [0.3, 1.6],
+      's2': [0.3, 4.25],
+      'top': [0.3, 5.6],
+      'lamp': [2.6, 5.6],
+      'nDb': [0.1, 1.6],
+      'nTop': [0.1, 5.8],
+      'nLamp': [2.6, 5.8],
+    },
+    'edges': [
+      ['s1', 'db', 4, 1, 0],
+      ['db', 's2', 4, 1, 0],
+      ['s2', 'top', 4, 1, 0],
+      ['top', 'lamp', 4, 0, -1],
+      ['db', 'nDb', 2, 0, 1],
+      ['nDb', 'nTop', 2, 1, 0],
+      ['nTop', 'nLamp', 2, 0, -1],
+      ['nLamp', 'lamp', 2, 1, 0],
+    ],
+    'ports': {
+      'wall_s1': 's1',
+      'ground_wall_left': 'db',
+      'wall_s2': 's2',
+      'ceiling_lamp1': 'lamp',
+    },
+  };
 
   static Map<String, Object> _case(
     Map<String, int> switches,

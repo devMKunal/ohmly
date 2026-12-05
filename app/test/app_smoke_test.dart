@@ -19,6 +19,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.lightbulb_outline), findsOneWidget);
 
+    await tester.ensureVisible(find.text('s1: OFF'));
+
     await tester.tap(find.text('s1: OFF'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.lightbulb), findsOneWidget);
@@ -32,6 +34,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Two lamps in series (dim)'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('s1: OFF'));
     await tester.tap(find.text('s1: OFF'));
     await tester.pumpAndSettle();
     final lamps = tester.widgetList<LampView>(find.byType(LampView));

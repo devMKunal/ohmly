@@ -7,6 +7,7 @@ import '../../domain/repositories/room_repository.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
 import '../../domain/usecases/rate_room.dart';
+import '../../domain/usecases/route_room.dart';
 import '../../domain/usecases/run_room_check.dart';
 import '../../domain/usecases/run_walk_test.dart';
 import '../../domain/usecases/undo_wire.dart';
@@ -24,6 +25,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._rate,
     required this._pickScrew,
     required this._undoWire,
+    required this._routeRoom,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
@@ -41,6 +43,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final RateRoom _rate;
   final PickScrew _pickScrew;
   final UndoWire _undoWire;
+  final RouteRoom _routeRoom;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
@@ -52,6 +55,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             room: room,
             switchStates: Map.unmodifiable(states),
             check: _check(room, states),
+            layout: _routeRoom(room),
           );
         },
         err: RoomLoadFailed.new,
@@ -138,6 +142,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   RoomReady _rewired(RoomReady current, Room room) => current.copyWith(
     room: room,
     check: _check(room, current.switchStates),
+    layout: () => _routeRoom(room),
     report: () => null,
     bulbs: () => null,
     held: () => null,

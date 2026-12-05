@@ -58,6 +58,37 @@ void main() {
     expect(room.toggles.single.switches, ['s1']);
   });
 
+  test('reads a lane map; a bad one is a ContentException', () {
+    final lanes = {
+      'nodes': {
+        'p': [0, 0],
+        'q': [1, 0.5],
+      },
+      'edges': [
+        ['p', 'q', 2, 0, 1],
+      ],
+      'ports': {'wall': 'p'},
+    };
+    final room = RoomModel.fromJson(_json(extra: {'lanes': lanes})).toEntity();
+    expect(room.lanes!.nodes['q'], const LanePoint(1, 0.5));
+    expect(room.lanes!.edges.single.tracks, 2);
+    expect(room.lanes!.ports, {'wall': 'p'});
+
+    expect(
+      () => RoomModel.fromJson(
+        _json(
+          extra: {
+            'lanes': {
+              ...lanes,
+              'ports': {'wall': 'nowhere'},
+            },
+          },
+        ),
+      ),
+      throwsA(isA<ContentException>()),
+    );
+  });
+
   test('defaults: title is the id, no scenarios, warn, par 0', () {
     final room = RoomModel.fromJson(_json()).toEntity();
     expect(room.title, 'r1');
@@ -65,6 +96,7 @@ void main() {
     expect(room.toggles, isEmpty);
     expect(room.safety, SafetyRule.warn);
     expect(room.par, 0);
+    expect(room.lanes, isNull);
   });
 
   test('a missing field is a ContentException', () {

@@ -57,12 +57,14 @@ final class RouteFailed extends RouteResult {
 /// wire into a lane, so wires never cross").
 ///
 /// Each wire keeps one track index along its whole chain of lanes, so two
-/// wires never share a track on any lane. Wires are laid shortest first,
-/// nearest the wall. For each wire the router tries its shortest chain and
-/// the detours that skip one lane of it, and keeps the one that crosses the
-/// wires already laid the fewest times (then the shorter one). A level's
-/// lane map gives neutral and phase runs their own lanes where they would
-/// otherwise cross; the level validator requires
+/// wires never share a track on any lane. Wires are laid one by one, each
+/// on the path (up to 6 shortest loop-free chains) and free track that
+/// crosses the wires already laid the fewest times, then the shorter path,
+/// then the track nearer the wall. Then, while it helps, it re-lays single
+/// wires and lets two crossing wires trade tracks. It does this from four
+/// starting orders and keeps the result with the fewest crossings, then
+/// the least wire. A level's lane map gives neutral and phase runs their
+/// own lanes where they would otherwise cross; the level validator requires
 /// [LaneGeometry.crossings] to be zero.
 ///
 /// Deterministic: the same room and wiring always give the same layout.
@@ -96,44 +98,184 @@ final class LaneRouter {
       wanted.add((w, candidates, _length(map, candidates.first)));
     }
 
-    // Short runs first, so they take the tracks nearest the wall.
-    wanted.sort((x, y) {
-      final byLength = x.$3.compareTo(y.$3);
-      return byLength != 0 ? byLength : _byName(x.$1, y.$1);
-    });
-
-    final used = <LaneEdge, Set<int>>{};
-    final routes = <RoutedWire>[];
-    final drawn = <List<LanePoint>>[];
-    for (final (wire, candidates, _) in wanted) {
-      RoutedWire? best;
-      List<LanePoint>? bestLine;
-      var bestCrossings = 0;
-      for (final path in candidates) {
-        final track = _freeTrack(_lanes(map, path), used);
-        if (track == null) continue;
-        final routed = RoutedWire(wire: wire, nodes: path, track: track);
-        final line = geometry.polyline(routed);
-        final crossings = drawn.fold(
-          0,
-          (n, other) => n + geometry.crossingPoints(line, other).length,
-        );
-        if (best == null || crossings < bestCrossings) {
-          best = routed;
-          bestLine = line;
-          bestCrossings = crossings;
-        }
-        if (crossings == 0) break; // candidates are shortest first
-      }
-      if (best == null) return RouteFailed(wire, RouteFailure.laneFull);
-      for (final lane in _lanes(map, best.nodes)) {
-        (used[lane] ??= {}).add(best.track);
-      }
-      routes.add(best);
-      drawn.add(bestLine!);
+    // Several starting orders, each improved locally; keep the best by
+    // (crossings, total length). Short runs first is the usual winner.
+    int byLength(
+      (Wire, List<List<String>>, double) x,
+      (Wire, List<List<String>>, double) y,
+    ) {
+      final c = x.$3.compareTo(y.$3);
+      return c != 0 ? c : _byName(x.$1, y.$1);
     }
+
+    final orders = [
+      [...wanted]..sort(byLength),
+      [...wanted]..sort((x, y) => byLength(y, x)),
+      [...wanted]..sort((x, y) => _byName(x.$1, y.$1)),
+      [...wanted]..sort((x, y) => _byName(y.$1, x.$1)),
+    ];
+
+    ({Wire? failed, List<RoutedWire> routes, List<List<LanePoint>> drawn})
+    layOut(List<(Wire, List<List<String>>, double)> wanted) {
+      final used = <LaneEdge, Set<int>>{};
+      final routes = <RoutedWire>[];
+      final drawn = <List<LanePoint>>[];
+
+      void occupy(RoutedWire r, {required bool taken}) {
+        for (final lane in _lanes(map, r.nodes)) {
+          final set = used[lane] ??= {};
+          taken ? set.add(r.track) : set.remove(r.track);
+        }
+      }
+
+      // First pass: shortest wires first, each where it crosses least.
+      for (final (wire, candidates, _) in wanted) {
+        final pick = _bestPlace(map, geometry, wire, candidates, used, drawn);
+        if (pick == null) return (failed: wire, routes: routes, drawn: drawn);
+        occupy(pick.route, taken: true);
+        routes.add(pick.route);
+        drawn.add(pick.line);
+      }
+
+      // Then re-lay each wire with the others fixed when that removes a
+      // crossing, or keeps the count and shortens the wire. Each change
+      // lowers (total crossings, total length), so this ends.
+      var improved = true;
+      while (improved) {
+        improved = false;
+        for (var i = 0; i < routes.length; i++) {
+          final others = [...drawn]..removeAt(i);
+          final now = _crossings(geometry, drawn[i], others);
+          final nowLength = _length(map, routes[i].nodes);
+          occupy(routes[i], taken: false);
+          final pick = _bestPlace(
+            map,
+            geometry,
+            routes[i].wire,
+            wanted[i].$2,
+            used,
+            others,
+          );
+          if (pick != null &&
+              (pick.crossings < now ||
+                  (pick.crossings == now &&
+                      _length(map, pick.route.nodes) < nowLength - 1e-9))) {
+            routes[i] = pick.route;
+            drawn[i] = pick.line;
+            improved = true;
+          }
+          occupy(routes[i], taken: true);
+        }
+        // Two wires that cross often just need to trade tracks.
+        for (var i = 0; i < routes.length; i++) {
+          for (var j = i + 1; j < routes.length; j++) {
+            if (routes[i].track == routes[j].track) continue;
+            if (geometry.crossingPoints(drawn[i], drawn[j]).isEmpty) continue;
+            final before = _total(geometry, drawn);
+            occupy(routes[i], taken: false);
+            occupy(routes[j], taken: false);
+            final a = RoutedWire(
+              wire: routes[i].wire,
+              nodes: routes[i].nodes,
+              track: routes[j].track,
+            );
+            final b = RoutedWire(
+              wire: routes[j].wire,
+              nodes: routes[j].nodes,
+              track: routes[i].track,
+            );
+            final fits =
+                _freeTracks(_lanes(map, a.nodes), used).contains(a.track) &&
+                _freeTracks(_lanes(map, b.nodes), used).contains(b.track);
+            if (fits) {
+              final trial = [...drawn];
+              trial[i] = geometry.polyline(a);
+              trial[j] = geometry.polyline(b);
+              if (_total(geometry, trial) < before) {
+                routes[i] = a;
+                routes[j] = b;
+                drawn
+                  ..[i] = trial[i]
+                  ..[j] = trial[j];
+                improved = true;
+              }
+            }
+            occupy(routes[i], taken: true);
+            occupy(routes[j], taken: true);
+          }
+        }
+      }
+      return (failed: null, routes: routes, drawn: drawn);
+    }
+
+    List<RoutedWire>? best;
+    (int, double)? bestScore;
+    Wire? firstFailure;
+    for (final order in orders) {
+      final out = layOut(order);
+      if (out.failed != null) {
+        firstFailure ??= out.failed;
+        continue;
+      }
+      final score = (
+        _total(geometry, out.drawn),
+        out.routes.fold(0.0, (t, r) => t + _length(map, r.nodes)),
+      );
+      if (bestScore == null ||
+          score.$1 < bestScore.$1 ||
+          (score.$1 == bestScore.$1 && score.$2 < bestScore.$2 - 1e-9)) {
+        best = out.routes;
+        bestScore = score;
+      }
+    }
+    if (best == null) return RouteFailed(firstFailure!, RouteFailure.laneFull);
+    final routes = [...best];
     routes.sort((x, y) => _byName(x.wire, y.wire));
     return RouteLaidOut(routes: routes, jumpers: jumpers);
+  }
+
+  /// The path and track for [wire] that crosses [drawn] the fewest times;
+  /// ties go to the shorter path, then the track nearer the wall.
+  static ({RoutedWire route, List<LanePoint> line, int crossings})? _bestPlace(
+    LaneMap map,
+    LaneGeometry geometry,
+    Wire wire,
+    List<List<String>> candidates,
+    Map<LaneEdge, Set<int>> used,
+    List<List<LanePoint>> drawn,
+  ) {
+    ({RoutedWire route, List<LanePoint> line, int crossings})? best;
+    for (final path in candidates) {
+      for (final track in _freeTracks(_lanes(map, path), used)) {
+        final route = RoutedWire(wire: wire, nodes: path, track: track);
+        final line = geometry.polyline(route);
+        final crossings = _crossings(geometry, line, drawn);
+        if (best == null || crossings < best.crossings) {
+          best = (route: route, line: line, crossings: crossings);
+        }
+        if (crossings == 0) return best;
+      }
+    }
+    return best;
+  }
+
+  static int _crossings(
+    LaneGeometry geometry,
+    List<LanePoint> line,
+    List<List<LanePoint>> others,
+  ) => others.fold(
+    0,
+    (n, other) => n + geometry.crossingPoints(line, other).length,
+  );
+
+  static int _total(LaneGeometry geometry, List<List<LanePoint>> lines) {
+    var n = 0;
+    for (var i = 0; i < lines.length; i++) {
+      for (var j = i + 1; j < lines.length; j++) {
+        n += geometry.crossingPoints(lines[i], lines[j]).length;
+      }
+    }
+    return n;
   }
 
   static int _byName(Wire x, Wire y) => x.toString().compareTo(y.toString());
@@ -143,36 +285,50 @@ final class LaneRouter {
       map.edgeBetween(path[i], path[i + 1]),
   ];
 
-  /// The shortest chain, then each detour that avoids one of its lanes,
-  /// shortest first, without repeats.
+  /// Up to [_maxCandidates] loop-free chains, shortest first (Yen's
+  /// k-shortest paths), so a wire can take a longer lane to stay clear.
   static List<List<String>> _candidates(LaneMap map, String from, String to) {
-    final first = _shortestPath(map, from, to, const {});
+    final first = _shortestPath(map, from, to, const {}, const {});
     if (first == null) return const [];
-    final found = <String, List<String>>{first.join('>'): first};
-    for (final lane in _lanes(map, first)) {
-      final detour = _shortestPath(map, from, to, {lane});
-      if (detour != null) found.putIfAbsent(detour.join('>'), () => detour);
+    final found = [first];
+    final spare = <List<String>>[];
+    String key(List<String> p) => p.join('>');
+    while (found.length < _maxCandidates) {
+      final last = found.last;
+      for (var i = 0; i + 1 < last.length; i++) {
+        final root = last.sublist(0, i + 1);
+        final bannedLanes = <LaneEdge>{
+          for (final p in found)
+            if (p.length > i + 1 && key(p.sublist(0, i + 1)) == key(root))
+              map.edgeBetween(p[i], p[i + 1]),
+        };
+        final bannedNodes = root.sublist(0, i).toSet();
+        final spur = _shortestPath(
+          map,
+          root.last,
+          to,
+          bannedLanes,
+          bannedNodes,
+        );
+        if (spur == null) continue;
+        final path = [...root, ...spur.skip(1)];
+        final k = key(path);
+        if (found.every((p) => key(p) != k) &&
+            spare.every((p) => key(p) != k)) {
+          spare.add(path);
+        }
+      }
+      if (spare.isEmpty) break;
+      spare.sort((x, y) {
+        final c = _length(map, x).compareTo(_length(map, y));
+        return c != 0 ? c : key(x).compareTo(key(y));
+      });
+      found.add(spare.removeAt(0));
     }
-    final list = found.values.toList();
-    // Stable sort keeps the shortest chain first among equal lengths.
-    _sortByLength(list, (p) => _length(map, p));
-    return list;
+    return found;
   }
 
-  static void _sortByLength(
-    List<List<String>> paths,
-    double Function(List<String>) length,
-  ) {
-    final keyed =
-        [for (var i = 0; i < paths.length; i++) (i, length(paths[i]), paths[i])]
-          ..sort((x, y) {
-            final c = x.$2.compareTo(y.$2);
-            return c != 0 ? c : x.$1.compareTo(y.$1);
-          });
-    paths
-      ..clear()
-      ..addAll(keyed.map((k) => k.$3));
-  }
+  static const _maxCandidates = 6;
 
   static double _length(LaneMap map, List<String> path) {
     var total = 0.0;
@@ -182,14 +338,19 @@ final class LaneRouter {
     return total;
   }
 
-  /// The lowest track free on every lane, or null.
-  static int? _freeTrack(List<LaneEdge> lanes, Map<LaneEdge, Set<int>> used) {
-    if (lanes.isEmpty) return 0;
+  /// Tracks free on every lane of a path, nearest the wall first.
+  static Iterable<int> _freeTracks(
+    List<LaneEdge> lanes,
+    Map<LaneEdge, Set<int>> used,
+  ) sync* {
+    if (lanes.isEmpty) {
+      yield 0;
+      return;
+    }
     final limit = lanes.map((l) => l.tracks).reduce((a, b) => a < b ? a : b);
     for (var t = 0; t < limit; t++) {
-      if (lanes.every((l) => !(used[l]?.contains(t) ?? false))) return t;
+      if (lanes.every((l) => !(used[l]?.contains(t) ?? false))) yield t;
     }
-    return null;
   }
 
   /// Dijkstra by lane length; ties go to the smaller node id.
@@ -198,6 +359,7 @@ final class LaneRouter {
     String from,
     String to,
     Set<LaneEdge> banned,
+    Set<String> bannedNodes,
   ) {
     final dist = <String, double>{from: 0};
     final prev = <String, String>{};
@@ -218,6 +380,7 @@ final class LaneRouter {
       for (final e in map.edgesAt(best)) {
         if (banned.contains(e)) continue;
         final next = e.other(best);
+        if (bannedNodes.contains(next)) continue;
         final d = dist[best]! + (map.nodes[next]! - map.nodes[best]!).length;
         final old = dist[next];
         if (old == null ||

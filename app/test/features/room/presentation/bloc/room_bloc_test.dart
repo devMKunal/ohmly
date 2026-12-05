@@ -8,6 +8,7 @@ import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
 import 'package:ohmly/features/room/domain/usecases/flip_switch.dart';
 import 'package:ohmly/features/room/domain/usecases/pick_screw.dart';
 import 'package:ohmly/features/room/domain/usecases/rate_room.dart';
+import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
 import 'package:ohmly/features/room/domain/usecases/undo_wire.dart';
@@ -37,6 +38,7 @@ void main() {
     rate: const RateRoom(),
     pickScrew: const PickScrew(ScrewPicker()),
     undoWire: const UndoWire(ScrewPicker()),
+    routeRoom: const RouteRoom(LaneRouter()),
   );
 
   blocTest<RoomBloc, RoomState>(
@@ -126,6 +128,7 @@ void main() {
         wiring: Wiring.empty,
         scenarios: room.scenarios,
         par: 3,
+        lanes: room.lanes,
       );
       when(() => repo.load(any())).thenAnswer((_) async => Ok(blank));
     });
@@ -239,6 +242,7 @@ void main() {
         final s = bloc.state as RoomReady;
         expect(s.report?.passed, isTrue);
         expect(s.bulbs?.count, 3);
+        expect((s.layout! as RouteLaidOut).routes, hasLength(3));
       },
     );
 

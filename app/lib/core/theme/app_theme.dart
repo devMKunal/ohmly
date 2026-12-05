@@ -38,6 +38,17 @@ abstract final class ScrewColors {
   static const panel = Color(0xFF26305A);
 }
 
+/// The wall view (design: phase red solid, neutral black dashed).
+abstract final class WallColors {
+  static const wall = Color(0xFFEDE3D1);
+  static const lane = Color(0x33776D5F);
+  static const phase = Color(0xFFC62F2A);
+  static const neutral = Color(0xFF1F1F1F);
+  static const box = Color(0xFFFFFFFF);
+  static const boxEdge = Color(0xFFB9B2A2);
+  static const label = OhmlyColors.dusk;
+}
+
 abstract final class AppTheme {
   /// Game screens are always at dusk.
   static final dusk = ThemeData(

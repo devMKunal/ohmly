@@ -37,6 +37,17 @@ abstract final class AppSizes {
   static const lampIcon = 72.0;
   static const radius = 8.0;
 
+  /// Gap between neighbouring wires in a lane, in scene metres.
+  static const laneSpacing = 0.05;
+
+  /// Drawn wire and lane widths on the wall view, in logical pixels.
+  static const wireWidth = 3.0;
+  static const laneWidth = 8.0;
+  static const neutralDash = 6.0;
+
+  /// Fitting box on the wall view.
+  static const fittingBox = 22.0;
+
   /// Ring around the held screw.
   static const heldRing = 4.0;
 

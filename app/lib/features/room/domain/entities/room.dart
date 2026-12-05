@@ -12,6 +12,7 @@ class Room extends Equatable {
     this.toggles = const [],
     this.safety = SafetyRule.warn,
     this.par = 0,
+    this.lanes,
   });
 
   final String id;
@@ -31,6 +32,9 @@ class Room extends Equatable {
   /// Fewest wires the player must place (from the solver).
   final int par;
 
+  /// Where wires can run in this room, or null if it has no lane map.
+  final LaneMap? lanes;
+
   Iterable<Fitting> get switches => fittings.where((f) => f.kind.isSwitch);
   Iterable<Fitting> get loads => fittings.where((f) => f.kind.load != null);
 
@@ -43,6 +47,7 @@ class Room extends Equatable {
     toggles: toggles,
     safety: safety,
     par: par,
+    lanes: lanes,
   );
 
   @override
@@ -56,5 +61,6 @@ class Room extends Equatable {
     toggles,
     safety,
     par,
+    lanes,
   ];
 }
