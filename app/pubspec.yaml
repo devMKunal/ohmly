@@ -19,6 +19,9 @@ dependencies:
   material_ui: ^1.1.0
   ohmly_domain:
     path: ../packages/ohmly_domain
+  # Level checker and solver for the dev-only level editor (pure Dart).
+  ohmly_tools:
+    path: ../packages/ohmly_tools
   vector_graphics: ^1.3.2
 dev_dependencies:
   flutter_test:

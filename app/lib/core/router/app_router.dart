@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/level_editor/presentation/screen/level_editor_screen.dart';
 import '../../features/room/presentation/screen/room_list_screen.dart';
+import '../config/flavor.dart';
 import '../../features/room/presentation/screen/room_screen.dart';
 import 'routes.dart';
 
@@ -18,5 +20,10 @@ GoRouter createAppRouter() => GoRouter(
       builder: (context, state) =>
           RoomScreen(roomId: state.pathParameters['roomId']!),
     ),
+    if (Flavor.isDev)
+      GoRoute(
+        path: Routes.editor,
+        builder: (context, state) => const LevelEditorScreen(),
+      ),
   ],
 );

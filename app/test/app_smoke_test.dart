@@ -1,8 +1,10 @@
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/bootstrap.dart';
 import 'package:ohmly/core/config/flavor.dart';
+import 'package:ohmly/core/constants/editor_strings.dart';
 import 'package:ohmly/core/di/injector.dart';
 import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
 import 'package:ohmly/features/room/presentation/widgets/lamp_view.dart';
@@ -201,5 +203,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Replay · 2. Flip S1'), findsNothing);
     expect(find.byKey(const ValueKey('walk-row-1')), findsOneWidget);
+  });
+
+  testWidgets('dev level editor: open the staircase, check it, export it', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(EditorStrings.open));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('c06_l04'), 200);
+    await tester.tap(find.text('c06_l04'));
+    await tester.pumpAndSettle();
+
+    // The solver runs on another isolate: let real time pass.
+    await tester.tap(find.widgetWithText(TextButton, EditorStrings.check));
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        if (find.text('✓ ${EditorStrings.passes}').evaluate().isNotEmpty) {
+          break;
+        }
+        await tester.pump();
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('✓ ${EditorStrings.passes}'), findsOneWidget);
+    expect(find.text(EditorStrings.solverPar(5, 5)), findsOneWidget);
+
+    await tester.tap(find.text(EditorStrings.export));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(EditorStrings.exportedHint('c06_l04.json')),
+      findsOneWidget,
+    );
+    expect(copied, startsWith('{\n  "id": "c06_l04",'));
   });
 }

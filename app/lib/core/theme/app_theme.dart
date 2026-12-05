@@ -66,6 +66,19 @@ abstract final class CloseUpColors {
   static const muted = Color(0xFFC9CDDB);
 }
 
+/// The debug level editor's overlay on the scene.
+abstract final class EditorColors {
+  static const grid = Color(0x22776D5F);
+  static const lane = Color(0x662563A8);
+  static const node = Color(0xFF2563A8);
+  static const fitting = Color(0xCC1B2340);
+  static const fittingFill = Color(0x33F7F2E8);
+  static const label = Color(0xFF1B2340);
+  static const labelBack = Color(0xD9FFFFFF);
+  static const walk = Color(0xFF6B3FA0);
+  static const selected = OhmlyColors.lamp;
+}
+
 /// The wall view (design: phase red solid, neutral black dashed).
 abstract final class WallColors {
   static const wall = Color(0xFFEDE3D1);

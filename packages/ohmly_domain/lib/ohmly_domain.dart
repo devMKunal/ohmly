@@ -1,6 +1,10 @@
 /// Ohmly's circuit engine: pure Dart, no Flutter.
 library;
 
+export 'src/authoring/edit_outcome.dart';
+export 'src/authoring/level_edit.dart';
+export 'src/authoring/level_editor.dart';
+export 'src/authoring/level_hits.dart';
 export 'src/editing/screw_picker.dart';
 export 'src/graph/circuit_graph.dart';
 export 'src/routing/lane_geometry.dart';

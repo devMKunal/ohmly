@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:ohmly_domain/ohmly_domain.dart';
 import 'package:test/test.dart';
 
@@ -153,5 +156,56 @@ void main() {
       );
     }
     expect(() => Level.fromJson(const {}), throwsFormatException);
+  });
+
+  group('toJson', () {
+    test('reads back to the same file for every bundled level', () {
+      final dir = Directory('../../app/assets/levels');
+      for (final file in dir.listSync().whereType<File>()) {
+        if (file.path.endsWith('index.json')) continue;
+        final level = Level.fromJson(
+          jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
+        );
+        final written = level.toJson();
+        expect(Level.fromJson(written).toJson(), written, reason: file.path);
+      }
+    });
+
+    test('writes what the file said', () {
+      final written = Level.fromJson(json).toJson();
+      expect(written['given'], [
+        ['db.P', 's1.C'],
+      ]);
+      expect(written['rules'], {'switchOnPhase': 'fail'});
+      expect((written['lanes']! as Map)['edges'], [
+        ['a', 'b', 3, 0.0, -1.0],
+      ]);
+      expect(written['title'], 'l1');
+    });
+
+    test('leaves out what a level does not have', () {
+      final written = Level(
+        id: 'bare',
+        title: 'Bare',
+        fittings: const [],
+        given: Wiring.empty,
+      ).toJson();
+      expect(written.keys, [
+        'id',
+        'title',
+        'fittings',
+        'given',
+        'par',
+        'rules',
+      ]);
+    });
+  });
+
+  test('copyWith keeps or drops the scene and walk', () {
+    final level = Level.fromJson(json);
+    expect(level.copyWith(par: 9).par, 9);
+    expect(level.copyWith(title: 'T').scene, level.scene);
+    expect(level.copyWith(clearScene: true).scene, isNull);
+    expect(level.copyWith(clearWalk: true).walk, isNull);
   });
 }

@@ -134,6 +134,98 @@ final class Level {
   /// to test the cases without a walker.
   final Walk? walk;
 
+  /// A copy with the given fields replaced. [clearScene] and [clearWalk]
+  /// drop the scene or the walk (a null argument keeps the current one).
+  Level copyWith({
+    String? id,
+    String? title,
+    List<Fitting>? fittings,
+    Wiring? given,
+    List<Scenario>? scenarios,
+    List<ToggleCheck>? toggles,
+    SafetyRule? safety,
+    int? par,
+    LaneMap? lanes,
+    SceneRef? scene,
+    bool clearScene = false,
+    Walk? walk,
+    bool clearWalk = false,
+  }) => Level(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    fittings: fittings ?? this.fittings,
+    given: given ?? this.given,
+    scenarios: scenarios ?? this.scenarios,
+    toggles: toggles ?? this.toggles,
+    safety: safety ?? this.safety,
+    par: par ?? this.par,
+    lanes: lanes ?? this.lanes,
+    scene: clearScene ? null : (scene ?? this.scene),
+    walk: clearWalk ? null : (walk ?? this.walk),
+  );
+
+  /// The level file object that [Level.fromJson] reads back to the same
+  /// level. Keys follow the order of the hand-written files; empty
+  /// `scenarios` and `toggles` and absent `walk`, `lanes` and `scene` are
+  /// left out.
+  Map<String, Object?> toJson() {
+    List<double> xy(LanePoint p) => [p.x, p.y];
+    final lanes = this.lanes;
+    final scene = this.scene;
+    final walk = this.walk;
+    return {
+      'id': id,
+      'title': title,
+      'fittings': [
+        for (final f in fittings)
+          {'id': f.id, 'kind': f.kind.id, 'at': f.anchor},
+      ],
+      'given': [
+        for (final w in given.given) ['${w.a}', '${w.b}'],
+      ],
+      'par': par,
+      'rules': {'switchOnPhase': safety.name},
+      if (scenarios.isNotEmpty)
+        'scenarios': [
+          for (final s in scenarios)
+            {
+              'switches': {...s.switches},
+              'expect': s.expect.map((k, v) => MapEntry(k, v.name)),
+            },
+        ],
+      if (toggles.isNotEmpty)
+        'toggles': [
+          for (final t in toggles)
+            {
+              'load': t.load,
+              'switches': [...t.switches],
+            },
+        ],
+      if (walk != null)
+        'walk': {
+          'kind': walk.kind.name,
+          'steps': walk.steps,
+          'path': [
+            for (final p in walk.path) [p.at.x, p.at.y, ?p.flip],
+          ],
+        },
+      if (lanes != null)
+        'lanes': {
+          'nodes': lanes.nodes.map((id, p) => MapEntry(id, xy(p))),
+          'edges': [
+            for (final e in lanes.edges)
+              [e.a, e.b, e.tracks, e.away.x, e.away.y],
+          ],
+          'ports': {...lanes.ports},
+        },
+      if (scene != null)
+        'scene': {
+          'art': scene.art,
+          'size': [scene.width, scene.height],
+        },
+    };
+  }
+
   /// The walk may only flip this room's switches.
   void _checkWalk() {
     final w = walk;

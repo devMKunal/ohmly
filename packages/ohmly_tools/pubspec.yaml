@@ -1,5 +1,5 @@
 name: ohmly_tools
-description: Command line tools for Ohmly levels (validator, solver, daily check).
+description: Ohmly level tools (checker, solver, editor review) and their command line.
 publish_to: none
 resolution: workspace
 

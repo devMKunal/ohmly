@@ -9,7 +9,7 @@ Ohmly is a Flutter puzzle game that teaches practical house wiring to ITI, diplo
 | Path | What |
 | --- | --- |
 | `packages/ohmly_domain` | Pure Dart circuit engine: model, circuit graph, simulator, lane router, solver. No Flutter. |
-| `packages/ohmly_tools` | CLI for levels: validator, solver, daily puzzle check (coming in weeks 2 to 4). |
+| `packages/ohmly_tools` | Level tools: checker, par solver and the editor's review, plus the `validate` / `solve` CLI. |
 | `app/` | The Flutter app. Every feature uses `data/`, `domain/`, `presentation/{bloc,screen,widgets}`; shared code lives in `core/`. |
 
 ## Run the engine tests
@@ -27,5 +27,25 @@ flutter run --flavor dev                    # Ohmly Dev, package id suffix .dev
 flutter build appbundle --flavor prod       # what ships on Play
 flutter test
 ```
+
+## Make a level (dev builds)
+
+`flutter run --flavor dev`, then **Level editor** on the room list. Start a
+new level on scene art (or a plain grid), or open a bundled one, then:
+
+1. **Fittings**: pick a kind and tap the scene to place it; drag to move.
+2. **Lanes**: tap to add nodes, tap nodes in turn to run lanes between them
+   (chained); select a lane to change its tracks or flip its side.
+3. **Walk**: tap the door, then each point; pick "Flip s1" first to make a
+   point a stop where the walker flips that switch.
+4. **Cases**: add toggles (multi-way switching) and cases (switch positions
+   and what each load must do).
+5. **Level**: id, title, par, switch-on-neutral rule, scene, given wires.
+6. **Check** runs the same checks as CI (including "the walk reaches every
+   case") and the solver; **Use par** takes the solver's par.
+7. **Export** copies the level file. Save it as
+   `app/assets/levels/<id>.json`, list it in `index.json`, and run
+   `dart run ohmly_tools validate ../../app/assets/levels` in
+   `packages/ohmly_tools`.
 
 Requires Flutter 3.50 (Dart 3.14). Android first: minSdk 24, targetSdk 36.

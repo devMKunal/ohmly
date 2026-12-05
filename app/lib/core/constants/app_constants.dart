@@ -142,3 +142,38 @@ abstract final class AppSizes {
   static const savedBulbWidth = 18.0;
   static const savedBulbGap = 2.0;
 }
+
+/// The debug level editor (dev builds only).
+abstract final class EditorLimits {
+  /// Undo steps kept.
+  static const historyDepth = 100;
+
+  /// Wires a new lane has room for.
+  static const laneTracks = 4;
+
+  /// The solver searches at least this many wires deep for a par.
+  static const solverSearchFloor = 6;
+
+  /// Smallest canvas for a level with no scene art, in metres, and the
+  /// margin kept round its contents.
+  static const blankWidth = 4.0;
+  static const blankHeight = 3.0;
+  static const blankMargin = 0.5;
+
+  /// Grid spacing on a canvas with no scene art, in metres.
+  static const gridStep = 0.5;
+}
+
+/// Drawing sizes of the level editor canvas, in logical pixels.
+abstract final class EditorSizes {
+  /// How far from a thing a tap still picks it.
+  static const hitRadius = 18.0;
+  static const nodeRadius = 5.0;
+  static const walkPointRadius = 6.0;
+  static const stopRadius = 10.0;
+  static const laneLine = 2.0;
+  static const sideTick = 10.0;
+  static const label = 11.0;
+  static const selectedStroke = 3.0;
+  static const panelHeight = 260.0;
+}

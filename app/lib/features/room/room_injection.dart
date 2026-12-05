@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
@@ -32,10 +31,10 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton<RoomDataSource>(
       () => Flavor.isDev
           ? CombinedRoomDataSource([
-              AssetRoomDataSource(rootBundle),
+              AssetRoomDataSource(di()),
               const DemoRoomDataSource(),
             ])
-          : AssetRoomDataSource(rootBundle),
+          : AssetRoomDataSource(di()),
     )
     ..registerLazySingleton<RoomRepository>(
       () => RoomRepositoryImpl(di(), di()),
