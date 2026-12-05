@@ -9,6 +9,7 @@ class Room extends Equatable {
     required this.fittings,
     required this.wiring,
     this.scenarios = const [],
+    this.toggles = const [],
     this.safety = SafetyRule.warn,
     this.par = 0,
   });
@@ -20,6 +21,9 @@ class Room extends Equatable {
 
   /// Walk · Test cases; all must pass to solve the room.
   final List<Scenario> scenarios;
+
+  /// Multi-way switching rules: each flip must toggle the load.
+  final List<ToggleCheck> toggles;
 
   /// Whether a switch on the neutral warns or fails.
   final SafetyRule safety;
@@ -36,6 +40,7 @@ class Room extends Equatable {
     fittings: fittings,
     wiring: wiring ?? this.wiring,
     scenarios: scenarios,
+    toggles: toggles,
     safety: safety,
     par: par,
   );
@@ -48,6 +53,7 @@ class Room extends Equatable {
     wiring.given,
     wiring.placed,
     scenarios,
+    toggles,
     safety,
     par,
   ];

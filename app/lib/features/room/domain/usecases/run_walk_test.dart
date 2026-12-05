@@ -12,6 +12,7 @@ class RunWalkTest {
     fittings: room.fittings,
     wiring: room.wiring,
     scenarios: room.scenarios,
+    toggles: room.toggles,
     safety: room.safety,
   );
 }

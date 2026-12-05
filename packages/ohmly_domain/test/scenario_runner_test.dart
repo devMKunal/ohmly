@@ -197,4 +197,86 @@ void main() {
       expect(() => SafetyRule.parse('maybe'), throwsFormatException);
     });
   });
+
+  group('ToggleCheck (multi-way switching)', () {
+    final fittings = [
+      f('db', FittingKinds.db),
+      f('s1', FittingKinds.switch2),
+      f('s2', FittingKinds.switch2),
+      f('lamp1', FittingKinds.lamp),
+    ];
+    final toggle = ToggleCheck(load: 'lamp1', switches: ['s2', 's1']);
+    Wiring staircase({required bool crossed}) => Wiring(
+      placed: [
+        w('db.P', 's1.C'),
+        w('s1.L1', crossed ? 's2.L2' : 's2.L1'),
+        w('s1.L2', crossed ? 's2.L1' : 's2.L2'),
+        w('s2.C', 'lamp1.L'),
+        w('lamp1.N', 'db.N'),
+      ],
+    );
+    TestReport run(Wiring wiring) =>
+        runner.run(fittings: fittings, wiring: wiring, toggles: [toggle]);
+
+    test('both correct traveller wirings pass all 4 positions', () {
+      for (final crossed in [true, false]) {
+        final report = run(staircase(crossed: crossed));
+        expect(report.passed, isTrue, reason: 'crossed: $crossed');
+        expect(report.cases, hasLength(4));
+      }
+    });
+
+    test('walks positions one flip apart, switch ids sorted', () {
+      final positions = [
+        for (final c in run(staircase(crossed: true)).cases)
+          c.scenario.switches,
+      ];
+      expect(positions, [
+        {'s1': 0, 's2': 0},
+        {'s1': 1, 's2': 0},
+        {'s1': 1, 's2': 1},
+        {'s1': 0, 's2': 1},
+      ]);
+    });
+
+    test('only one switch working fails', () {
+      // s2 is bypassed: s1 alone drives the lamp.
+      final report = run(
+        Wiring(
+          placed: [
+            w('db.P', 's1.C'),
+            w('s1.L1', 'lamp1.L'),
+            w('lamp1.N', 'db.N'),
+          ],
+        ),
+      );
+      expect(report.passed, isFalse);
+      expect(report.passedCount, 2);
+    });
+
+    test('a lamp that never lights fails', () {
+      final report = run(Wiring(placed: [w('lamp1.N', 'db.N')]));
+      expect(report.passed, isFalse);
+    });
+
+    test('a toggle on a non-switch is an ArgumentError', () {
+      expect(
+        () => runner.run(
+          fittings: fittings,
+          wiring: Wiring.empty,
+          toggles: [
+            ToggleCheck(load: 'lamp1', switches: ['db']),
+          ],
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('a toggle needs at least one switch', () {
+      expect(
+        () => ToggleCheck(load: 'lamp1', switches: const []),
+        throwsArgumentError,
+      );
+    });
+  });
 }

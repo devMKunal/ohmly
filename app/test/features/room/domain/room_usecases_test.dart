@@ -72,6 +72,7 @@ void main() {
         'demo_series',
         'demo_parallel',
         'demo_staircase',
+        'demo_staircase_crossed',
       ]) {
         expect(await passes(id), isTrue, reason: id);
       }

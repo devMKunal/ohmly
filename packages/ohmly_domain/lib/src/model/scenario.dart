@@ -45,3 +45,24 @@ enum SafetyRule {
     orElse: () => throw FormatException('Expected warn or fail', value),
   );
 }
+
+/// A rule for multi-way switching: flipping any one of [switches] must
+/// toggle [load] between off and on, from every position.
+///
+/// It does not fix which positions mean "on", so both correct ways of
+/// wiring staircase travellers pass. The runner walks every position of
+/// [switches] in Gray-code order (one flip per step).
+final class ToggleCheck {
+  ToggleCheck({required this.load, required Iterable<String> switches})
+    : switches = List.unmodifiable(switches.toList()..sort()) {
+    if (this.switches.isEmpty) {
+      throw ArgumentError.value(switches, 'switches', 'Needs a switch');
+    }
+  }
+
+  final String load;
+  final List<String> switches;
+
+  @override
+  String toString() => 'ToggleCheck($load by $switches)';
+}

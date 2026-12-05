@@ -100,11 +100,30 @@ class DemoRoomDataSource implements RoomDataSource {
         ['lamp1.N', 'db.N'],
       ],
       'par': 5,
-      'scenarios': [
-        _case({'s1': 0, 's2': 0}, {'lamp1': 'on'}),
-        _case({'s1': 1, 's2': 0}, {'lamp1': 'off'}),
-        _case({'s1': 1, 's2': 1}, {'lamp1': 'on'}),
-        _case({'s1': 0, 's2': 1}, {'lamp1': 'off'}),
+      'toggles': [
+        {
+          'load': 'lamp1',
+          'switches': ['s1', 's2'],
+        },
+      ],
+    },
+    {
+      'id': 'demo_staircase_crossed',
+      'title': 'Staircase: travellers crossed',
+      'fittings': [_db, _twoWay('s1'), _twoWay('s2'), _lamp('lamp1')],
+      'given': [
+        ['db.P', 's1.C'],
+        ['s1.L1', 's2.L2'],
+        ['s1.L2', 's2.L1'],
+        ['s2.C', 'lamp1.L'],
+        ['lamp1.N', 'db.N'],
+      ],
+      'par': 5,
+      'toggles': [
+        {
+          'load': 'lamp1',
+          'switches': ['s1', 's2'],
+        },
       ],
     },
   ];

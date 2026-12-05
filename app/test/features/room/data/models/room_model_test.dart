@@ -41,10 +41,28 @@ void main() {
     expect(room.scenarios.single.expect, {'lamp1': ExpectedLoad.bright});
   });
 
+  test('reads toggles into ToggleCheck', () {
+    final room = RoomModel.fromJson(
+      _json(
+        extra: {
+          'toggles': [
+            {
+              'load': 'lamp1',
+              'switches': ['s1'],
+            },
+          ],
+        },
+      ),
+    ).toEntity();
+    expect(room.toggles.single.load, 'lamp1');
+    expect(room.toggles.single.switches, ['s1']);
+  });
+
   test('defaults: title is the id, no scenarios, warn, par 0', () {
     final room = RoomModel.fromJson(_json()).toEntity();
     expect(room.title, 'r1');
     expect(room.scenarios, isEmpty);
+    expect(room.toggles, isEmpty);
     expect(room.safety, SafetyRule.warn);
     expect(room.par, 0);
   });

@@ -12,6 +12,7 @@ class RoomModel {
     required this.fittings,
     required this.given,
     required this.scenarios,
+    required this.toggles,
     required this.switchOnPhase,
     required this.par,
   });
@@ -24,6 +25,8 @@ class RoomModel {
       final given = ((json['given'] as List<Object?>?) ?? const [])
           .cast<List<Object?>>();
       final scenarios = ((json['scenarios'] as List<Object?>?) ?? const [])
+          .cast<Map<String, Object?>>();
+      final toggles = ((json['toggles'] as List<Object?>?) ?? const [])
           .cast<Map<String, Object?>>();
       final rules = (json['rules'] as Map<String, Object?>?) ?? const {};
       return RoomModel(
@@ -49,6 +52,13 @@ class RoomModel {
               ),
             ),
         ],
+        toggles: [
+          for (final t in toggles)
+            (
+              load: t['load']! as String,
+              switches: (t['switches']! as List<Object?>).cast<String>(),
+            ),
+        ],
         switchOnPhase: (rules['switchOnPhase'] as String?) ?? 'warn',
         par: (json['par'] as int?) ?? 0,
       );
@@ -65,6 +75,9 @@ class RoomModel {
   final List<(String, String)> given;
   final List<({Map<String, int> switches, Map<String, String> expect})>
   scenarios;
+
+  /// Level file `toggles`: `{load, switches}` for multi-way switching.
+  final List<({String load, List<String> switches})> toggles;
 
   /// `warn` or `fail` (level file `rules.switchOnPhase`).
   final String switchOnPhase;
@@ -89,6 +102,10 @@ class RoomModel {
                 (k, v) => MapEntry(k, ExpectedLoad.parse(v)),
               ),
             ),
+        ],
+        toggles: [
+          for (final t in toggles)
+            ToggleCheck(load: t.load, switches: t.switches),
         ],
         safety: SafetyRule.parse(switchOnPhase),
         par: par,
