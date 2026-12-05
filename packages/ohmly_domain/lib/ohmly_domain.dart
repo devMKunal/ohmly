@@ -3,6 +3,9 @@ library;
 
 export 'src/editing/screw_picker.dart';
 export 'src/graph/circuit_graph.dart';
+export 'src/routing/lane_geometry.dart';
+export 'src/routing/lane_map.dart';
+export 'src/routing/lane_router.dart';
 export 'src/graph/union_find.dart';
 export 'src/model/fitting.dart';
 export 'src/model/fitting_kind.dart';
