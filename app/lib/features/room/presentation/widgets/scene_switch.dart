@@ -54,6 +54,7 @@ class SceneFlipButton extends StatelessWidget {
     required this.switchId,
     required this.on,
     required this.diameter,
+    this.centre,
     required this.onFlip,
   });
 
@@ -62,6 +63,10 @@ class SceneFlipButton extends StatelessWidget {
 
   /// Drawn size in logical pixels.
   final double diameter;
+
+  /// Where the disc sits in the tap area; null centres it. The tap area is
+  /// split with neighbours, so the disc need not be in its middle.
+  final Offset? centre;
   final VoidCallback onFlip;
 
   @override
@@ -75,15 +80,33 @@ class SceneFlipButton extends StatelessWidget {
         key: ValueKey('scene-flip-$switchId'),
         behavior: HitTestBehavior.opaque,
         onTap: onFlip,
-        child: Center(
-          child: SizedBox.square(
-            dimension: diameter,
-            child: CustomPaint(painter: FlipButtonPainter(on: on)),
-          ),
+        child: CustomSingleChildLayout(
+          delegate: _DiscLayout(centre: centre, diameter: diameter),
+          child: CustomPaint(painter: FlipButtonPainter(on: on)),
         ),
       ),
     );
   }
+}
+
+/// Puts the disc's centre on [centre] (the middle when null).
+class _DiscLayout extends SingleChildLayoutDelegate {
+  const _DiscLayout({required this.centre, required this.diameter});
+
+  final Offset? centre;
+  final double diameter;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tight(Size.square(diameter));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) =>
+      (centre ?? size.center(Offset.zero)) - childSize.center(Offset.zero);
+
+  @override
+  bool shouldRelayout(_DiscLayout old) =>
+      old.centre != centre || old.diameter != diameter;
 }
 
 /// A dusk disc with a tiny rocker: amber on the pressed half once on.

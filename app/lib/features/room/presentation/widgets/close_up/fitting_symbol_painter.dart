@@ -37,6 +37,31 @@ class FittingSymbolPainter extends CustomPainter {
       _text(canvas, 'C', const Offset(4, 0));
       _text(canvas, 'L1', const Offset(68, -4));
       _text(canvas, 'L2', const Offset(68, 18));
+    } else if (kind == FittingKinds.intermediate) {
+      // Intermediate switch (IS 2032 / IEC 60617 contacts, see
+      // docs/wiring-standards.md): two straight links (solid) that a flip
+      // turns into the crossed pair (faint).
+      for (final y in const [6.0, 24.0]) {
+        canvas
+          ..drawLine(Offset(4, y), Offset(22, y), ink)
+          ..drawCircle(Offset(24, y), 2.5, dot)
+          ..drawCircle(Offset(60, y), 2.5, dot)
+          ..drawLine(Offset(62, y), Offset(78, y), ink);
+      }
+      canvas
+        ..drawLine(const Offset(26, 6), const Offset(58, 6), ink)
+        ..drawLine(const Offset(26, 24), const Offset(58, 24), ink);
+      final crossed = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = CloseUpColors.symbolInk.withValues(alpha: 0.5);
+      canvas
+        ..drawLine(const Offset(26, 8), const Offset(58, 22), crossed)
+        ..drawLine(const Offset(26, 22), const Offset(58, 8), crossed);
+      _text(canvas, 'A1', const Offset(2, -8));
+      _text(canvas, 'A2', const Offset(2, 16));
+      _text(canvas, 'B1', const Offset(66, -8));
+      _text(canvas, 'B2', const Offset(66, 16));
     } else if (kind == FittingKinds.switch1) {
       canvas
         ..drawLine(const Offset(4, 20), const Offset(22, 20), ink)

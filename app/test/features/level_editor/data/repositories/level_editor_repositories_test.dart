@@ -57,7 +57,11 @@ void main() {
       when(() => files.ids()).thenAnswer((_) async => ['a', 'b']);
       final start = okValue(await repo.start());
       expect(start.levelIds, ['a', 'b']);
-      expect(start.scenes.single.art, 'stairwell_a2');
+      expect(start.scenes.map((s) => s.art), [
+        'stairwell_a2',
+        'corridor_school',
+        'godown_tunnel',
+      ]);
     });
 
     test('open parses the file', () async {

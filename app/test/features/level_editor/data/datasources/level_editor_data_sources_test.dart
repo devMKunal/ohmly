@@ -27,6 +27,34 @@ void main() {
     }
   });
 
+  test('every level scene is in the catalog, drawn 100 units a metre', () {
+    final catalog = {
+      for (final s in const BundledSceneCatalog().scenes()) s.art: s,
+    };
+    final index = jsonDecode(
+      File('assets/levels/index.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    for (final file in (index['levels']! as List<Object?>).cast<String>()) {
+      final level = Level.fromJson(
+        jsonDecode(File('assets/levels/$file').readAsStringSync())
+            as Map<String, Object?>,
+      );
+      final scene = level.scene;
+      if (scene == null) continue;
+      expect(catalog[scene.art], scene, reason: file);
+    }
+    for (final s in catalog.values) {
+      final svg = File('assets/scenes/${s.art}.svg').readAsStringSync();
+      final box = RegExp(r'viewBox="0 0 ([\d.]+) ([\d.]+)"').firstMatch(svg)!;
+      expect(double.parse(box[1]!), closeTo(s.width * 100, 0.5), reason: s.art);
+      expect(
+        double.parse(box[2]!),
+        closeTo(s.height * 100, 0.5),
+        reason: s.art,
+      );
+    }
+  });
+
   test('reviews on a background isolate', () async {
     final level = Level.fromJson(
       jsonDecode(File('assets/levels/c06_l04.json').readAsStringSync())

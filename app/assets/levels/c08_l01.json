@@ -1,0 +1,174 @@
+{
+  "id": "c08_l01",
+  "title": "Godown: light each bay as you walk in",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall"
+    },
+    {
+      "id": "s1",
+      "kind": "switch1",
+      "at": "bay1_switch"
+    },
+    {
+      "id": "s2",
+      "kind": "switch2",
+      "at": "bay2_switch"
+    },
+    {
+      "id": "s3",
+      "kind": "switch2",
+      "at": "bay3_switch"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "bay1_lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "bay2_lamp"
+    },
+    {
+      "id": "lamp3",
+      "kind": "lamp",
+      "at": "bay3_lamp"
+    }
+  ],
+  "given": [
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"],
+    ["lamp2.N", "lamp3.N"],
+    ["db.P", "s1.A"],
+    ["s1.B", "s2.C"]
+  ],
+  "par": 4,
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "scenarios": [
+    {
+      "switches": {},
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off",
+        "lamp3": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1
+      },
+      "expect": {
+        "lamp1": "on",
+        "lamp2": "off",
+        "lamp3": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1,
+        "s2": 1
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "on",
+        "lamp3": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1,
+        "s2": 1,
+        "s3": 1
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off",
+        "lamp3": "on"
+      }
+    }
+  ],
+  "walk": {
+    "kind": "godown",
+    "steps": ["s1", "s2", "s3", "s3", "s2", "s1"],
+    "path": [
+      [0.3, 0.24],
+      [1.15, 0.24, "s1"],
+      [2.9, 0.24, "s2"],
+      [4.9, 0.24, "s3"],
+      [6.5, 0.24],
+      [5.3, 0.24, "s3"],
+      [3.3, 0.24, "s2"],
+      [1.55, 0.24, "s1"],
+      [0.3, 0.24]
+    ]
+  },
+  "lanes": {
+    "nodes": {
+      "db": [0.95, 2.24],
+      "rDb": [0.95, 2.75],
+      "s1": [1.35, 1.49],
+      "rS1": [1.35, 2.75],
+      "s2": [3.1, 1.49],
+      "s2L": [2.98, 1.49],
+      "rS2L": [2.98, 2.75],
+      "s2R": [3.22, 1.49],
+      "rS2R": [3.22, 2.75],
+      "s3": [5.1, 1.49],
+      "rS3": [5.1, 2.75],
+      "lamp1": [2.1, 3.4],
+      "rLamp1": [2.1, 2.75],
+      "lamp2": [4.1, 3.4],
+      "rLamp2": [4.1, 2.75],
+      "lamp3": [6.05, 3.4],
+      "rLamp3": [6.05, 2.75],
+      "nDb": [0.95, 3.52],
+      "nLamp1": [2.1, 3.52],
+      "nLamp2": [4.1, 3.52],
+      "nLamp3": [6.05, 3.52]
+    },
+    "edges": [
+      ["db", "rDb", 6, 1, 0],
+      ["s1", "rS1", 6, 1, 0],
+      ["s2", "s2L", 6, 0, -1],
+      ["s2L", "rS2L", 6, -1, 0],
+      ["s2", "s2R", 6, 0, -1],
+      ["s2R", "rS2R", 6, 1, 0],
+      ["s3", "rS3", 6, -1, 0],
+      ["rLamp1", "lamp1", 6, 1, 0],
+      ["rLamp2", "lamp2", 6, 1, 0],
+      ["rLamp3", "lamp3", 6, 1, 0],
+      ["rDb", "nDb", 6, 1, 0],
+      ["nDb", "nLamp1", 6, 0, -1],
+      ["nLamp1", "lamp1", 6, 1, 0],
+      ["nLamp1", "nLamp2", 6, 0, -1],
+      ["nLamp2", "lamp2", 6, 1, 0],
+      ["nLamp2", "nLamp3", 6, 0, -1],
+      ["nLamp3", "lamp3", 6, 1, 0],
+      ["rDb", "rS1", 6, 0, -1],
+      ["rS1", "rLamp1", 6, 0, -1],
+      ["rLamp1", "rS2L", 6, 0, -1],
+      ["rS2L", "rS2R", 6, 0, -1],
+      ["rS2R", "rLamp2", 6, 0, -1],
+      ["rLamp2", "rS3", 6, 0, -1],
+      ["rS3", "rLamp3", 6, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "bay1_switch": "s1",
+      "bay2_switch": "s2",
+      "bay3_switch": "s3",
+      "bay1_lamp": "lamp1",
+      "bay2_lamp": "lamp2",
+      "bay3_lamp": "lamp3"
+    }
+  },
+  "scene": {
+    "art": "godown_tunnel",
+    "size": [6.8, 3.8]
+  }
+}

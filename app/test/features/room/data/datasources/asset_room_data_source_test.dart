@@ -5,6 +5,7 @@ import 'package:ohmly/core/error/exceptions.dart';
 import 'package:ohmly/features/room/data/datasources/asset_room_data_source.dart';
 import 'package:ohmly/features/room/data/datasources/combined_room_data_source.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../helpers/map_bundle.dart';
 
@@ -22,11 +23,27 @@ void main() {
         'c01_l03',
         'c01_l04',
         'c06_l04',
+        'c07_l01',
+        'c08_l01',
       ]);
       final stair = (await source.read('c06_l04')).toEntity();
       expect(stair.toggles, isNotEmpty);
       expect(stair.lanes, isNotNull);
       expect(stair.wiring.given, isEmpty);
+    });
+
+    test('the corridor and godown levels play a walk on painted art', () async {
+      final corridor = (await source.read('c07_l01')).toEntity();
+      expect(corridor.scene?.art, 'corridor_school');
+      expect(corridor.walk?.kind, WalkKind.corridor);
+      expect(
+        corridor.fittings.map((f) => f.kind),
+        contains(FittingKinds.intermediate),
+      );
+      final godown = (await source.read('c08_l01')).toEntity();
+      expect(godown.scene?.art, 'godown_tunnel');
+      expect(godown.walk?.kind, WalkKind.godown);
+      expect(godown.loads, hasLength(3));
     });
 
     test('an id not in the index is a ContentException', () {

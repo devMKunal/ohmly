@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 import 'package:vector_graphics/vector_graphics.dart';
@@ -8,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import 'current_pulse.dart';
 import 'scene_bulb.dart';
 import 'scene_switch.dart';
+import 'scene_tap_areas.dart';
 import 'short_flash.dart';
 import 'wire_paint.dart';
 
@@ -110,6 +113,19 @@ class RoomSceneView extends StatelessWidget {
                     at(p) + AppSizes.sceneGlowCentre * perUnit,
             ];
 
+            final placed = [
+              for (final f in fittings)
+                if (_node(f) case final p?) (f, _drawnRect(f, at(p), perUnit)),
+            ];
+            final flips = onFlip == null
+                ? const <String, Rect>{}
+                : _flipRects(placed, perUnit, box.maxWidth);
+            final hit = SceneTapAreas.resolve({
+              for (final (f, drawn) in placed) 'fitting:${f.id}': drawn,
+              for (final MapEntry(:key, :value) in flips.entries)
+                'flip:$key': value,
+            }, minSize: AppSizes.minTapTarget);
+
             return Stack(
               children: [
                 Positioned.fill(
@@ -144,8 +160,8 @@ class RoomSceneView extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (final f in fittings)
-                  if (_node(f) case final p?) _placed(f, at(p), perUnit),
+                for (final (f, drawn) in placed)
+                  _placed(f, drawn, hit['fitting:${f.id}']!, perUnit),
                 if (tripped && short.isNotEmpty)
                   Positioned.fill(
                     child: ShortFlash(
@@ -165,10 +181,8 @@ class RoomSceneView extends StatelessWidget {
                     child: IgnorePointer(child: draw(at, perMetre)),
                   ),
                 if (onFlip case final flip?)
-                  for (final f in fittings)
-                    if (f.kind.isSwitch)
-                      if (_node(f) case final p?)
-                        _flipButton(f, at(p), perUnit, box.maxWidth, flip),
+                  for (final MapEntry(key: id, value: drawn) in flips.entries)
+                    _flipButton(id, drawn, hit['flip:$id']!, flip),
               ],
             );
           },
@@ -179,35 +193,68 @@ class RoomSceneView extends StatelessWidget {
 
   bool _isOn(String switchId) => (switchStates[switchId] ?? 0) != 0;
 
-  /// The flip button beside a switch plate, on the side with more room.
-  Widget _flipButton(
-    Fitting f,
-    Offset centre,
+  /// Where each switch's flip button is drawn: beside the plate on the
+  /// side with more room, else the other side, else under the plate,
+  /// whichever leaves a full [AppSizes.minTapTarget] clear of every other
+  /// fitting and button (a wide room packs switches close together).
+  Map<String, Rect> _flipRects(
+    List<(Fitting, Rect)> placed,
     double perUnit,
     double width,
-    ValueChanged<String> flip,
   ) {
+    final diameter = AppSizes.sceneFlipDiameter * perUnit;
     final reach =
         (AppSizes.sceneSwitchSize.width / 2 +
             AppSizes.sceneFlipGap +
             AppSizes.sceneFlipDiameter / 2) *
         perUnit;
-    final side = centre.dx < width / 2 ? 1 : -1;
-    final at = centre + Offset(side * reach, 0);
-    final diameter = AppSizes.sceneFlipDiameter * perUnit;
-    final hit = diameter < AppSizes.minTapTarget
-        ? AppSizes.minTapTarget
-        : diameter;
-    return Positioned(
-      left: at.dx - hit / 2,
-      top: at.dy - hit / 2,
-      width: hit,
-      height: hit,
+    final below =
+        (AppSizes.sceneSwitchSize.height / 2 +
+            AppSizes.sceneFlipGap +
+            AppSizes.sceneFlipDiameter / 2) *
+        perUnit;
+    final chosen = <String, Rect>{};
+    bool clear(Offset c, String own) {
+      final area = Rect.fromCenter(
+        center: c,
+        width: AppSizes.minTapTarget,
+        height: AppSizes.minTapTarget,
+      );
+      return placed.every((p) => p.$1.id == own || !p.$2.overlaps(area)) &&
+          chosen.values.every((r) => !r.inflate(diameter).overlaps(area));
+    }
+
+    for (final (f, drawn) in placed) {
+      if (!f.kind.isSwitch) continue;
+      final centre = drawn.center;
+      final side = centre.dx < width / 2 ? 1 : -1;
+      final options = [
+        centre + Offset(side * reach, 0),
+        centre - Offset(side * reach, 0),
+      ];
+      final fallback =
+          centre + Offset(0, math.max(below, AppSizes.minTapTarget));
+      final at = options.where((c) => clear(c, f.id)).firstOrNull ?? fallback;
+      chosen[f.id] = Rect.fromCircle(center: at, radius: diameter / 2);
+    }
+    return chosen;
+  }
+
+  /// The flip button drawn in [drawn], tappable anywhere in [hit].
+  Widget _flipButton(
+    String switchId,
+    Rect drawn,
+    Rect hit,
+    ValueChanged<String> flip,
+  ) {
+    return Positioned.fromRect(
+      rect: hit,
       child: SceneFlipButton(
-        switchId: f.id,
-        on: _isOn(f.id),
-        diameter: diameter,
-        onFlip: () => flip(f.id),
+        switchId: switchId,
+        on: _isOn(switchId),
+        diameter: drawn.width,
+        centre: drawn.center - hit.topLeft,
+        onFlip: () => flip(switchId),
       ),
     );
   }
@@ -223,83 +270,104 @@ class RoomSceneView extends StatelessWidget {
         final f => _node(f),
       };
 
-  /// The fitting's art with its anchor point on [centre].
-  Widget _placed(Fitting f, Offset centre, double perUnit) {
-    final (art, size, anchor) = _artFor(f.kind);
-    final open = f.id == openFittingId;
+  /// What a fitting draws on the room (its art, or the focus box round it
+  /// when open), with its anchor point on [centre].
+  Rect _drawnRect(Fitting f, Offset centre, double perUnit) {
+    final (_, size, anchor) = _artFor(f.kind);
     final pad = AppSizes.sceneFocusPadding * perUnit;
-    final lamp = f.kind.load != null;
-    final height = lamp
+    final height = f.kind.load != null
         ? (AppSizes.sceneBulbOffset.dy + AppSizes.sceneBulbSize.height)
         : size.height;
     final topLeft = centre - anchor * perUnit;
-    return Positioned(
-      left: topLeft.dx - pad,
-      top: topLeft.dy - pad,
-      width: size.width * perUnit + pad * 2,
-      height: height * perUnit + pad * 2,
+    return Rect.fromLTWH(
+      topLeft.dx - pad,
+      topLeft.dy - pad,
+      size.width * perUnit + pad * 2,
+      height * perUnit + pad * 2,
+    );
+  }
+
+  /// The fitting's art in [drawn], opening its close-up on a tap anywhere
+  /// in [hit].
+  Widget _placed(Fitting f, Rect drawn, Rect hit, double perUnit) {
+    final (art, size, _) = _artFor(f.kind);
+    final open = f.id == openFittingId;
+    final pad = AppSizes.sceneFocusPadding * perUnit;
+    final lamp = f.kind.load != null;
+    return Positioned.fromRect(
+      rect: hit,
       child: Semantics(
         button: true,
         selected: open,
         label: f.id,
         excludeSemantics: true,
         child: GestureDetector(
-          key: ValueKey('scene-fitting-${f.id}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => onOpen(f.id),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: open ? SceneColors.focusFill : null,
-              borderRadius: BorderRadius.circular(pad * 2),
-              border: open
-                  ? Border.all(color: SceneColors.focus, width: pad * 0.75)
-                  : null,
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(pad),
-              child: Stack(
-                children: [
-                  if (lamp)
-                    Positioned(
-                      left: AppSizes.sceneBulbOffset.dx * perUnit,
-                      top: AppSizes.sceneBulbOffset.dy * perUnit,
-                      width: AppSizes.sceneBulbSize.width * perUnit,
-                      height: AppSizes.sceneBulbSize.height * perUnit,
-                      child: CustomPaint(
-                        painter: SceneBulbPainter(lit: _isLit(f.id)),
-                      ),
-                    ),
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    width: size.width * perUnit,
-                    height: size.height * perUnit,
-                    child: VectorGraphic(
-                      loader: AssetBytesLoader(art),
-                      fit: BoxFit.fill,
+          child: Stack(
+            children: [
+              Positioned.fromRect(
+                rect: drawn.shift(-hit.topLeft),
+                child: DecoratedBox(
+                  key: ValueKey('scene-fitting-${f.id}'),
+                  decoration: BoxDecoration(
+                    color: open ? SceneColors.focusFill : null,
+                    borderRadius: BorderRadius.circular(pad * 2),
+                    border: open
+                        ? Border.all(
+                            color: SceneColors.focus,
+                            width: pad * 0.75,
+                          )
+                        : null,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(pad),
+                    child: Stack(
+                      children: [
+                        if (lamp)
+                          Positioned(
+                            left: AppSizes.sceneBulbOffset.dx * perUnit,
+                            top: AppSizes.sceneBulbOffset.dy * perUnit,
+                            width: AppSizes.sceneBulbSize.width * perUnit,
+                            height: AppSizes.sceneBulbSize.height * perUnit,
+                            child: CustomPaint(
+                              painter: SceneBulbPainter(lit: _isLit(f.id)),
+                            ),
+                          ),
+                        Positioned(
+                          left: 0,
+                          top: 0,
+                          width: size.width * perUnit,
+                          height: size.height * perUnit,
+                          child: VectorGraphic(
+                            loader: AssetBytesLoader(art),
+                            fit: BoxFit.fill,
+                          ),
+                        ),
+                        if (f.kind.isSwitch)
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            width: size.width * perUnit,
+                            height: size.height * perUnit,
+                            child: CustomPaint(
+                              painter: RockerPainter(on: _isOn(f.id)),
+                            ),
+                          ),
+                        if (f.kind.isSupply)
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            width: size.width * perUnit,
+                            height: size.height * perUnit,
+                            child: McbLever(tripped: tripped, perUnit: perUnit),
+                          ),
+                      ],
                     ),
                   ),
-                  if (f.kind.isSwitch)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      width: size.width * perUnit,
-                      height: size.height * perUnit,
-                      child: CustomPaint(
-                        painter: RockerPainter(on: _isOn(f.id)),
-                      ),
-                    ),
-                  if (f.kind.isSupply)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      width: size.width * perUnit,
-                      height: size.height * perUnit,
-                      child: McbLever(tripped: tripped, perUnit: perUnit),
-                    ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

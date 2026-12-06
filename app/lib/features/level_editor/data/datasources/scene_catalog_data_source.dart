@@ -12,6 +12,8 @@ class BundledSceneCatalog implements SceneCatalogDataSource {
 
   static const _scenes = [
     SceneRef(art: 'stairwell_a2', width: 3.58, height: 4.7),
+    SceneRef(art: 'corridor_school', width: 6.6, height: 3.4),
+    SceneRef(art: 'godown_tunnel', width: 6.8, height: 3.8),
   ];
 
   @override
