@@ -1,7 +1,8 @@
-import 'package:ohmly_domain/ohmly_domain.dart';
+import 'package:drift/drift.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/error/exceptions.dart';
+import '../../domain/entities/wiring_draft.dart';
 import '../models/wire_list_codec.dart';
 import 'draft_local_data_source.dart';
 
@@ -12,17 +13,22 @@ class DriftDraftLocalDataSource implements DraftLocalDataSource {
   final AppDatabase _db;
 
   @override
-  Future<List<Wire>> read(String levelId) => _storage(() async {
+  Future<WiringDraft> read(String levelId) => _storage(() async {
     final row = await (_db.select(
       _db.levelDraftTable,
     )..where((t) => t.levelId.equals(levelId))).getSingleOrNull();
-    return row == null ? const [] : WireListCodec.decode(row.wires);
+    return row == null
+        ? WiringDraft.empty
+        : WiringDraft(
+            placed: WireListCodec.decode(row.wires),
+            locked: WireListCodec.decode(row.locked),
+          );
   });
 
   @override
-  Future<void> write(String levelId, List<Wire> wires, DateTime at) =>
+  Future<void> write(String levelId, WiringDraft draft, DateTime at) =>
       _storage(() async {
-        if (wires.isEmpty) {
+        if (draft.isEmpty) {
           await (_db.delete(
             _db.levelDraftTable,
           )..where((t) => t.levelId.equals(levelId))).go();
@@ -33,7 +39,8 @@ class DriftDraftLocalDataSource implements DraftLocalDataSource {
             .insertOnConflictUpdate(
               LevelDraftTableCompanion.insert(
                 levelId: levelId,
-                wires: WireListCodec.encode(wires),
+                wires: WireListCodec.encode(draft.placed),
+                locked: Value(WireListCodec.encode(draft.locked)),
                 updatedAt: at,
               ),
             );

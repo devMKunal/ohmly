@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/bootstrap.dart';
 import 'package:ohmly/core/config/flavor.dart';
+import 'package:ohmly/core/constants/app_strings.dart';
 import 'package:ohmly/core/constants/editor_strings.dart';
 import 'package:ohmly/core/di/injector.dart';
 import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
@@ -108,6 +109,46 @@ void main() {
         )
         .map((b) => b.lit);
     expect(lit, [true, true, true]);
+  });
+
+  testWidgets('Hint places a locked wire and costs the no-hints bulb', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
+    await tester.tap(find.text('Wire the switch room'));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.hintCostsBulb), findsOneWidget);
+
+    // Three hints wire the room (par 3); the search runs on an isolate.
+    for (var left = 2; left >= 0; left--) {
+      final button = find.textContaining('${AppStrings.hint} · ');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.runAsync(() async {
+        for (var i = 0; i < 100; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+          await tester.pump();
+          if (find.text('${AppStrings.hint} · $left').evaluate().isNotEmpty) {
+            break;
+          }
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('${AppStrings.hint} · $left'), findsOneWidget);
+    }
+    expect(find.text('3 / 3'), findsOneWidget);
+    expect(find.text(AppStrings.hintCostsBulb), findsNothing);
+
+    await tester.ensureVisible(find.text('Walk · Test'));
+    await tester.tap(find.text('Walk · Test'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pass'), findsNWidgets(2));
+    final lit = tester
+        .widgetList<GlassBulb>(find.byType(GlassBulb))
+        .map((b) => b.lit);
+    expect(lit, [true, true, false]);
   });
 
   testWidgets('leaving mid-level and coming back resumes the wiring', (

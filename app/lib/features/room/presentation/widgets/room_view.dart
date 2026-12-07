@@ -5,6 +5,7 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../hints/presentation/widgets/hint_button.dart';
 import '../bloc/room_bloc.dart';
 import '../bloc/room_event.dart';
 import '../bloc/room_state.dart';
@@ -58,6 +59,11 @@ class RoomView extends StatelessWidget {
           :final held,
           :final rejection,
           :final layout,
+          :final hintTokens,
+          :final hintBusy,
+          :final hintNotice,
+          :final streakBonus,
+          :final hintsUsed,
         ) =>
           Center(
             // Scrolls on short screens instead of overflowing.
@@ -254,15 +260,21 @@ class RoomView extends StatelessWidget {
                       runSpacing: AppSizes.gutter / 2,
                       children: [
                         OutlinedButton(
-                          onPressed: room.wiring.placed.isEmpty
+                          onPressed: room.wiring.removable.isEmpty
                               ? null
                               : () => context.read<RoomBloc>().add(
                                   const UndoPressed(),
                                 ),
                           child: const Text(AppStrings.undo),
                         ),
+                        HintButton(
+                          tokens: hintTokens,
+                          busy: hintBusy,
+                          onPressed: () =>
+                              context.read<RoomBloc>().add(const HintPressed()),
+                        ),
                         OutlinedButton(
-                          onPressed: room.wiring.placed.isEmpty
+                          onPressed: room.wiring.removable.isEmpty
                               ? null
                               : () => context.read<RoomBloc>().add(
                                   const StartOverPressed(),
@@ -283,6 +295,13 @@ class RoomView extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (hintNotice != null)
+                      RoomAlert(message: _hintMessage(hintNotice))
+                    else if (hintsUsed == 0 && (hintTokens ?? 0) > 0)
+                      const Text(
+                        AppStrings.hintCostsBulb,
+                        textAlign: TextAlign.center,
+                      ),
                   ],
                   if (!walkPlaying) ...[
                     if (walk != null)
@@ -299,6 +318,8 @@ class RoomView extends StatelessWidget {
                             context.read<RoomBloc>().add(ReplayRequested(i)),
                       ),
                     if (bulbs != null) BulbsRow(bulbs: bulbs),
+                    if (streakBonus > 0)
+                      Text(AppStrings.streakBonus(streakBonus)),
                     if (saveFailure != null)
                       const RoomAlert(message: AppStrings.saveFailed),
                   ],
@@ -310,6 +331,14 @@ class RoomView extends StatelessWidget {
     );
   }
 }
+
+String _hintMessage(HintNotice notice) => switch (notice) {
+  HintNotice.noTokens => AppStrings.hintNoTokens,
+  HintNotice.notNeeded => AppStrings.hintNotNeeded,
+  HintNotice.stuck => AppStrings.hintStuck,
+  HintNotice.notFound => AppStrings.hintNotFound,
+  HintNotice.failed => AppStrings.hintFailed,
+};
 
 List<RoutedWire> _routes(RouteResult? layout) => switch (layout) {
   RouteLaidOut(:final routes) => routes,

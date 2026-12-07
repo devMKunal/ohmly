@@ -9,6 +9,12 @@
   ],
   "given": [["db.P", "s1.A"]],
   "par": 4,
+  "solution": [
+    ["lamp1.L", "s1.B"],
+    ["lamp1.L", "lamp2.L"],
+    ["db.N", "lamp1.N"],
+    ["db.N", "lamp2.N"]
+  ],
   "rules": {"switchOnPhase": "fail"},
   "scenarios": [
     {"switches": {"s1": 0}, "expect": {"lamp1": "off", "lamp2": "off"}},

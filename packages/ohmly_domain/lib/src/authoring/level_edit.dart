@@ -181,6 +181,14 @@ final class SetLevelInfo extends LevelEdit {
   final SafetyRule safety;
 }
 
+/// The stored solution hints place wires from: the solver's wiring when
+/// the author takes its par.
+final class SetSolution extends LevelEdit {
+  const SetSolution(this.solution);
+
+  final List<Wire> solution;
+}
+
 /// The painted room the level plays in; null for none.
 final class SetScene extends LevelEdit {
   const SetScene(this.scene);

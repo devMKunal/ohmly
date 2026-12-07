@@ -1,12 +1,11 @@
-import 'package:ohmly_domain/ohmly_domain.dart';
-
 import '../../../../core/error/result.dart';
+import '../entities/wiring_draft.dart';
 
 /// Half-finished wiring, kept per level on this device only.
 abstract interface class DraftRepository {
-  /// Placed wires in order; empty when there is no draft.
-  Future<Result<List<Wire>>> load(String levelId);
+  /// The draft; [WiringDraft.empty] when there is none.
+  Future<Result<WiringDraft>> load(String levelId);
 
-  /// Replaces the draft, stamped [at]; an empty list clears it.
-  Future<Result<void>> save(String levelId, List<Wire> wires, DateTime at);
+  /// Replaces the draft, stamped [at]; an empty one clears it.
+  Future<Result<void>> save(String levelId, WiringDraft draft, DateTime at);
 }

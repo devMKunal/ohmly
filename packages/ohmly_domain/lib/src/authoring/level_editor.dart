@@ -135,6 +135,7 @@ final class LevelEditor {
                 safety: safety,
               ),
             ),
+    SetSolution(:final solution) => Edited(level.copyWith(solution: solution)),
     SetScene(:final scene) => Edited(
       scene == null
           ? level.copyWith(clearScene: true)
@@ -201,6 +202,10 @@ final class LevelEditor {
             (w) => w.a.fittingId != id && w.b.fittingId != id,
           ),
         ),
+        solution: [
+          for (final w in level.solution)
+            if (w.a.fittingId != id && w.b.fittingId != id) w,
+        ],
         toggles: [
           for (final t in level.toggles)
             if (t.load != id && t.switches.any((s) => s != id))

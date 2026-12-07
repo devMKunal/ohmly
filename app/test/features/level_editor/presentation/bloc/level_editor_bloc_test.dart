@@ -282,21 +282,30 @@ void main() {
   });
 
   group('check', () {
-    const done = LevelReview(
-      problems: ['par is 0 but the solver needs 5'],
+    final done = LevelReview(
+      problems: const ['par is 0 but the solver needs 5'],
       solverPar: 5,
+      solution: [Wire.parse('db.P', 's1.C')],
     );
 
     test('runs the review, then Use par sets the level par', () async {
-      when(() => review(any())).thenAnswer((_) async => const Ok(done));
+      when(() => review(any())).thenAnswer((_) async => Ok(done));
       final bloc = await started([const CheckPressed()]);
       expect(editing(bloc).tool, EditorTool.check);
-      expect(editing(bloc).review, const ReviewDone(done));
+      expect(editing(bloc).review, ReviewDone(done));
+      final before = editing(bloc).level;
       bloc.add(const SolverParAccepted());
       await pumpEventQueue();
       expect(editing(bloc).level.par, 5);
+      // Hints take wires from the stored solution.
+      expect(editing(bloc).level.solution, done.solution);
       // The level changed after the check.
-      expect(editing(bloc).review, const ReviewDone(done, stale: true));
+      expect(editing(bloc).review, ReviewDone(done, stale: true));
+      // One Undo takes back both.
+      bloc.add(const UndoPressed());
+      await pumpEventQueue();
+      expect(editing(bloc).level.par, before.par);
+      expect(editing(bloc).level.solution, before.solution);
     });
 
     test('a failed review is shown', () async {

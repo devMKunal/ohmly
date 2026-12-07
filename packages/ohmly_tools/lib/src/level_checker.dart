@@ -29,7 +29,9 @@ final class LevelIssue {
 /// wiring passes with exactly the stated par, and the lane router lays
 /// that wiring with no crossing. A level with a walk must also visit every
 /// case's switch positions on the walk, and the solver's wiring must pass
-/// the walk, so the walker and the results list can never disagree.
+/// the walk, so the walker and the results list can never disagree. The
+/// stored `solution` (where hints take wires from) must pass too, with
+/// exactly par wires and no crossing.
 final class LevelChecker {
   const LevelChecker({
     this.solver = const ParSolver(),
@@ -68,16 +70,25 @@ final class LevelChecker {
       issues.add(issue('the given wires already pass every test'));
     }
     final solved = solver.solve(level, maxWires: level.par + 2);
+    // Lane map problems show once: for the solver's wiring when there is
+    // one, else for the stored solution.
+    var laneIssues = const <LevelIssue>[];
     switch (solved) {
       case Unsolvable(:final searchedUpTo):
         issues.add(issue('no wiring of up to $searchedUpTo wires passes'));
+      case GaveUp(:final provenUpTo):
+        // Only reached with a check budget, which the checker never sets.
+        issues.add(issue('the solver gave up after $provenUpTo wires'));
       case Solved(:final par, :final wiring):
         if (par != level.par) {
           issues.add(issue('par is ${level.par} but the solver needs $par'));
         }
-        issues.addAll(_checkLanes(level, wiring, issue));
-        issues.addAll(_checkWalk(level, wiring, givenReport, issue));
+        laneIssues = _checkLanes(level, wiring, issue);
+        issues
+          ..addAll(laneIssues)
+          ..addAll(_checkWalk(level, wiring, givenReport, issue));
     }
+    issues.addAll(_checkSolution(level, issue, checkLanes: laneIssues.isEmpty));
     return LevelInspection(issues, solved);
   }
 
@@ -118,6 +129,43 @@ final class LevelChecker {
         issue('the walk never reaches ${missed.join('; ')}'),
       if (play(solution).firstFailure case final step?)
         issue('the solver\'s wiring fails the walk at step $step'),
+    ];
+  }
+
+  /// The stored solution: hints place its wires, so it must be a real
+  /// par wiring that lays out cleanly.
+  List<LevelIssue> _checkSolution(
+    Level level,
+    LevelIssue Function(String) issue, {
+    required bool checkLanes,
+  }) {
+    final stored = level.solution;
+    if (stored.isEmpty) {
+      return [
+        if (level.par > 0)
+          issue('has no solution (paste the one `solve` prints)'),
+      ];
+    }
+    final screws = {for (final f in level.fittings) ...f.terminalRefs};
+    final unknown = [
+      for (final w in stored)
+        if (!screws.contains(w.a) || !screws.contains(w.b)) w,
+    ];
+    if (unknown.isNotEmpty) {
+      return [issue('solution names screws not in the room: $unknown')];
+    }
+    final wiring = Wiring(given: level.given.given, placed: stored);
+    return [
+      if (wiring.placedCount != level.par)
+        issue(
+          'solution has ${wiring.placedCount} wires but par is '
+          '${level.par}',
+        ),
+      if (!walkTest.passes(level, wiring))
+        issue('solution fails Walk · Test')
+      else if (checkLanes)
+        for (final i in _checkLanes(level, wiring, issue))
+          issue('solution: ${i.message}'),
     ];
   }
 

@@ -64,6 +64,14 @@ void main() {
     }
   });
 
+  test('undo skips locked hint wires', () {
+    final w = Wiring(given: [Wire(dbP, s1A)])
+        .add(Wire(s1B, dbP))
+        .lock(Wire(s1A, s1B));
+    expect(picker.undo(w).placed, {Wire(s1A, s1B)});
+    expect(picker.undo(picker.undo(w)).placed, {Wire(s1A, s1B)});
+  });
+
   test('undo removes the last placed wire and keeps given ones', () {
     final w = Wiring(given: [Wire(dbP, s1A)])
         .add(Wire(s1B, dbP))

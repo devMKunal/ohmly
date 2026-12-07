@@ -40,6 +40,17 @@
   ],
   "given": [],
   "par": 9,
+  "solution": [
+    ["db.P", "s1.A"],
+    ["s1.B", "s2.C"],
+    ["lamp1.L", "s2.L1"],
+    ["s2.L2", "s3.C"],
+    ["lamp2.L", "s3.L1"],
+    ["lamp3.L", "s3.L2"],
+    ["db.N", "lamp1.N"],
+    ["db.N", "lamp2.N"],
+    ["db.N", "lamp3.N"]
+  ],
   "rules": {
     "switchOnPhase": "fail"
   },

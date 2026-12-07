@@ -47,6 +47,31 @@ void main() {
       expect(wiring.remove(w).placedCount, 0);
     });
 
+    test('a locked hint wire counts as placed but cannot be removed', () {
+      final hint = Wire.parse('db.N', 'lamp.N');
+      final wiring = Wiring(given: [given]).add(w).lock(hint);
+      expect(wiring.placed, [w, hint]);
+      expect(wiring.locked, {hint});
+      expect(wiring.placedCount, 2);
+      expect(wiring.removable, [w]);
+      expect(wiring.remove(hint).contains(hint), isTrue);
+      expect(wiring.remove(w).placed, {hint});
+    });
+
+    test('locking a placed wire keeps its place; a given wire stays given', () {
+      final wiring = Wiring(given: [given]).add(w).lock(w).lock(given);
+      expect(wiring.placed, [w]);
+      expect(wiring.locked, {w});
+      expect(wiring.given, {given});
+    });
+
+    test('built with locked wires, they join the placed ones', () {
+      final hint = Wire.parse('db.N', 'lamp.N');
+      final wiring = Wiring(given: [given], placed: [w], locked: [hint, given]);
+      expect(wiring.placed, [w, hint]);
+      expect(wiring.locked, {hint});
+    });
+
     test('a placed wire equal to a given wire is not counted', () {
       expect(Wiring(given: [given], placed: [given]).placedCount, 0);
       expect(Wiring(given: [given]).add(given).placedCount, 0);

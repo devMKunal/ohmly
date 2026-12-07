@@ -121,7 +121,12 @@ class FittingCloseUp extends StatelessWidget {
   String _roleName(Wire w) =>
       roles[w] == WireRole.neutral ? AppStrings.neutral : AppStrings.phase;
 
-  String _wireLabel(Wire w, TerminalRef t) => '${_roleName(w)} · ${w.other(t)}';
+  /// "Phase · s1.A"; the checklist adds "(hint wire, locked)" to a
+  /// hint's wire.
+  String _wireLabel(Wire w, TerminalRef t, {bool markLocked = false}) => [
+    '${_roleName(w)} · ${w.other(t)}',
+    if (markLocked && wiring.locked.contains(w)) ' (${AppStrings.hintLocked})',
+  ].join();
 
   ({bool done, String text}) _checkLine(TerminalRef t) {
     final ends = wiring.at(t).toList();
@@ -130,7 +135,9 @@ class FittingCloseUp extends StatelessWidget {
     }
     return (
       done: true,
-      text: '${t.terminal} · ${ends.map((w) => _wireLabel(w, t)).join(', ')}',
+      text:
+          '${t.terminal} · '
+          '${ends.map((w) => _wireLabel(w, t, markLocked: true)).join(', ')}',
     );
   }
 

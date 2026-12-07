@@ -293,15 +293,21 @@ class LevelEditorBloc extends Bloc<LevelEditorEvent, LevelEditorState> {
 
   void _onSolverPar(SolverParAccepted e, Emitter<LevelEditorState> emit) =>
       _edit(emit, (s) {
-        final par = switch (s.review) {
-          ReviewDone(:final review) => review.solverPar,
+        final review = switch (s.review) {
+          ReviewDone(:final review) => review,
           _ => null,
         };
-        if (par == null) return s;
+        final par = review?.solverPar;
+        if (review == null || par == null) return s;
         final l = s.level;
+        // One Undo step: the par and the wiring hints place wires from.
         return _apply(
-          s,
-          SetLevelInfo(id: l.id, title: l.title, par: par, safety: l.safety),
+          _apply(
+            s,
+            SetLevelInfo(id: l.id, title: l.title, par: par, safety: l.safety),
+          ),
+          SetSolution(review.solution),
+          record: false,
         );
       });
 

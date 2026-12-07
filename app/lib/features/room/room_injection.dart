@@ -1,18 +1,25 @@
 import 'package:get_it/get_it.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
+import 'package:ohmly_tools/ohmly_tools.dart';
 
 import '../../core/config/flavor.dart';
 import 'data/datasources/asset_room_data_source.dart';
 import 'data/datasources/combined_room_data_source.dart';
 import 'data/datasources/demo_room_data_source.dart';
+import 'data/datasources/hint_data_source.dart';
+import 'data/datasources/isolate_hint_data_source.dart';
 import 'data/datasources/room_data_source.dart';
+import 'data/repositories/hint_repository_impl.dart';
 import 'data/repositories/room_repository_impl.dart';
+import 'domain/repositories/hint_repository.dart';
 import 'domain/repositories/room_repository.dart';
 import 'domain/usecases/apply_saved_wires.dart';
 import 'domain/usecases/build_replay.dart';
+import 'domain/usecases/find_hint.dart';
 import 'domain/usecases/find_short_path.dart';
 import 'domain/usecases/flip_switch.dart';
 import 'domain/usecases/pick_screw.dart';
+import 'domain/usecases/place_hint_wire.dart';
 import 'domain/usecases/rate_room.dart';
 import 'domain/usecases/route_room.dart';
 import 'domain/usecases/run_room_check.dart';
@@ -25,7 +32,7 @@ import 'presentation/bloc/room_list_cubit.dart';
 
 /// Everything the room feature needs. Rooms come from the bundled level
 /// files; dev builds also list the showcase rooms (dropped from prod).
-/// Needs the progress feature registered first.
+/// Needs the progress and hints features registered first.
 void registerRoomFeature(GetIt di) {
   di
     ..registerLazySingleton<RoomDataSource>(
@@ -61,6 +68,13 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton(LaneRouter.new)
     ..registerLazySingleton(() => RouteRoom(di()))
     ..registerLazySingleton(ApplySavedWires.new)
+    ..registerLazySingleton(HintFinder.new)
+    ..registerLazySingleton<HintDataSource>(() => IsolateHintDataSource(di()))
+    ..registerLazySingleton<HintRepository>(
+      () => HintRepositoryImpl(di(), di()),
+    )
+    ..registerLazySingleton(() => FindHint(di()))
+    ..registerLazySingleton(PlaceHintWire.new)
     ..registerFactory(() => RoomListCubit(repository: di(), loadProgress: di()))
     ..registerFactory(
       () => RoomBloc(
@@ -82,6 +96,11 @@ void registerRoomFeature(GetIt di) {
         saveDraft: di(),
         clearDraft: di(),
         applyWires: di(),
+        findHint: di(),
+        placeHint: di(),
+        loadHintTokens: di(),
+        spendHintToken: di(),
+        recordPlayDay: di(),
       ),
     );
 }

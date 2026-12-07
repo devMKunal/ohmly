@@ -32,6 +32,18 @@ void main() {
     expect((solver.solve(l.copyWith(given: full)) as Solved).par, 0);
   });
 
+  test('a check budget that runs out gives up', () {
+    expect(
+      solver.solve(readLevel('c06_l04.json'), maxChecks: 3),
+      isA<GaveUp>(),
+    );
+  });
+
+  test('a big enough check budget still solves', () {
+    final r = solver.solve(readLevel('c06_l04.json'), maxChecks: 100000);
+    expect((r as Solved).par, 5);
+  });
+
   test('too few wires allowed: unsolvable', () {
     expect(
       solver.solve(readLevel('c06_l04.json'), maxWires: 3),

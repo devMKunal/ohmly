@@ -8,7 +8,8 @@ import 'package:ohmly_tools/ohmly_tools.dart';
 ///
 /// - `validate <dir>`: checks every level file in a folder; exits 1 on any
 ///   issue.
-/// - `solve <file>`: prints a level's par and one solution.
+/// - `solve <file>`: prints a level's par and one solution, as the
+///   `solution` line to paste into the level file.
 ///
 /// Planned later: daily_check, scene_import, size_report.
 void main(List<String> args) {
@@ -84,13 +85,19 @@ int _solve(File file) {
   final level = _read(file);
   switch (const ParSolver().solve(level)) {
     case Solved(:final par, :final wiring):
-      stdout.writeln('${level.id}: par $par');
-      for (final w in wiring.placed) {
-        stdout.writeln('  $w');
-      }
+      stdout
+        ..writeln('${level.id}: par $par')
+        ..writeln(
+          '"solution": ${jsonEncode([
+            for (final w in wiring.placed) ['${w.a}', '${w.b}'],
+          ])}',
+        );
       return 0;
     case Unsolvable(:final searchedUpTo):
       stdout.writeln('${level.id}: no solution up to $searchedUpTo wires');
+      return 1;
+    case GaveUp(:final provenUpTo):
+      stdout.writeln('${level.id}: gave up after $provenUpTo wires');
       return 1;
   }
 }

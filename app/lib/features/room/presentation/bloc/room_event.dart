@@ -59,7 +59,13 @@ final class UndoPressed extends RoomEvent {
   const UndoPressed();
 }
 
-/// The player pressed Start over: remove every placed wire.
+/// The player pressed Hint: spend a token and place one correct wire.
+final class HintPressed extends RoomEvent {
+  const HintPressed();
+}
+
+/// The player pressed Start over: remove every placed wire except locked
+/// hint wires.
 final class StartOverPressed extends RoomEvent {
   const StartOverPressed();
 }

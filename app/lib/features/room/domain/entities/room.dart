@@ -12,6 +12,7 @@ class Room extends Equatable {
     this.toggles = const [],
     this.safety = SafetyRule.warn,
     this.par = 0,
+    this.solution = const [],
     this.lanes,
     this.scene,
     this.walk,
@@ -33,6 +34,10 @@ class Room extends Equatable {
 
   /// Fewest wires the player must place (from the solver).
   final int par;
+
+  /// The level file's stored par wiring (player wires only); Hint places
+  /// wires from it. Empty for rooms without one.
+  final List<Wire> solution;
 
   /// Where wires can run in this room, or null if it has no lane map.
   final LaneMap? lanes;
@@ -59,6 +64,7 @@ class Room extends Equatable {
     toggles: toggles,
     safety: safety,
     par: par,
+    solution: solution,
     lanes: lanes,
     scene: scene,
     walk: walk,
@@ -71,10 +77,12 @@ class Room extends Equatable {
     fittings,
     wiring.given,
     wiring.placed,
+    wiring.locked,
     scenarios,
     toggles,
     safety,
     par,
+    solution,
     lanes,
     scene,
     walk,

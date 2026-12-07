@@ -1,19 +1,31 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:ohmly/core/constants/app_constants.dart';
 import 'package:ohmly/core/error/failure.dart';
+import 'package:ohmly/core/time/local_day.dart';
 import 'package:ohmly/core/error/result.dart';
+import 'package:ohmly/features/hints/data/models/hint_wallet_model.dart';
+import 'package:ohmly/features/hints/data/repositories/hint_wallet_repository_impl.dart';
+import 'package:ohmly/features/hints/domain/usecases/load_hint_tokens.dart';
+import 'package:ohmly/features/hints/domain/usecases/record_play_day.dart';
+import 'package:ohmly/features/hints/domain/usecases/spend_hint_token.dart';
 import 'package:ohmly/features/progress/data/models/level_progress_model.dart';
 import 'package:ohmly/features/progress/data/repositories/draft_repository_impl.dart';
 import 'package:ohmly/features/progress/data/repositories/progress_repository_impl.dart';
 import 'package:ohmly/features/progress/domain/entities/level_progress.dart';
+import 'package:ohmly/features/progress/domain/entities/wiring_draft.dart';
 import 'package:ohmly/features/progress/domain/usecases/clear_draft.dart';
 import 'package:ohmly/features/progress/domain/usecases/load_draft.dart';
 import 'package:ohmly/features/progress/domain/usecases/load_level_progress.dart';
 import 'package:ohmly/features/progress/domain/usecases/record_level_result.dart';
 import 'package:ohmly/features/progress/domain/usecases/save_draft.dart';
 import 'package:ohmly/features/room/domain/usecases/apply_saved_wires.dart';
+import 'package:ohmly/features/room/data/datasources/hint_data_source.dart';
+import 'package:ohmly/features/room/data/repositories/hint_repository_impl.dart';
 import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
+import 'package:ohmly/features/room/domain/usecases/find_hint.dart';
+import 'package:ohmly/features/room/domain/usecases/place_hint_wire.dart';
 import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/repositories/room_repository.dart';
@@ -30,6 +42,7 @@ import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
+import 'package:ohmly_tools/ohmly_tools.dart';
 
 import '../../../../helpers/fakes.dart';
 
@@ -48,6 +61,7 @@ void main() {
   late Room room;
   late InMemoryDraftSource drafts;
   late InMemoryProgressSource progress;
+  late InMemoryHintWalletSource wallet;
 
   setUpAll(() {
     registerFallbackValue(Bulbs.none);
@@ -59,6 +73,7 @@ void main() {
     record = _MockRecord();
     drafts = InMemoryDraftSource();
     progress = InMemoryProgressSource();
+    wallet = InMemoryHintWalletSource();
     when(
       () => record(
         levelId: any(named: 'levelId'),
@@ -69,28 +84,39 @@ void main() {
     room = await demoRoom();
   });
 
-  RoomBloc build({RecordLevelResult? recorder}) => RoomBloc(
-    repository: repo,
-    check: const RunRoomCheck(CircuitSimulator()),
-    traceCurrent: const TraceCurrent(CurrentFlow()),
-    findShort: const FindShortPath(ShortPath()),
-    flipSwitch: FlipSwitch(),
-    runWalkTest: const RunWalkTest(ScenarioRunner()),
-    runWalk: const RunWalk(WalkRunner()),
-    buildReplay: const BuildReplay(MomentTracer()),
-    rate: const RateRoom(),
-    pickScrew: const PickScrew(ScrewPicker()),
-    undoWire: const UndoWire(ScrewPicker()),
-    routeRoom: const RouteRoom(LaneRouter()),
-    recordResult: recorder ?? record,
-    loadProgress: LoadLevelProgress(
-      ProgressRepositoryImpl(progress, RecordingErrorReporter()),
-    ),
-    loadDraft: LoadDraft(_drafts(drafts)),
-    saveDraft: SaveDraft(_drafts(drafts), clock),
-    clearDraft: ClearDraft(_drafts(drafts), clock),
-    applyWires: const ApplySavedWires(),
-  );
+  RoomBloc build({RecordLevelResult? recorder}) {
+    final wallets = HintWalletRepositoryImpl(wallet, RecordingErrorReporter());
+    final loadTokens = LoadHintTokens(wallets, clock);
+    return RoomBloc(
+      repository: repo,
+      check: const RunRoomCheck(CircuitSimulator()),
+      traceCurrent: const TraceCurrent(CurrentFlow()),
+      findShort: const FindShortPath(ShortPath()),
+      flipSwitch: FlipSwitch(),
+      runWalkTest: const RunWalkTest(ScenarioRunner()),
+      runWalk: const RunWalk(WalkRunner()),
+      buildReplay: const BuildReplay(MomentTracer()),
+      rate: const RateRoom(),
+      pickScrew: const PickScrew(ScrewPicker()),
+      undoWire: const UndoWire(ScrewPicker()),
+      routeRoom: const RouteRoom(LaneRouter()),
+      recordResult: recorder ?? record,
+      loadProgress: LoadLevelProgress(
+        ProgressRepositoryImpl(progress, RecordingErrorReporter()),
+      ),
+      loadDraft: LoadDraft(_drafts(drafts)),
+      saveDraft: SaveDraft(_drafts(drafts), clock),
+      clearDraft: ClearDraft(_drafts(drafts), clock),
+      applyWires: const ApplySavedWires(),
+      findHint: FindHint(
+        HintRepositoryImpl(const InlineHintSource(), RecordingErrorReporter()),
+      ),
+      placeHint: const PlaceHintWire(),
+      loadHintTokens: loadTokens,
+      spendHintToken: SpendHintToken(loadTokens, wallets),
+      recordPlayDay: RecordPlayDay(loadTokens, wallets, clock),
+    );
+  }
 
   blocTest<RoomBloc, RoomState>(
     'loads with the lamp off, then flipping s1 turns it on',
@@ -393,12 +419,14 @@ void main() {
           ..add(ScrewPicked(s1A));
         await settle();
       },
-      verify: (_) => expect(drafts.drafts['blank'], [Wire(dbP, s1A)]),
+      verify: (_) =>
+          expect(drafts.drafts['blank'], WiringDraft(placed: [Wire(dbP, s1A)])),
     );
 
     blocTest<RoomBloc, RoomState>(
       'reopening a level resumes its draft',
-      setUp: () => drafts.drafts['blank'] = [Wire(dbP, s1A)],
+      setUp: () =>
+          drafts.drafts['blank'] = WiringDraft(placed: [Wire(dbP, s1A)]),
       build: build,
       act: (bloc) => bloc.add(const RoomStarted('blank')),
       expect: () => [
@@ -410,10 +438,9 @@ void main() {
 
     blocTest<RoomBloc, RoomState>(
       'a draft wire to a screw the level no longer has is dropped',
-      setUp: () => drafts.drafts['blank'] = [
-        Wire(dbP, s1A),
-        Wire.parse('db.P', 'gone.X'),
-      ],
+      setUp: () => drafts.drafts['blank'] = WiringDraft(
+        placed: [Wire(dbP, s1A), Wire.parse('db.P', 'gone.X')],
+      ),
       build: build,
       act: (bloc) => bloc.add(const RoomStarted('blank')),
       expect: () => [
@@ -425,7 +452,8 @@ void main() {
 
     blocTest<RoomBloc, RoomState>(
       'Start over removes every placed wire and clears the draft',
-      setUp: () => drafts.drafts['blank'] = [Wire(dbP, s1A)],
+      setUp: () =>
+          drafts.drafts['blank'] = WiringDraft(placed: [Wire(dbP, s1A)]),
       build: build,
       act: (bloc) async {
         bloc.add(const RoomStarted('blank'));
@@ -474,7 +502,7 @@ void main() {
     'passing saves the best wiring and clears the draft',
     setUp: () {
       when(() => repo.load(any())).thenAnswer((_) async => Ok(room));
-      drafts.drafts[room.id] = room.wiring.placed.toList();
+      drafts.drafts[room.id] = WiringDraft(placed: room.wiring.placed.toList());
     },
     build: () => build(
       recorder: RecordLevelResult(
@@ -495,6 +523,200 @@ void main() {
       expect(drafts.drafts, isEmpty);
     },
   );
+
+  group('hints', () {
+    final dbP = TerminalRef.parse('db.P');
+    final s1A = TerminalRef.parse('s1.A');
+    late Room blank;
+
+    setUp(() {
+      // The pre-wired demo room bare, its wires as the stored solution.
+      blank = Room(
+        id: 'blank',
+        title: 'Blank',
+        fittings: room.fittings,
+        wiring: Wiring.empty,
+        scenarios: room.scenarios,
+        par: room.wiring.given.length,
+        solution: room.wiring.given.toList(),
+      );
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(blank));
+    });
+
+    Future<void> settle() => Future<void>.delayed(Duration(milliseconds: 1));
+
+    blocTest<RoomBloc, RoomState>(
+      'a first open of the day has the free tokens',
+      build: build,
+      act: (bloc) => bloc.add(const RoomStarted('blank')),
+      expect: () => [
+        isA<RoomReady>().having(
+          (s) => s.hintTokens,
+          'tokens',
+          GameRules.freeHintsPerDay,
+        ),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'Hint places the first solution wire, locked, and spends a token',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc.add(const HintPressed());
+        await settle();
+      },
+      skip: 1,
+      expect: () => [
+        isA<RoomReady>().having((s) => s.hintBusy, 'busy', isTrue),
+        isA<RoomReady>()
+            .having((s) => s.hintBusy, 'busy', isFalse)
+            .having((s) => s.room.wiring.locked, 'locked', {
+              blank.solution.first,
+            })
+            .having((s) => s.hintsUsed, 'hints used', 1)
+            .having(
+              (s) => s.hintTokens,
+              'tokens',
+              GameRules.freeHintsPerDay - 1,
+            ),
+      ],
+      verify: (_) {
+        expect(wallet.saved?.freeTokens, GameRules.freeHintsPerDay - 1);
+        expect(
+          drafts.drafts['blank'],
+          WiringDraft(
+            placed: [blank.solution.first],
+            locked: [blank.solution.first],
+          ),
+        );
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'Undo and Start over leave the hint wire',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc.add(const HintPressed());
+        await settle();
+        bloc
+          ..add(const UndoPressed())
+          ..add(const StartOverPressed());
+      },
+      verify: (bloc) => expect((bloc.state as RoomReady).room.wiring.placed, {
+        blank.solution.first,
+      }),
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a pass after a hint loses the no-hints bulb and counts the day',
+      build: () => build(
+        recorder: RecordLevelResult(
+          ProgressRepositoryImpl(progress, RecordingErrorReporter()),
+          clock,
+        ),
+      ),
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        for (var i = 0; i < blank.par; i++) {
+          bloc.add(const HintPressed());
+          await settle();
+        }
+        bloc.add(const TestPressed());
+        await settle();
+      },
+      verify: (bloc) {
+        final s = bloc.state as RoomReady;
+        expect(s.report?.passed, isTrue);
+        expect(
+          s.bulbs,
+          const Bulbs(solved: true, withinPar: true, noHints: false),
+        );
+        expect(wallet.saved?.lastPlayedDay, isNotNull);
+        expect(wallet.saved?.streakDays, 1);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'with no tokens left, Hint says so and places nothing',
+      setUp: () => wallet.saved = HintWalletModel(
+        freeTokens: 0,
+        bonusTokens: 0,
+        refillDay: _today(),
+        streakDays: 0,
+      ),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc.add(const HintPressed());
+      },
+      skip: 1,
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.hintNotice, 'notice', HintNotice.noTokens)
+            .having((s) => s.room.wiring.placed, 'placed', isEmpty),
+      ],
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a wiring that already passes needs no hint and keeps the token',
+      setUp: () =>
+          when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('demo'));
+        await settle();
+        bloc.add(const HintPressed());
+        await settle();
+      },
+      verify: (bloc) {
+        final s = bloc.state as RoomReady;
+        expect(s.hintNotice, HintNotice.notNeeded);
+        expect(s.hintTokens, GameRules.freeHintsPerDay);
+        expect(s.hintsUsed, 0);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a short to neutral is stuck: no wire, no token',
+      build: build,
+      act: (bloc) async {
+        bloc.add(const RoomStarted('blank'));
+        await settle();
+        bloc
+          ..add(const FittingOpened('db'))
+          ..add(ScrewPicked(dbP))
+          ..add(ScrewPicked(TerminalRef.parse('db.N')))
+          ..add(const HintPressed());
+        await settle();
+      },
+      verify: (bloc) {
+        final s = bloc.state as RoomReady;
+        expect(s.hintNotice, HintNotice.stuck);
+        expect(s.hintTokens, GameRules.freeHintsPerDay);
+      },
+    );
+
+    blocTest<RoomBloc, RoomState>(
+      'a draft keeps its hint wires locked',
+      setUp: () => drafts.drafts['blank'] = WiringDraft(
+        placed: [Wire(dbP, s1A)],
+        locked: [Wire(dbP, s1A)],
+      ),
+      build: build,
+      act: (bloc) => bloc.add(const RoomStarted('blank')),
+      expect: () => [
+        isA<RoomReady>()
+            .having((s) => s.room.wiring.locked, 'locked', {Wire(dbP, s1A)})
+            .having((s) => s.hintsUsed, 'hints used', 1),
+      ],
+    );
+  });
 
   group('walk', () {
     Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -652,4 +874,15 @@ void main() {
       ],
     );
   });
+}
+
+int _today() => LocalDay.of(clock.now()).index;
+
+/// Hints found on the test's own isolate.
+class InlineHintSource implements HintDataSource {
+  const InlineHintSource();
+
+  @override
+  Future<HintOutcome> find(Level level, Wiring wiring) async =>
+      const HintFinder().find(level, wiring);
 }

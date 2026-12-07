@@ -1,7 +1,6 @@
-import 'package:ohmly_domain/ohmly_domain.dart';
-
 import '../../../../core/error/error_reporter.dart';
 import '../../../../core/error/result.dart';
+import '../../domain/entities/wiring_draft.dart';
 import '../../domain/repositories/draft_repository.dart';
 import '../datasources/draft_local_data_source.dart';
 
@@ -12,10 +11,10 @@ class DraftRepositoryImpl implements DraftRepository {
   final ErrorReporter _reporter;
 
   @override
-  Future<Result<List<Wire>>> load(String levelId) =>
+  Future<Result<WiringDraft>> load(String levelId) =>
       guard(() => _source.read(levelId), reporter: _reporter);
 
   @override
-  Future<Result<void>> save(String levelId, List<Wire> wires, DateTime at) =>
-      guard(() => _source.write(levelId, wires, at), reporter: _reporter);
+  Future<Result<void>> save(String levelId, WiringDraft draft, DateTime at) =>
+      guard(() => _source.write(levelId, draft, at), reporter: _reporter);
 }

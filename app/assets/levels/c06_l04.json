@@ -25,6 +25,13 @@
   ],
   "given": [],
   "par": 5,
+  "solution": [
+    ["db.P", "s1.C"],
+    ["s1.L1", "s2.L1"],
+    ["s1.L2", "s2.L2"],
+    ["lamp1.L", "s2.C"],
+    ["db.N", "lamp1.N"]
+  ],
   "rules": {
     "switchOnPhase": "fail"
   },

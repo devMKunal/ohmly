@@ -33,6 +33,14 @@ final class Unsolvable extends SolveResult {
   final int searchedUpTo;
 }
 
+/// The search ran out of its check budget before it could tell; nothing
+/// is known beyond "no wiring of fewer than [provenUpTo] + 1 wires passes".
+final class GaveUp extends SolveResult {
+  const GaveUp(this.provenUpTo);
+
+  final int provenUpTo;
+}
+
 /// Finds a level's par: the fewest wires a player must place so that every
 /// Walk · Test case passes.
 ///
@@ -61,15 +69,20 @@ final class ParSolver {
 
   final LevelWalkTest _walkTest;
 
-  SolveResult solve(Level level, {int maxWires = 10}) {
+  /// Searches up to [maxWires] placed wires. With [maxChecks], gives up
+  /// ([GaveUp]) once it has tested that many groupings, so a caller that
+  /// must answer quickly (a hint on the phone) is never stuck.
+  SolveResult solve(Level level, {int maxWires = 10, int? maxChecks}) {
     if (_walkTest.passes(level, level.given)) return Solved(0, level.given);
     final start = ScrewGrouping.start(level.fittings, level.given);
     final model = RoomModel.of(level);
     final finder = RepairFinder(model, NecessaryScrews.of(level).screws);
     final symmetry = ScrewSymmetry.of(level, start.screws);
+    final budget = _Budget(maxChecks);
     for (var limit = 1; limit <= maxWires; limit++) {
-      final round = _Round(model, finder, symmetry, limit);
-      if (round.search(start, 0, const [], 0) case final found?) {
+      final round = _Round(model, finder, symmetry, limit, budget);
+      final found = round.search(start, 0, const [], 0);
+      if (found != null) {
         final wiring = found.wiring(level.given);
         if (!_walkTest.passes(level, wiring)) {
           throw StateError('RoomModel passed $wiring but the simulator fails');
@@ -79,20 +92,44 @@ final class ParSolver {
           LampPolarity(_walkTest).tidy(level, wiring),
         );
       }
+      if (budget.spent) return GaveUp(limit - 1);
       if (!round.hitLimit) return Unsolvable(limit);
     }
     return Unsolvable(maxWires);
   }
 }
 
+/// Groupings left to test before the solver gives up; null for no limit.
+final class _Budget {
+  _Budget(this._left);
+
+  int? _left;
+
+  /// The limit was reached; every search step since has returned at once.
+  bool spent = false;
+
+  /// Takes one grouping test from the budget; false once it is spent.
+  bool take() {
+    final left = _left;
+    if (left == null) return true;
+    if (left <= 0) {
+      spent = true;
+      return false;
+    }
+    _left = left - 1;
+    return true;
+  }
+}
+
 /// One depth-first round with at most [limit] placed wires.
 final class _Round {
-  _Round(this.model, this.finder, this.symmetry, this.limit);
+  _Round(this.model, this.finder, this.symmetry, this.limit, this.budget);
 
   final RoomModel model;
   final RepairFinder finder;
   final ScrewSymmetry symmetry;
   final int limit;
+  final _Budget budget;
 
   /// Grouping key to the fewest wires it was reached with.
   final _seen = <String, int>{};
@@ -117,6 +154,7 @@ final class _Round {
     }
     if (wires == limit) {
       // A last grouping: checking it costs about what remembering it would.
+      if (!budget.take()) return null;
       if (model.check(grouping).passes(from: failedBefore)) return grouping;
       hitLimit = true;
       return null;
@@ -130,6 +168,7 @@ final class _Round {
     if (before != null && before <= wires) return null;
     _seen[key] = wires;
 
+    if (!budget.take()) return null;
     final check = model.check(grouping);
     if (check.passes(from: failedBefore)) return grouping;
     final repair = finder.find(check, wiresLeft: limit - wires, known: known);
@@ -145,6 +184,7 @@ final class _Round {
       if (search(child, wires + 1, next, failing) case final found?) {
         return found;
       }
+      if (budget.spent) return null;
     }
     return null;
   }

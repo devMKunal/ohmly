@@ -717,6 +717,16 @@ class $LevelDraftTableTable extends LevelDraftTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _lockedMeta = const VerificationMeta('locked');
+  @override
+  late final GeneratedColumn<String> locked = GeneratedColumn<String>(
+    'locked',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -729,7 +739,7 @@ class $LevelDraftTableTable extends LevelDraftTable
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [levelId, wires, updatedAt];
+  List<GeneratedColumn> get $columns => [levelId, wires, locked, updatedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -758,6 +768,12 @@ class $LevelDraftTableTable extends LevelDraftTable
     } else if (isInserting) {
       context.missing(_wiresMeta);
     }
+    if (data.containsKey('locked')) {
+      context.handle(
+        _lockedMeta,
+        locked.isAcceptableOrUnknown(data['locked']!, _lockedMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -783,6 +799,10 @@ class $LevelDraftTableTable extends LevelDraftTable
         DriftSqlType.string,
         data['${effectivePrefix}wires'],
       )!,
+      locked: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}locked'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -799,12 +819,18 @@ class $LevelDraftTableTable extends LevelDraftTable
 class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
   final String levelId;
 
-  /// Placed wires in order, same JSON as `bestWiring`.
+  /// Placed wires in order, same JSON as `bestWiring`. Hint wires are in
+  /// here too.
   final String wires;
+
+  /// The hint wires among [wires] (locked: Undo leaves them), same JSON.
+  /// Added in schema 3.
+  final String locked;
   final DateTime updatedAt;
   const LevelDraftRow({
     required this.levelId,
     required this.wires,
+    required this.locked,
     required this.updatedAt,
   });
   @override
@@ -812,6 +838,7 @@ class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
     final map = <String, Expression>{};
     map['level_id'] = Variable<String>(levelId);
     map['wires'] = Variable<String>(wires);
+    map['locked'] = Variable<String>(locked);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
@@ -820,6 +847,7 @@ class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
     return LevelDraftTableCompanion(
       levelId: Value(levelId),
       wires: Value(wires),
+      locked: Value(locked),
       updatedAt: Value(updatedAt),
     );
   }
@@ -832,6 +860,7 @@ class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
     return LevelDraftRow(
       levelId: serializer.fromJson<String>(json['levelId']),
       wires: serializer.fromJson<String>(json['wires']),
+      locked: serializer.fromJson<String>(json['locked']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -841,6 +870,7 @@ class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
     return <String, dynamic>{
       'levelId': serializer.toJson<String>(levelId),
       'wires': serializer.toJson<String>(wires),
+      'locked': serializer.toJson<String>(locked),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
@@ -848,16 +878,19 @@ class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
   LevelDraftRow copyWith({
     String? levelId,
     String? wires,
+    String? locked,
     DateTime? updatedAt,
   }) => LevelDraftRow(
     levelId: levelId ?? this.levelId,
     wires: wires ?? this.wires,
+    locked: locked ?? this.locked,
     updatedAt: updatedAt ?? this.updatedAt,
   );
   LevelDraftRow copyWithCompanion(LevelDraftTableCompanion data) {
     return LevelDraftRow(
       levelId: data.levelId.present ? data.levelId.value : this.levelId,
       wires: data.wires.present ? data.wires.value : this.wires,
+      locked: data.locked.present ? data.locked.value : this.locked,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -867,36 +900,41 @@ class LevelDraftRow extends DataClass implements Insertable<LevelDraftRow> {
     return (StringBuffer('LevelDraftRow(')
           ..write('levelId: $levelId, ')
           ..write('wires: $wires, ')
+          ..write('locked: $locked, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(levelId, wires, updatedAt);
+  int get hashCode => Object.hash(levelId, wires, locked, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is LevelDraftRow &&
           other.levelId == this.levelId &&
           other.wires == this.wires &&
+          other.locked == this.locked &&
           other.updatedAt == this.updatedAt);
 }
 
 class LevelDraftTableCompanion extends UpdateCompanion<LevelDraftRow> {
   final Value<String> levelId;
   final Value<String> wires;
+  final Value<String> locked;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const LevelDraftTableCompanion({
     this.levelId = const Value.absent(),
     this.wires = const Value.absent(),
+    this.locked = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LevelDraftTableCompanion.insert({
     required String levelId,
     required String wires,
+    this.locked = const Value.absent(),
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
   }) : levelId = Value(levelId),
@@ -905,12 +943,14 @@ class LevelDraftTableCompanion extends UpdateCompanion<LevelDraftRow> {
   static Insertable<LevelDraftRow> custom({
     Expression<String>? levelId,
     Expression<String>? wires,
+    Expression<String>? locked,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (levelId != null) 'level_id': levelId,
       if (wires != null) 'wires': wires,
+      if (locked != null) 'locked': locked,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -919,12 +959,14 @@ class LevelDraftTableCompanion extends UpdateCompanion<LevelDraftRow> {
   LevelDraftTableCompanion copyWith({
     Value<String>? levelId,
     Value<String>? wires,
+    Value<String>? locked,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
     return LevelDraftTableCompanion(
       levelId: levelId ?? this.levelId,
       wires: wires ?? this.wires,
+      locked: locked ?? this.locked,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -938,6 +980,9 @@ class LevelDraftTableCompanion extends UpdateCompanion<LevelDraftRow> {
     }
     if (wires.present) {
       map['wires'] = Variable<String>(wires.value);
+    }
+    if (locked.present) {
+      map['locked'] = Variable<String>(locked.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
@@ -953,8 +998,436 @@ class LevelDraftTableCompanion extends UpdateCompanion<LevelDraftRow> {
     return (StringBuffer('LevelDraftTableCompanion(')
           ..write('levelId: $levelId, ')
           ..write('wires: $wires, ')
+          ..write('locked: $locked, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HintWalletTableTable extends HintWalletTable
+    with TableInfo<$HintWalletTableTable, HintWalletRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HintWalletTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _freeTokensMeta = const VerificationMeta(
+    'freeTokens',
+  );
+  @override
+  late final GeneratedColumn<int> freeTokens = GeneratedColumn<int>(
+    'free_tokens',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bonusTokensMeta = const VerificationMeta(
+    'bonusTokens',
+  );
+  @override
+  late final GeneratedColumn<int> bonusTokens = GeneratedColumn<int>(
+    'bonus_tokens',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _refillDayMeta = const VerificationMeta(
+    'refillDay',
+  );
+  @override
+  late final GeneratedColumn<int> refillDay = GeneratedColumn<int>(
+    'refill_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _streakDaysMeta = const VerificationMeta(
+    'streakDays',
+  );
+  @override
+  late final GeneratedColumn<int> streakDays = GeneratedColumn<int>(
+    'streak_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastPlayedDayMeta = const VerificationMeta(
+    'lastPlayedDay',
+  );
+  @override
+  late final GeneratedColumn<int> lastPlayedDay = GeneratedColumn<int>(
+    'last_played_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    freeTokens,
+    bonusTokens,
+    refillDay,
+    streakDays,
+    lastPlayedDay,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hint_wallet';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HintWalletRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('free_tokens')) {
+      context.handle(
+        _freeTokensMeta,
+        freeTokens.isAcceptableOrUnknown(data['free_tokens']!, _freeTokensMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_freeTokensMeta);
+    }
+    if (data.containsKey('bonus_tokens')) {
+      context.handle(
+        _bonusTokensMeta,
+        bonusTokens.isAcceptableOrUnknown(
+          data['bonus_tokens']!,
+          _bonusTokensMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_bonusTokensMeta);
+    }
+    if (data.containsKey('refill_day')) {
+      context.handle(
+        _refillDayMeta,
+        refillDay.isAcceptableOrUnknown(data['refill_day']!, _refillDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refillDayMeta);
+    }
+    if (data.containsKey('streak_days')) {
+      context.handle(
+        _streakDaysMeta,
+        streakDays.isAcceptableOrUnknown(data['streak_days']!, _streakDaysMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_streakDaysMeta);
+    }
+    if (data.containsKey('last_played_day')) {
+      context.handle(
+        _lastPlayedDayMeta,
+        lastPlayedDay.isAcceptableOrUnknown(
+          data['last_played_day']!,
+          _lastPlayedDayMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HintWalletRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HintWalletRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      freeTokens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}free_tokens'],
+      )!,
+      bonusTokens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bonus_tokens'],
+      )!,
+      refillDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refill_day'],
+      )!,
+      streakDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}streak_days'],
+      )!,
+      lastPlayedDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_played_day'],
+      ),
+    );
+  }
+
+  @override
+  $HintWalletTableTable createAlias(String alias) {
+    return $HintWalletTableTable(attachedDatabase, alias);
+  }
+}
+
+class HintWalletRow extends DataClass implements Insertable<HintWalletRow> {
+  final int id;
+
+  /// Today's free tokens left.
+  final int freeTokens;
+
+  /// Streak tokens, kept across days.
+  final int bonusTokens;
+
+  /// The day the free tokens were last topped up.
+  final int refillDay;
+
+  /// Days in a row ending on [lastPlayedDay] with a passed Walk · Test.
+  final int streakDays;
+  final int? lastPlayedDay;
+  const HintWalletRow({
+    required this.id,
+    required this.freeTokens,
+    required this.bonusTokens,
+    required this.refillDay,
+    required this.streakDays,
+    this.lastPlayedDay,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['free_tokens'] = Variable<int>(freeTokens);
+    map['bonus_tokens'] = Variable<int>(bonusTokens);
+    map['refill_day'] = Variable<int>(refillDay);
+    map['streak_days'] = Variable<int>(streakDays);
+    if (!nullToAbsent || lastPlayedDay != null) {
+      map['last_played_day'] = Variable<int>(lastPlayedDay);
+    }
+    return map;
+  }
+
+  HintWalletTableCompanion toCompanion(bool nullToAbsent) {
+    return HintWalletTableCompanion(
+      id: Value(id),
+      freeTokens: Value(freeTokens),
+      bonusTokens: Value(bonusTokens),
+      refillDay: Value(refillDay),
+      streakDays: Value(streakDays),
+      lastPlayedDay: lastPlayedDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastPlayedDay),
+    );
+  }
+
+  factory HintWalletRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HintWalletRow(
+      id: serializer.fromJson<int>(json['id']),
+      freeTokens: serializer.fromJson<int>(json['freeTokens']),
+      bonusTokens: serializer.fromJson<int>(json['bonusTokens']),
+      refillDay: serializer.fromJson<int>(json['refillDay']),
+      streakDays: serializer.fromJson<int>(json['streakDays']),
+      lastPlayedDay: serializer.fromJson<int?>(json['lastPlayedDay']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'freeTokens': serializer.toJson<int>(freeTokens),
+      'bonusTokens': serializer.toJson<int>(bonusTokens),
+      'refillDay': serializer.toJson<int>(refillDay),
+      'streakDays': serializer.toJson<int>(streakDays),
+      'lastPlayedDay': serializer.toJson<int?>(lastPlayedDay),
+    };
+  }
+
+  HintWalletRow copyWith({
+    int? id,
+    int? freeTokens,
+    int? bonusTokens,
+    int? refillDay,
+    int? streakDays,
+    Value<int?> lastPlayedDay = const Value.absent(),
+  }) => HintWalletRow(
+    id: id ?? this.id,
+    freeTokens: freeTokens ?? this.freeTokens,
+    bonusTokens: bonusTokens ?? this.bonusTokens,
+    refillDay: refillDay ?? this.refillDay,
+    streakDays: streakDays ?? this.streakDays,
+    lastPlayedDay: lastPlayedDay.present
+        ? lastPlayedDay.value
+        : this.lastPlayedDay,
+  );
+  HintWalletRow copyWithCompanion(HintWalletTableCompanion data) {
+    return HintWalletRow(
+      id: data.id.present ? data.id.value : this.id,
+      freeTokens: data.freeTokens.present
+          ? data.freeTokens.value
+          : this.freeTokens,
+      bonusTokens: data.bonusTokens.present
+          ? data.bonusTokens.value
+          : this.bonusTokens,
+      refillDay: data.refillDay.present ? data.refillDay.value : this.refillDay,
+      streakDays: data.streakDays.present
+          ? data.streakDays.value
+          : this.streakDays,
+      lastPlayedDay: data.lastPlayedDay.present
+          ? data.lastPlayedDay.value
+          : this.lastPlayedDay,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HintWalletRow(')
+          ..write('id: $id, ')
+          ..write('freeTokens: $freeTokens, ')
+          ..write('bonusTokens: $bonusTokens, ')
+          ..write('refillDay: $refillDay, ')
+          ..write('streakDays: $streakDays, ')
+          ..write('lastPlayedDay: $lastPlayedDay')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    freeTokens,
+    bonusTokens,
+    refillDay,
+    streakDays,
+    lastPlayedDay,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HintWalletRow &&
+          other.id == this.id &&
+          other.freeTokens == this.freeTokens &&
+          other.bonusTokens == this.bonusTokens &&
+          other.refillDay == this.refillDay &&
+          other.streakDays == this.streakDays &&
+          other.lastPlayedDay == this.lastPlayedDay);
+}
+
+class HintWalletTableCompanion extends UpdateCompanion<HintWalletRow> {
+  final Value<int> id;
+  final Value<int> freeTokens;
+  final Value<int> bonusTokens;
+  final Value<int> refillDay;
+  final Value<int> streakDays;
+  final Value<int?> lastPlayedDay;
+  const HintWalletTableCompanion({
+    this.id = const Value.absent(),
+    this.freeTokens = const Value.absent(),
+    this.bonusTokens = const Value.absent(),
+    this.refillDay = const Value.absent(),
+    this.streakDays = const Value.absent(),
+    this.lastPlayedDay = const Value.absent(),
+  });
+  HintWalletTableCompanion.insert({
+    this.id = const Value.absent(),
+    required int freeTokens,
+    required int bonusTokens,
+    required int refillDay,
+    required int streakDays,
+    this.lastPlayedDay = const Value.absent(),
+  }) : freeTokens = Value(freeTokens),
+       bonusTokens = Value(bonusTokens),
+       refillDay = Value(refillDay),
+       streakDays = Value(streakDays);
+  static Insertable<HintWalletRow> custom({
+    Expression<int>? id,
+    Expression<int>? freeTokens,
+    Expression<int>? bonusTokens,
+    Expression<int>? refillDay,
+    Expression<int>? streakDays,
+    Expression<int>? lastPlayedDay,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (freeTokens != null) 'free_tokens': freeTokens,
+      if (bonusTokens != null) 'bonus_tokens': bonusTokens,
+      if (refillDay != null) 'refill_day': refillDay,
+      if (streakDays != null) 'streak_days': streakDays,
+      if (lastPlayedDay != null) 'last_played_day': lastPlayedDay,
+    });
+  }
+
+  HintWalletTableCompanion copyWith({
+    Value<int>? id,
+    Value<int>? freeTokens,
+    Value<int>? bonusTokens,
+    Value<int>? refillDay,
+    Value<int>? streakDays,
+    Value<int?>? lastPlayedDay,
+  }) {
+    return HintWalletTableCompanion(
+      id: id ?? this.id,
+      freeTokens: freeTokens ?? this.freeTokens,
+      bonusTokens: bonusTokens ?? this.bonusTokens,
+      refillDay: refillDay ?? this.refillDay,
+      streakDays: streakDays ?? this.streakDays,
+      lastPlayedDay: lastPlayedDay ?? this.lastPlayedDay,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (freeTokens.present) {
+      map['free_tokens'] = Variable<int>(freeTokens.value);
+    }
+    if (bonusTokens.present) {
+      map['bonus_tokens'] = Variable<int>(bonusTokens.value);
+    }
+    if (refillDay.present) {
+      map['refill_day'] = Variable<int>(refillDay.value);
+    }
+    if (streakDays.present) {
+      map['streak_days'] = Variable<int>(streakDays.value);
+    }
+    if (lastPlayedDay.present) {
+      map['last_played_day'] = Variable<int>(lastPlayedDay.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HintWalletTableCompanion(')
+          ..write('id: $id, ')
+          ..write('freeTokens: $freeTokens, ')
+          ..write('bonusTokens: $bonusTokens, ')
+          ..write('refillDay: $refillDay, ')
+          ..write('streakDays: $streakDays, ')
+          ..write('lastPlayedDay: $lastPlayedDay')
           ..write(')'))
         .toString();
   }
@@ -969,6 +1442,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LevelDraftTableTable levelDraftTable = $LevelDraftTableTable(
     this,
   );
+  late final $HintWalletTableTable hintWalletTable = $HintWalletTableTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -977,6 +1453,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     levelProgressTable,
     metaTable,
     levelDraftTable,
+    hintWalletTable,
   ];
 }
 
@@ -1382,6 +1859,7 @@ typedef $$LevelDraftTableTableCreateCompanionBuilder =
     LevelDraftTableCompanion Function({
       required String levelId,
       required String wires,
+      Value<String> locked,
       required DateTime updatedAt,
       Value<int> rowid,
     });
@@ -1389,6 +1867,7 @@ typedef $$LevelDraftTableTableUpdateCompanionBuilder =
     LevelDraftTableCompanion Function({
       Value<String> levelId,
       Value<String> wires,
+      Value<String> locked,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
@@ -1409,6 +1888,11 @@ class $$LevelDraftTableTableFilterComposer
 
   ColumnFilters<String> get wires => $composableBuilder(
     column: $table.wires,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get locked => $composableBuilder(
+    column: $table.locked,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1437,6 +1921,11 @@ class $$LevelDraftTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get locked => $composableBuilder(
+    column: $table.locked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -1457,6 +1946,9 @@ class $$LevelDraftTableTableAnnotationComposer
 
   GeneratedColumn<String> get wires =>
       $composableBuilder(column: $table.wires, builder: (column) => column);
+
+  GeneratedColumn<String> get locked =>
+      $composableBuilder(column: $table.locked, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -1497,11 +1989,13 @@ class $$LevelDraftTableTableTableManager
               ({
                 Value<String> levelId = const Value.absent(),
                 Value<String> wires = const Value.absent(),
+                Value<String> locked = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LevelDraftTableCompanion(
                 levelId: levelId,
                 wires: wires,
+                locked: locked,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -1509,11 +2003,13 @@ class $$LevelDraftTableTableTableManager
               ({
                 required String levelId,
                 required String wires,
+                Value<String> locked = const Value.absent(),
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
               }) => LevelDraftTableCompanion.insert(
                 levelId: levelId,
                 wires: wires,
+                locked: locked,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -1551,6 +2047,238 @@ typedef $$LevelDraftTableTableProcessedTableManager =
       LevelDraftRow,
       PrefetchHooks Function()
     >;
+typedef $$HintWalletTableTableCreateCompanionBuilder =
+    HintWalletTableCompanion Function({
+      Value<int> id,
+      required int freeTokens,
+      required int bonusTokens,
+      required int refillDay,
+      required int streakDays,
+      Value<int?> lastPlayedDay,
+    });
+typedef $$HintWalletTableTableUpdateCompanionBuilder =
+    HintWalletTableCompanion Function({
+      Value<int> id,
+      Value<int> freeTokens,
+      Value<int> bonusTokens,
+      Value<int> refillDay,
+      Value<int> streakDays,
+      Value<int?> lastPlayedDay,
+    });
+
+class $$HintWalletTableTableFilterComposer
+    extends Composer<_$AppDatabase, $HintWalletTableTable> {
+  $$HintWalletTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get freeTokens => $composableBuilder(
+    column: $table.freeTokens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bonusTokens => $composableBuilder(
+    column: $table.bonusTokens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refillDay => $composableBuilder(
+    column: $table.refillDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get streakDays => $composableBuilder(
+    column: $table.streakDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastPlayedDay => $composableBuilder(
+    column: $table.lastPlayedDay,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HintWalletTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $HintWalletTableTable> {
+  $$HintWalletTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get freeTokens => $composableBuilder(
+    column: $table.freeTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bonusTokens => $composableBuilder(
+    column: $table.bonusTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refillDay => $composableBuilder(
+    column: $table.refillDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get streakDays => $composableBuilder(
+    column: $table.streakDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastPlayedDay => $composableBuilder(
+    column: $table.lastPlayedDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HintWalletTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HintWalletTableTable> {
+  $$HintWalletTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get freeTokens => $composableBuilder(
+    column: $table.freeTokens,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get bonusTokens => $composableBuilder(
+    column: $table.bonusTokens,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refillDay =>
+      $composableBuilder(column: $table.refillDay, builder: (column) => column);
+
+  GeneratedColumn<int> get streakDays => $composableBuilder(
+    column: $table.streakDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastPlayedDay => $composableBuilder(
+    column: $table.lastPlayedDay,
+    builder: (column) => column,
+  );
+}
+
+class $$HintWalletTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HintWalletTableTable,
+          HintWalletRow,
+          $$HintWalletTableTableFilterComposer,
+          $$HintWalletTableTableOrderingComposer,
+          $$HintWalletTableTableAnnotationComposer,
+          $$HintWalletTableTableCreateCompanionBuilder,
+          $$HintWalletTableTableUpdateCompanionBuilder,
+          (
+            HintWalletRow,
+            BaseReferences<_$AppDatabase, $HintWalletTableTable, HintWalletRow>,
+          ),
+          HintWalletRow,
+          PrefetchHooks Function()
+        > {
+  $$HintWalletTableTableTableManager(
+    _$AppDatabase db,
+    $HintWalletTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HintWalletTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HintWalletTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HintWalletTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> freeTokens = const Value.absent(),
+                Value<int> bonusTokens = const Value.absent(),
+                Value<int> refillDay = const Value.absent(),
+                Value<int> streakDays = const Value.absent(),
+                Value<int?> lastPlayedDay = const Value.absent(),
+              }) => HintWalletTableCompanion(
+                id: id,
+                freeTokens: freeTokens,
+                bonusTokens: bonusTokens,
+                refillDay: refillDay,
+                streakDays: streakDays,
+                lastPlayedDay: lastPlayedDay,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int freeTokens,
+                required int bonusTokens,
+                required int refillDay,
+                required int streakDays,
+                Value<int?> lastPlayedDay = const Value.absent(),
+              }) => HintWalletTableCompanion.insert(
+                id: id,
+                freeTokens: freeTokens,
+                bonusTokens: bonusTokens,
+                refillDay: refillDay,
+                streakDays: streakDays,
+                lastPlayedDay: lastPlayedDay,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HintWalletTableTable, HintWalletRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HintWalletTableTable,
+                    HintWalletRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HintWalletTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HintWalletTableTable,
+      HintWalletRow,
+      $$HintWalletTableTableFilterComposer,
+      $$HintWalletTableTableOrderingComposer,
+      $$HintWalletTableTableAnnotationComposer,
+      $$HintWalletTableTableCreateCompanionBuilder,
+      $$HintWalletTableTableUpdateCompanionBuilder,
+      (
+        HintWalletRow,
+        BaseReferences<_$AppDatabase, $HintWalletTableTable, HintWalletRow>,
+      ),
+      HintWalletRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1561,4 +2289,6 @@ class $AppDatabaseManager {
       $$MetaTableTableTableManager(_db, _db.metaTable);
   $$LevelDraftTableTableTableManager get levelDraftTable =>
       $$LevelDraftTableTableTableManager(_db, _db.levelDraftTable);
+  $$HintWalletTableTableTableManager get hintWalletTable =>
+      $$HintWalletTableTableTableManager(_db, _db.hintWalletTable);
 }

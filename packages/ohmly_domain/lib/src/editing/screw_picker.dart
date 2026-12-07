@@ -71,7 +71,10 @@ final class ScrewPicker {
     return WirePlaced(wiring.add(wire), wire);
   }
 
-  /// Removes the last wire the player placed. Given wires stay.
-  Wiring undo(Wiring wiring) =>
-      wiring.placed.isEmpty ? wiring : wiring.remove(wiring.placed.last);
+  /// Removes the last wire the player placed. Given and locked hint wires
+  /// stay.
+  Wiring undo(Wiring wiring) => switch (wiring.removable.lastOrNull) {
+    null => wiring,
+    final last => wiring.remove(last),
+  };
 }

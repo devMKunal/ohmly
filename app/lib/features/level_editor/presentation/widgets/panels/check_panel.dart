@@ -51,7 +51,8 @@ class CheckPanel extends StatelessWidget {
                 Expanded(
                   child: Text(EditorStrings.solverPar(par, state.level.par)),
                 ),
-                if (par != state.level.par)
+                // Hints place wires from the stored solution.
+                if (par != state.level.par || state.level.solution.isEmpty)
                   TextButton(
                     onPressed: () => bloc.add(const SolverParAccepted()),
                     child: Text(EditorStrings.usePar(par)),

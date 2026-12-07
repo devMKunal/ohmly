@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../features/hints/hints_injection.dart';
 import '../../features/progress/progress_injection.dart';
 import '../../features/room/room_injection.dart';
 import '../../features/level_editor/level_editor_injection.dart';
@@ -34,6 +35,7 @@ void configureDependencies(Flavor flavor, {QueryExecutor? database}) {
     );
 
   registerProgressFeature(getIt);
+  registerHintsFeature(getIt);
   registerRoomFeature(getIt);
   // Dev builds only; the editor and its tools are tree-shaken from prod.
   if (Flavor.isDev) registerLevelEditorFeature(getIt);

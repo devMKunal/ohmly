@@ -28,6 +28,7 @@ class RoomModel {
     toggles: level.toggles,
     safety: level.safety,
     par: level.par,
+    solution: level.solution,
     lanes: level.lanes,
     scene: level.scene,
     walk: level.walk,

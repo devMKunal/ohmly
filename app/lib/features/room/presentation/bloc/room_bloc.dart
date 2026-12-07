@@ -2,7 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
+import 'package:ohmly_tools/ohmly_tools.dart';
 
+import '../../../hints/domain/usecases/load_hint_tokens.dart';
+import '../../../hints/domain/usecases/record_play_day.dart';
+import '../../../hints/domain/usecases/spend_hint_token.dart';
+import '../../../progress/domain/entities/wiring_draft.dart';
 import '../../../progress/domain/usecases/clear_draft.dart';
 import '../../../progress/domain/usecases/load_draft.dart';
 import '../../../progress/domain/usecases/load_level_progress.dart';
@@ -13,9 +18,11 @@ import '../../../../core/error/result.dart';
 import '../../domain/repositories/room_repository.dart';
 import '../../domain/usecases/apply_saved_wires.dart';
 import '../../domain/usecases/build_replay.dart';
+import '../../domain/usecases/find_hint.dart';
 import '../../domain/usecases/find_short_path.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
+import '../../domain/usecases/place_hint_wire.dart';
 import '../../domain/usecases/rate_room.dart';
 import '../../domain/usecases/route_room.dart';
 import '../../domain/usecases/run_room_check.dart';
@@ -48,6 +55,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._saveDraft,
     required this._clearDraft,
     required this._applyWires,
+    required this._findHint,
+    required this._placeHint,
+    required this._loadHintTokens,
+    required this._spendHintToken,
+    required this._recordPlayDay,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
@@ -56,6 +68,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<FittingClosed>(_onFittingClosed);
     on<ScrewPicked>(_onScrewPicked);
     on<UndoPressed>(_onUndoPressed);
+    on<HintPressed>(_onHintPressed);
     on<StartOverPressed>(_onStartOver);
     on<MyBestPressed>(_onMyBest);
     on<WalkFinished>(_onWalkFinished);
@@ -81,6 +94,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final SaveDraft _saveDraft;
   final ClearDraft _clearDraft;
   final ApplySavedWires _applyWires;
+  final FindHint _findHint;
+  final PlaceHintWire _placeHint;
+  final LoadHintTokens _loadHintTokens;
+  final SpendHintToken _spendHintToken;
+  final RecordPlayDay _recordPlayDay;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
@@ -91,12 +109,19 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         // Drafts and bests are conveniences: if either cannot be read the
         // room still opens, fresh. The repositories report anything odd.
         final draft = (await _loadDraft(level.id))
-            .when(ok: (wires) => wires, err: (_) => const <Wire>[]);
+            .when(ok: (d) => d, err: (_) => WiringDraft.empty);
         final best = (await _loadProgress(level.id)).when(
           ok: (p) => p?.bestWiring ?? const <Wire>[],
           err: (_) => const <Wire>[],
         );
-        final room = draft.isEmpty ? level : _applyWires(level, draft);
+        // Hint stays off if the tokens cannot be read.
+        final tokens = (await _loadHintTokens()).when<int?>(
+          ok: (wallet) => wallet.total,
+          err: (_) => null,
+        );
+        final room = draft.isEmpty
+            ? level
+            : _applyWires(level, draft.placed, locked: draft.locked);
         final states = {for (final s in room.switches) s.id: 0};
         emit(
           RoomReady(
@@ -108,6 +133,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             layout: _routeRoom(room),
             best: best,
             resumed: room.wiring.placed.isNotEmpty,
+            hintTokens: tokens,
           ),
         );
     }
@@ -140,8 +166,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       if (current.walkPlaying) return;
       final report = _runWalkTest(current.room);
       final walk = _runWalk(current.room);
-      // Hints arrive with the hint tokens feature; none can be used yet.
-      final bulbs = _rate(current.room, report, hintsUsed: 0);
+      final bulbs = _rate(current.room, report, hintsUsed: current.hintsUsed);
       emit(
         current.copyWith(
           report: () => report,
@@ -151,6 +176,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           openFittingId: () => null,
           bulbs: () => bulbs,
           saveFailure: () => null,
+          hintNotice: () => null,
+          streakBonus: 0,
         ),
       );
       final saved = await _recordResult(
@@ -163,6 +190,17 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         unawaited(_clearDraft(current.room.id));
         if (state case final RoomReady now) {
           emit(now.copyWith(best: progress.bestWiring));
+        }
+        // A passed test counts today towards the hint streak.
+        if ((await _recordPlayDay()) case Ok(value: final update)) {
+          if (state case final RoomReady now) {
+            emit(
+              now.copyWith(
+                hintTokens: () => update.wallet.total,
+                streakBonus: update.earned,
+              ),
+            );
+          }
         }
       }
       // Only flag a failure if the player is still looking at this test.
@@ -223,22 +261,98 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
   void _onUndoPressed(UndoPressed event, Emitter<RoomState> emit) {
     if (state case final RoomReady current) {
-      if (current.room.wiring.placed.isEmpty) return;
+      if (current.room.wiring.removable.isEmpty) return;
       emit(_rewired(current, _undoWire(current.room)));
+    }
+  }
+
+  /// Finds a wire first and only then spends a token, so a Hint that
+  /// cannot help costs nothing. Taps while it works are ignored, and a
+  /// wiring change meanwhile drops the answer.
+  Future<void> _onHintPressed(
+    HintPressed event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state case final RoomReady current) {
+      if (current.walkPlaying || current.hintBusy) return;
+      if (current.hintTokens == null) return;
+      if (current.hintTokens == 0) {
+        emit(current.copyWith(hintNotice: () => HintNotice.noTokens));
+        return;
+      }
+      emit(current.copyWith(hintBusy: true, hintNotice: () => null));
+      final found = await _findHint(current.room);
+      if (state case final RoomReady now when now.room == current.room) {
+        final notice = switch (found) {
+          Err() => HintNotice.failed,
+          Ok(value: HintNotNeeded()) => HintNotice.notNeeded,
+          Ok(value: HintStuck()) => HintNotice.stuck,
+          Ok(value: HintNotFound()) => HintNotice.notFound,
+          Ok(value: HintWire()) => null,
+        };
+        if (found case Ok(value: HintWire(:final wire))) {
+          await _spendAndPlace(wire, emit);
+        } else {
+          emit(now.copyWith(hintBusy: false, hintNotice: () => notice));
+        }
+      } else if (state case final RoomReady now) {
+        emit(now.copyWith(hintBusy: false));
+      }
+    }
+  }
+
+  Future<void> _spendAndPlace(Wire wire, Emitter<RoomState> emit) async {
+    final spent = await _spendHintToken();
+    if (state case final RoomReady now) {
+      switch (spent) {
+        case Ok(value: final wallet?):
+          // Placed on the wiring there now: the token is spent either way.
+          emit(
+            _rewired(
+              now,
+              _placeHint(now.room, wire),
+            ).copyWith(hintTokens: () => wallet.total, hintBusy: false),
+          );
+        case Ok(value: null):
+          emit(
+            now.copyWith(
+              hintTokens: () => 0,
+              hintBusy: false,
+              hintNotice: () => HintNotice.noTokens,
+            ),
+          );
+        case Err():
+          emit(
+            now.copyWith(hintBusy: false, hintNotice: () => HintNotice.failed),
+          );
+      }
     }
   }
 
   void _onStartOver(StartOverPressed event, Emitter<RoomState> emit) {
     if (state case final RoomReady current) {
-      if (current.room.wiring.placed.isEmpty) return;
-      emit(_rewired(current, _applyWires(current.room, const [])));
+      final wiring = current.room.wiring;
+      if (wiring.removable.isEmpty) return;
+      emit(
+        _rewired(
+          current,
+          _applyWires(current.room, const [], locked: wiring.locked),
+        ),
+      );
     }
   }
 
   void _onMyBest(MyBestPressed event, Emitter<RoomState> emit) {
     if (state case final RoomReady current) {
       if (current.best.isEmpty) return;
-      emit(_rewired(current, _applyWires(current.room, current.best)));
+      // Hint wires stay: the bulb they cost is already gone this attempt.
+      final locked = current.room.wiring.locked;
+      emit(
+        _rewired(
+          current,
+          _applyWires(current.room, current.best, locked: locked),
+        ),
+      );
     }
   }
 
@@ -287,6 +401,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       held: () => null,
       rejection: () => null,
       resumed: false,
+      hintNotice: () => null,
+      streakBonus: 0,
     );
   }
 }

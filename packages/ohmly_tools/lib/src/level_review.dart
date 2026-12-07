@@ -71,7 +71,7 @@ final class LevelReviewer {
         solverPar: par,
         solution: wiring.placed.toList(),
       ),
-      Unsolvable() || null => LevelReview(problems: problems),
+      Unsolvable() || GaveUp() || null => LevelReview(problems: problems),
     };
   }
 }

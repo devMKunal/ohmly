@@ -5,6 +5,24 @@ import '../../../../core/error/failure.dart';
 import '../../domain/entities/case_replay.dart';
 import '../../domain/entities/room.dart';
 
+/// What the last Hint press said, when it did not simply place a wire.
+enum HintNotice {
+  /// No token left today.
+  noTokens,
+
+  /// The wiring already passes: run Walk · Test.
+  notNeeded,
+
+  /// A placed wire cannot be part of a working room: take one back first.
+  stuck,
+
+  /// The search ran out of time on these wires: take one or two back.
+  notFound,
+
+  /// The search or the token store failed; nothing was spent.
+  failed,
+}
+
 sealed class RoomState extends Equatable {
   const RoomState();
 
@@ -35,6 +53,10 @@ final class RoomReady extends RoomState {
     this.layout,
     this.best = const [],
     this.resumed = false,
+    this.hintTokens,
+    this.hintBusy = false,
+    this.hintNotice,
+    this.streakBonus = 0,
   });
 
   final Room room;
@@ -88,6 +110,22 @@ final class RoomReady extends RoomState {
   /// The wiring came back from a draft and has not been changed yet.
   final bool resumed;
 
+  /// Hint tokens left, or null if they could not be read (Hint is off).
+  final int? hintTokens;
+
+  /// A Hint is being worked out.
+  final bool hintBusy;
+
+  /// Why the last Hint placed nothing, if it did not.
+  final HintNotice? hintNotice;
+
+  /// Bonus hint tokens the last passed test earned for the streak; 0 for
+  /// none.
+  final int streakBonus;
+
+  /// Hint wires in the room: any one costs the "no hints" bulb.
+  int get hintsUsed => room.wiring.locked.length;
+
   /// Nullable fields take a getter so they can be cleared.
   RoomReady copyWith({
     Room? room,
@@ -107,6 +145,10 @@ final class RoomReady extends RoomState {
     RouteResult? Function()? layout,
     List<Wire>? best,
     bool? resumed,
+    int? Function()? hintTokens,
+    bool? hintBusy,
+    HintNotice? Function()? hintNotice,
+    int? streakBonus,
   }) => RoomReady(
     room: room ?? this.room,
     switchStates: switchStates ?? this.switchStates,
@@ -125,6 +167,10 @@ final class RoomReady extends RoomState {
     layout: layout != null ? layout() : this.layout,
     best: best ?? this.best,
     resumed: resumed ?? this.resumed,
+    hintTokens: hintTokens != null ? hintTokens() : this.hintTokens,
+    hintBusy: hintBusy ?? this.hintBusy,
+    hintNotice: hintNotice != null ? hintNotice() : this.hintNotice,
+    streakBonus: streakBonus ?? this.streakBonus,
   );
 
   @override
@@ -146,6 +192,10 @@ final class RoomReady extends RoomState {
     layout,
     best,
     resumed,
+    hintTokens,
+    hintBusy,
+    hintNotice,
+    streakBonus,
   ];
 }
 

@@ -8,7 +8,17 @@ abstract final class GameRules {
   /// A chapter opens when the previous one has this many levels solved.
   static const levelsToUnlockNextChapter = 6;
 
+  /// Hint tokens (design doc, Monetization: "3 per day + streak bonuses").
+  /// Free tokens top up to this each new local day; unused ones do not
+  /// pile up.
   static const freeHintsPerDay = 3;
+
+  /// Every this many days in a row with a passed Walk · Test earns
+  /// [streakBonusTokens] bonus tokens. Bonus tokens keep across days, up to
+  /// [maxBonusTokens], and are spent after the day's free ones.
+  static const streakDaysPerBonus = 3;
+  static const streakBonusTokens = 1;
+  static const maxBonusTokens = 5;
 
   /// Skip is offered (ad or Pro) after this many failed Tests on a level.
   static const failedTestsBeforeSkip = 3;
@@ -137,6 +147,10 @@ abstract final class AppSizes {
 
   /// Spark at a short, in metres.
   static const sparkRadius = 0.16;
+
+  /// Spinner on the Hint button while a hint is worked out.
+  static const hintSpinner = 14.0;
+  static const hintSpinnerStroke = 2.0;
 
   /// Saved bulbs on list rows.
   static const savedBulbWidth = 18.0;

@@ -53,6 +53,23 @@ void main() {
     expect(closed, isTrue);
   });
 
+  testWidgets('close-up: a hint wire says it is locked', (tester) async {
+    await pump(
+      tester,
+      FittingCloseUp(
+        fitting: s1,
+        wiring: wiring.lock(Wire.parse('s1.B', 'db.P')),
+        held: null,
+        onScrew: (_) {},
+        onClose: () {},
+      ),
+    );
+    expect(
+      find.text('B · ${AppStrings.phase} · db.P (${AppStrings.hintLocked})'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('close-up: neutral wire is named neutral', (tester) async {
     final w = Wire.parse('db.N', 's1.B');
     await pump(

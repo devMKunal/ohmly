@@ -18,6 +18,27 @@ abstract final class AppStrings {
   static const undo = 'Undo';
   static const startOver = 'Start over';
   static const myBest = 'My best';
+  static const hint = 'Hint';
+
+  /// Shown under the buttons until a hint is used on this attempt.
+  static const hintCostsBulb =
+      'Hint places one correct wire and locks it. It costs the No hints bulb.';
+  static const hintNoTokens =
+      'No hint tokens left today. New ones come tomorrow; pass a level '
+      'each day for streak bonuses.';
+  static const hintNotNeeded = 'This wiring already works. Press Walk · Test.';
+  static const hintStuck =
+      'A wire you placed cannot be part of a working room. Take one back '
+      'with Undo, then ask again. No token was used.';
+  static const hintNotFound =
+      'Hint could not find a wire that fits the wires you placed. Take one '
+      'or two back with Undo and ask again. No token was used.';
+  static const hintFailed = 'Hint could not work this out. No token was used.';
+  static const hintLocked = 'hint wire, locked';
+
+  /// After a passed test that hit a streak day.
+  static String streakBonus(int tokens) =>
+      'Streak bonus: +$tokens hint token${tokens == 1 ? '' : 's'}';
   static const resumed = 'Picked up where you left off.';
   static const closeBox = 'Close box';
   static const flip = 'Flip';

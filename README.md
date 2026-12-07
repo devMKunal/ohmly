@@ -9,7 +9,7 @@ Ohmly is a Flutter puzzle game that teaches practical house wiring to ITI, diplo
 | Path | What |
 | --- | --- |
 | `packages/ohmly_domain` | Pure Dart circuit engine: model, circuit graph, simulator, lane router, solver. No Flutter. |
-| `packages/ohmly_tools` | Level tools: checker, par solver and the editor's review, plus the `validate` / `solve` CLI. |
+| `packages/ohmly_tools` | Level tools: checker, par solver, hint finder and the editor's review, plus the `validate` / `solve` CLI. |
 | `app/` | The Flutter app. Every feature uses `data/`, `domain/`, `presentation/{bloc,screen,widgets}`; shared code lives in `core/`. |
 
 ## Run the engine tests
@@ -42,10 +42,27 @@ new level on scene art (or a plain grid), or open a bundled one, then:
    and what each load must do).
 5. **Level**: id, title, par, switch-on-neutral rule, scene, given wires.
 6. **Check** runs the same checks as CI (including "the walk reaches every
-   case") and the solver; **Use par** takes the solver's par.
+   case") and the solver; **Use par** takes the solver's par and its wiring
+   as the level's `solution`.
 7. **Export** copies the level file. Save it as
    `app/assets/levels/<id>.json`, list it in `index.json`, and run
    `dart run ohmly_tools validate ../../app/assets/levels` in
    `packages/ohmly_tools`.
+
+## Hints
+
+Hint places one correct wire and locks it (Undo and Start over leave it);
+any hint wire costs that attempt the third ("no hints") bulb. Wires come
+from the level file's `solution`, in its order, so list the phase run
+first. The checker demands a solution of exactly par wires that passes and
+lays out with no crossing; `solve` prints one to paste, and you may
+reorder or hand-write it (the godown's follows the textbook tunnel order).
+When the player wired another valid way, the solver finishes from their
+wires within a check budget.
+
+Tokens (offline, this device only): 3 free a day, topped up on the first
+open of a new local day (unused ones do not pile up); every 3rd day in a
+row with a passed Walk · Test adds 1 bonus token, kept up to 5. Numbers
+live in `GameRules`.
 
 Requires Flutter 3.50 (Dart 3.14). Android first: minSdk 24, targetSdk 36.

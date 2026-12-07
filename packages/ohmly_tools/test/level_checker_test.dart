@@ -10,7 +10,13 @@ import 'helpers/levels.dart';
 /// The game's level files, checked like CI does.
 Level read(String name) => readLevel(name);
 
-Level withPar(Level l, int par, {Wiring? given, Walk? walk}) => Level(
+Level withPar(
+  Level l,
+  int par, {
+  Wiring? given,
+  Walk? walk,
+  List<Wire>? solution,
+}) => Level(
   id: l.id,
   title: l.title,
   fittings: l.fittings,
@@ -19,6 +25,7 @@ Level withPar(Level l, int par, {Wiring? given, Walk? walk}) => Level(
   toggles: l.toggles,
   safety: l.safety,
   par: par,
+  solution: solution ?? l.solution,
   lanes: l.lanes,
   walk: walk ?? l.walk,
 );
@@ -68,7 +75,10 @@ void main() {
 
     test('a wrong par', () {
       final issues = checker.check(withPar(read('c01_l01.json'), 3));
-      expect(issues.single.message, contains('solver needs 2'));
+      expect(issues.map((i) => i.message), [
+        contains('solver needs 2'),
+        'solution has 2 wires but par is 3',
+      ]);
     });
 
     test('given wires that already pass', () {
@@ -84,6 +94,32 @@ void main() {
       expect(issues.map((i) => i.message), contains(contains('already pass')));
     });
 
+    test('a level with par but no stored solution', () {
+      final l = read('c01_l01.json');
+      expect(
+        checker.check(withPar(l, l.par, solution: const [])).single.message,
+        contains('has no solution'),
+      );
+    });
+
+    test('a stored solution that fails', () {
+      final l = read('c01_l01.json');
+      final wrong = [Wire.parse('db.P', 's1.A'), Wire.parse('s1.A', 'lamp1.L')];
+      expect(
+        checker.check(withPar(l, l.par, solution: wrong)).single.message,
+        'solution fails Walk · Test',
+      );
+    });
+
+    test('a stored solution naming a screw not in the room', () {
+      final l = read('c01_l01.json');
+      final wrong = [Wire.parse('db.P', 's9.A'), ...l.solution.skip(1)];
+      expect(
+        checker.check(withPar(l, l.par, solution: wrong)).single.message,
+        contains('not in the room'),
+      );
+    });
+
     test('a level with no tests', () {
       final l = read('c01_l01.json');
       final bare = Level(
@@ -92,6 +128,7 @@ void main() {
         fittings: l.fittings,
         given: l.given,
         par: 2,
+        solution: l.solution,
         lanes: l.lanes,
       );
       expect(checker.check(bare).single.message, contains('no Walk'));
@@ -107,6 +144,7 @@ void main() {
         scenarios: l.scenarios,
         safety: l.safety,
         par: 2,
+        solution: l.solution,
       );
       expect(checker.check(noLanes).single.message, contains('lane map'));
     });
@@ -122,6 +160,7 @@ void main() {
         toggles: l.toggles,
         safety: l.safety,
         par: l.par,
+        solution: l.solution,
         lanes: l.lanes,
         scene: const SceneRef(art: 'x', width: 0.5, height: 0.5),
       );

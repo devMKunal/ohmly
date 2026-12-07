@@ -5,7 +5,10 @@ import 'package:ohmly/core/error/error_reporter.dart';
 import 'package:ohmly/core/error/result.dart';
 import 'package:ohmly/core/id/id_generator.dart';
 import 'package:ohmly/core/time/clock.dart';
+import 'package:ohmly/features/hints/data/datasources/hint_wallet_local_data_source.dart';
+import 'package:ohmly/features/hints/data/models/hint_wallet_model.dart';
 import 'package:ohmly/features/progress/data/datasources/draft_local_data_source.dart';
+import 'package:ohmly/features/progress/domain/entities/wiring_draft.dart';
 import 'package:ohmly/features/progress/data/datasources/progress_local_data_source.dart';
 import 'package:ohmly/features/progress/data/models/level_progress_model.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
@@ -133,17 +136,30 @@ class CountingIdGenerator implements IdGenerator {
 
 /// Drafts kept in a map, honouring the [DraftLocalDataSource] contract.
 class InMemoryDraftSource implements DraftLocalDataSource {
-  final drafts = <String, List<Wire>>{};
+  final drafts = <String, WiringDraft>{};
 
   @override
-  Future<List<Wire>> read(String levelId) async => drafts[levelId] ?? const [];
+  Future<WiringDraft> read(String levelId) async =>
+      drafts[levelId] ?? WiringDraft.empty;
 
   @override
-  Future<void> write(String levelId, List<Wire> wires, DateTime at) async {
-    if (wires.isEmpty) {
+  Future<void> write(String levelId, WiringDraft draft, DateTime at) async {
+    if (draft.isEmpty) {
       drafts.remove(levelId);
     } else {
-      drafts[levelId] = List.unmodifiable(wires);
+      drafts[levelId] = draft;
     }
   }
+}
+
+/// The hint wallet in memory, honouring the [HintWalletLocalDataSource]
+/// contract.
+class InMemoryHintWalletSource implements HintWalletLocalDataSource {
+  HintWalletModel? saved;
+
+  @override
+  Future<HintWalletModel?> read() async => saved;
+
+  @override
+  Future<void> write(HintWalletModel wallet) async => saved = wallet;
 }

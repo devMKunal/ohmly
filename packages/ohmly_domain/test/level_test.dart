@@ -183,6 +183,23 @@ void main() {
       expect(written['title'], 'l1');
     });
 
+    test('keeps the stored solution, in order', () {
+      final level = Level(
+        id: 'x',
+        title: 'x',
+        fittings: const [],
+        given: Wiring.empty,
+        par: 2,
+        solution: [Wire.parse('s1.B', 'lamp1.L'), Wire.parse('db.P', 's1.A')],
+      );
+      final written = level.toJson();
+      expect(written['solution'], [
+        ['lamp1.L', 's1.B'],
+        ['db.P', 's1.A'],
+      ]);
+      expect(Level.fromJson(written).solution, level.solution);
+    });
+
     test('leaves out what a level does not have', () {
       final written = Level(
         id: 'bare',

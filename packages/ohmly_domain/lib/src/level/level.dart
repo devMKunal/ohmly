@@ -20,19 +20,22 @@ final class Level {
     List<ToggleCheck> toggles = const [],
     this.safety = SafetyRule.warn,
     this.par = 0,
+    List<Wire> solution = const [],
     this.lanes,
     this.scene,
     this.walk,
   }) : fittings = List.unmodifiable(fittings),
        scenarios = List.unmodifiable(scenarios),
-       toggles = List.unmodifiable(toggles);
+       toggles = List.unmodifiable(toggles),
+       solution = List.unmodifiable(solution);
 
   /// Reads a level file object.
   ///
   /// Fields: `id`, `title` (defaults to the id), `fittings`
   /// `[{id, kind, at}]`, `given` `[["db.P", "s1.C"]]`, `scenarios`
   /// `[{switches, expect}]`, `toggles` `[{load, switches}]`,
-  /// `rules.switchOnPhase` (`warn`/`fail`), `par`, and `lanes` with nodes
+  /// `rules.switchOnPhase` (`warn`/`fail`), `par`, `solution` (one
+  /// wiring of par wires, `[["db.P", "s1.C"]]`), and `lanes` with nodes
   /// `{id: [x, y]}`, edges `[a, b, tracks, awayX, awayY]` and ports
   /// `{anchor: node}`, `scene` `{art, size: [w, h]}` in metres, and `walk`
   /// `{kind, steps, path}` (see [Walk]).
@@ -86,6 +89,10 @@ final class Level {
           (rules['switchOnPhase'] as String?) ?? SafetyRule.warn.name,
         ),
         par: (json['par'] as int?) ?? 0,
+        solution: [
+          for (final p in _list<List<Object?>>(json['solution'] ?? const []))
+            Wire.parse(p[0]! as String, p[1]! as String),
+        ],
         lanes: switch (json['lanes']) {
           null => null,
           final Map<String, Object?> l => _lanes(l),
@@ -125,6 +132,10 @@ final class Level {
 
   /// Fewest wires the player must place (the solver checks it).
   final int par;
+
+  /// One wiring that passes with [par] placed wires, on top of [given]
+  /// (the checker proves it). Hints place wires from it.
+  final List<Wire> solution;
   final LaneMap? lanes;
 
   /// The painted room, or null for a level without art yet.
@@ -145,6 +156,7 @@ final class Level {
     List<ToggleCheck>? toggles,
     SafetyRule? safety,
     int? par,
+    List<Wire>? solution,
     LaneMap? lanes,
     SceneRef? scene,
     bool clearScene = false,
@@ -159,6 +171,7 @@ final class Level {
     toggles: toggles ?? this.toggles,
     safety: safety ?? this.safety,
     par: par ?? this.par,
+    solution: solution ?? this.solution,
     lanes: lanes ?? this.lanes,
     scene: clearScene ? null : (scene ?? this.scene),
     walk: clearWalk ? null : (walk ?? this.walk),
@@ -166,8 +179,8 @@ final class Level {
 
   /// The level file object that [Level.fromJson] reads back to the same
   /// level. Keys follow the order of the hand-written files; empty
-  /// `scenarios` and `toggles` and absent `walk`, `lanes` and `scene` are
-  /// left out.
+  /// `solution`, `scenarios` and `toggles` and absent `walk`, `lanes` and
+  /// `scene` are left out.
   Map<String, Object?> toJson() {
     List<double> xy(LanePoint p) => [p.x, p.y];
     final lanes = this.lanes;
@@ -184,6 +197,10 @@ final class Level {
         for (final w in given.given) ['${w.a}', '${w.b}'],
       ],
       'par': par,
+      if (solution.isNotEmpty)
+        'solution': [
+          for (final w in solution) ['${w.a}', '${w.b}'],
+        ],
       'rules': {'switchOnPhase': safety.name},
       if (scenarios.isNotEmpty)
         'scenarios': [

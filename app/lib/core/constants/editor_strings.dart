@@ -76,7 +76,7 @@ abstract final class EditorStrings {
   static String solverPar(int par, int levelPar) =>
       'Solver par: $par (level says $levelPar)';
   static const noSolution = 'The solver found no wiring.';
-  static String usePar(int par) => 'Use par $par';
+  static String usePar(int par) => 'Use par $par and this wiring';
   static const solution = 'Solver wiring';
 
   static const exported = 'Level file';

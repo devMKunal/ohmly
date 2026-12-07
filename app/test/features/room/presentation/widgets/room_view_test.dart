@@ -27,6 +27,8 @@ class _MockRoomBloc extends MockBloc<RoomEvent, RoomState>
     implements RoomBloc {}
 
 void main() {
+  group('hints', hintTests);
+
   late _MockRoomBloc bloc;
 
   setUp(() => bloc = _MockRoomBloc());
@@ -294,5 +296,99 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
     });
+  });
+}
+
+void hintTests() {
+  late _MockRoomBloc bloc;
+
+  setUp(() => bloc = _MockRoomBloc());
+
+  Future<void> pump(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: BlocProvider<RoomBloc>.value(
+          value: bloc,
+          child: const RoomView(),
+        ),
+      ),
+    ),
+  );
+
+  const dark = SimResult(
+    mcbTripped: false,
+    loads: {'lamp1': LoadState.off},
+    voltages: {'lamp1': 0},
+    warnings: [],
+  );
+
+  testWidgets('Hint shows the tokens, sends HintPressed and names the cost', (
+    tester,
+  ) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 0},
+        check: dark,
+        hintTokens: 3,
+      ),
+    );
+    await pump(tester);
+    expect(find.text(AppStrings.hintCostsBulb), findsOneWidget);
+    await tester.ensureVisible(find.text('${AppStrings.hint} · 3'));
+    await tester.tap(find.text('${AppStrings.hint} · 3'));
+    verify(() => bloc.add(const HintPressed())).called(1);
+  });
+
+  testWidgets('a hint notice replaces the cost line', (tester) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 0},
+        check: dark,
+        hintTokens: 0,
+        hintNotice: HintNotice.noTokens,
+      ),
+    );
+    await pump(tester);
+    expect(find.text(AppStrings.hintNoTokens), findsOneWidget);
+    expect(find.text(AppStrings.hintCostsBulb), findsNothing);
+  });
+
+  testWidgets('Undo is off when only hint wires are placed', (tester) async {
+    final demo = await demoRoom();
+    final hint = Wire.parse('db.N', 'lamp1.N');
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: demo.copyWith(wiring: Wiring().lock(hint)),
+        switchStates: const {'s1': 0},
+        check: dark,
+        hintTokens: 2,
+      ),
+    );
+    await pump(tester);
+    final undo = tester.widget<OutlinedButton>(
+      find.ancestor(
+        of: find.text(AppStrings.undo),
+        matching: find.byType(OutlinedButton),
+      ),
+    );
+    expect(undo.onPressed, isNull);
+    // A hint is used: the cost line has done its job.
+    expect(find.text(AppStrings.hintCostsBulb), findsNothing);
+  });
+
+  testWidgets('a streak bonus shows after a pass', (tester) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 0},
+        check: dark,
+        hintTokens: 4,
+        streakBonus: 1,
+      ),
+    );
+    await pump(tester);
+    expect(find.text(AppStrings.streakBonus(1)), findsOneWidget);
   });
 }

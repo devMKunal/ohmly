@@ -104,9 +104,16 @@ void main() {
         const AddWalkPoint(LanePoint(0.3, 0.2)),
         const AddWalkPoint(LanePoint(1, 0.2), flip: 's1'),
       ]);
-      level = edit(level, const [RemoveFitting('s1')]);
+      level = edit(level, [
+        SetSolution([
+          Wire.parse('db.P', 's1.C'),
+          Wire.parse('s2.C', 'lamp1.L'),
+        ]),
+        const RemoveFitting('s1'),
+      ]);
       expect(level.fittings.map((f) => f.id), ['db', 's2', 'lamp1']);
       expect(level.given.given, isEmpty);
+      expect(level.solution, [Wire.parse('s2.C', 'lamp1.L')]);
       expect(level.toggles.single.switches, ['s2']);
       expect(level.scenarios.single.switches, {'s2': 1});
       expect(level.walk!.steps, isEmpty);
