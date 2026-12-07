@@ -38,14 +38,8 @@
       "at": "bay3_lamp"
     }
   ],
-  "given": [
-    ["db.N", "lamp1.N"],
-    ["lamp1.N", "lamp2.N"],
-    ["lamp2.N", "lamp3.N"],
-    ["db.P", "s1.A"],
-    ["s1.B", "s2.C"]
-  ],
-  "par": 4,
+  "given": [],
+  "par": 9,
   "rules": {
     "switchOnPhase": "fail"
   },

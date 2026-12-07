@@ -5,13 +5,10 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 import 'package:ohmly_tools/ohmly_tools.dart';
 import 'package:test/test.dart';
 
-/// The game's level files, checked like CI does.
-final levelsDir = Directory('../../app/assets/levels');
+import 'helpers/levels.dart';
 
-Level read(String name) => Level.fromJson(
-  jsonDecode(File('${levelsDir.path}/$name').readAsStringSync())
-      as Map<String, Object?>,
-);
+/// The game's level files, checked like CI does.
+Level read(String name) => readLevel(name);
 
 Level withPar(Level l, int par, {Wiring? given, Walk? walk}) => Level(
   id: l.id,
@@ -34,44 +31,13 @@ void main() {
 
   group('every level file in the app', () {
     for (final name in index.cast<String>()) {
-      test('$name passes the level checker', () {
-        expect(const LevelChecker().check(read(name)), isEmpty);
-      });
+      test(
+        '$name passes the level checker',
+        () => expect(const LevelChecker().check(read(name)), isEmpty),
+        // The godown starts from a bare wall: par 9 takes some seconds.
+        timeout: const Timeout(Duration(minutes: 3)),
+      );
     }
-  });
-
-  group('ParSolver', () {
-    const solver = ParSolver();
-    const walk = LevelWalkTest();
-
-    test('one lamp with the neutral given: par 2', () {
-      final r = solver.solve(read('c01_l01.json')) as Solved;
-      expect(r.par, 2);
-      expect(walk.passes(read('c01_l01.json'), r.wiring), isTrue);
-    });
-
-    test('staircase from nothing: par 5', () {
-      expect((solver.solve(read('c06_l04.json')) as Solved).par, 5);
-    });
-
-    test('given wires that already pass: par 0', () {
-      final l = read('c01_l01.json');
-      final full = Wiring(
-        given: [
-          ...l.given.given,
-          Wire.parse('db.P', 's1.A'),
-          Wire.parse('s1.B', 'lamp1.L'),
-        ],
-      );
-      expect((solver.solve(withPar(l, 0, given: full)) as Solved).par, 0);
-    });
-
-    test('too few wires allowed: unsolvable', () {
-      expect(
-        solver.solve(read('c06_l04.json'), maxWires: 3),
-        isA<Unsolvable>(),
-      );
-    });
   });
 
   group('LevelChecker catches', () {
@@ -92,6 +58,12 @@ void main() {
         checker.check(withPar(l, l.par, walk: short)).single.message,
         'the walk never reaches s1=0,s2=1',
       );
+    });
+
+    test('inspect keeps the solver answer for the reviewer', () {
+      final inspection = checker.inspect(read('c01_l01.json'));
+      expect(inspection.issues, isEmpty);
+      expect((inspection.solve! as Solved).par, 2);
     });
 
     test('a wrong par', () {

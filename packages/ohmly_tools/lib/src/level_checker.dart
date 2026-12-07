@@ -3,6 +3,16 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 import 'par_solver.dart';
 import 'walk_test.dart';
 
+/// What [LevelChecker.inspect] found: the issues, and the solver's answer
+/// (null when the level could not be solved at all, for example it has no
+/// tests), so callers that also want the par need not solve again.
+final class LevelInspection {
+  const LevelInspection(this.issues, [this.solve]);
+
+  final List<LevelIssue> issues;
+  final SolveResult? solve;
+}
+
 /// One thing wrong with a level.
 final class LevelIssue {
   const LevelIssue(this.levelId, this.message);
@@ -36,23 +46,29 @@ final class LevelChecker {
   final WalkRunner walkRunner;
 
   /// Every issue in [level]; empty when it is fine.
-  List<LevelIssue> check(Level level) {
+  List<LevelIssue> check(Level level) => inspect(level).issues;
+
+  /// [check], keeping the solver's answer.
+  LevelInspection inspect(Level level) {
     LevelIssue issue(String m) => LevelIssue(level.id, m);
     if (level.scenarios.isEmpty && level.toggles.isEmpty) {
-      return [issue('has no Walk · Test cases or toggles')];
+      return LevelInspection([issue('has no Walk · Test cases or toggles')]);
     }
     final TestReport givenReport;
     try {
       givenReport = walkTest.run(level, level.given);
     } on ArgumentError catch (e) {
-      return [issue('test names something not in the room: ${e.message}')];
+      return LevelInspection([
+        issue('test names something not in the room: ${e.message}'),
+      ]);
     }
 
     final issues = <LevelIssue>[];
     if (level.par > 0 && givenReport.passed) {
       issues.add(issue('the given wires already pass every test'));
     }
-    switch (solver.solve(level, maxWires: level.par + 2)) {
+    final solved = solver.solve(level, maxWires: level.par + 2);
+    switch (solved) {
       case Unsolvable(:final searchedUpTo):
         issues.add(issue('no wiring of up to $searchedUpTo wires passes'));
       case Solved(:final par, :final wiring):
@@ -62,7 +78,7 @@ final class LevelChecker {
         issues.addAll(_checkLanes(level, wiring, issue));
         issues.addAll(_checkWalk(level, wiring, givenReport, issue));
     }
-    return issues;
+    return LevelInspection(issues, solved);
   }
 
   List<LevelIssue> _checkWalk(

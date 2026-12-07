@@ -1,5 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:ohmly_domain/ohmly_domain.dart';
 
+import 'solver/lamp_polarity.dart';
+import 'solver/necessary_screws.dart';
+import 'solver/needs.dart';
+import 'solver/repair_finder.dart';
+import 'solver/room_model.dart';
+import 'solver/screw_grouping.dart';
+import 'solver/screw_symmetry.dart';
 import 'walk_test.dart';
 
 /// What the solver found.
@@ -27,74 +36,130 @@ final class Unsolvable extends SolveResult {
 /// Finds a level's par: the fewest wires a player must place so that every
 /// Walk · Test case passes.
 ///
-/// Wires are ideal, so only which screws end up joined matters. The solver
-/// searches those groupings, starting from the given wires and adding one
-/// join (one wire) per step, breadth first. The first step with a passing
-/// grouping is the par. Groupings are deduplicated, so each is tested once.
+/// Wires are ideal, so only which screws end up joined matters: the solver
+/// searches screw groupings ([ScrewGrouping]), one wire (one join of two
+/// groups) per step. It is exact, and fast enough for whole rooms from a
+/// bare wall, because of two things that never skip a passing wiring:
+///
+/// - A lower bound: lonely [NecessaryScrews] need at least half as many
+///   wires again. Iterative deepening on "wires so far + bound" proves par
+///   without looking at most groupings.
+/// - Steering: when a grouping fails, [RepairFinder] names group pairs of
+///   which any fix must join one ([Need]s), and the search only tries
+///   those. Needs found higher up stay true below, so they are handed down
+///   and tighten the bound there too.
+///
+/// Groupings are checked on a [RoomModel] (the simulator's rules on small
+/// arrays); the wiring it returns is confirmed with [LevelWalkTest], and
+/// its lamps are turned the right way round ([LampPolarity]).
+///
+/// Each deepening round remembers the groupings it has seen, up to
+/// [ScrewSymmetry] swaps, so each is tested once per round. Everything is in a fixed order, so the same level
+/// always gives the same wiring.
 final class ParSolver {
   const ParSolver([this._walkTest = const LevelWalkTest()]);
 
   final LevelWalkTest _walkTest;
 
   SolveResult solve(Level level, {int maxWires = 10}) {
-    final screws = [for (final f in level.fittings) ...f.terminalRefs]..sort();
-    final index = {for (var i = 0; i < screws.length; i++) screws[i]: i};
-
-    // Start: one group per screw, merged along the given wires.
-    final start = UnionFind(screws.length);
-    for (final w in level.given.given) {
-      start.union(index[w.a]!, index[w.b]!);
-    }
-    var frontier = <_State>[_State(_groups(start, screws.length), const [])];
-    final seen = {frontier.single.key};
-
     if (_walkTest.passes(level, level.given)) return Solved(0, level.given);
-
-    for (var placed = 1; placed <= maxWires; placed++) {
-      final next = <_State>[];
-      for (final state in frontier) {
-        final groups = state.groups;
-        for (var i = 0; i < groups.length; i++) {
-          for (var j = i + 1; j < groups.length; j++) {
-            final merged = [
-              for (var k = 0; k < groups.length; k++)
-                if (k != i && k != j) groups[k],
-              ([...groups[i], ...groups[j]]..sort()),
-            ]..sort(_byFirst);
-            final key = _key(merged);
-            if (!seen.add(key)) continue;
-            final wire = Wire(screws[groups[i].first], screws[groups[j].first]);
-            final wires = [...state.wires, wire];
-            final wiring = Wiring(given: level.given.given, placed: wires);
-            if (_walkTest.passes(level, wiring)) return Solved(placed, wiring);
-            next.add(_State(merged, wires));
-          }
+    final start = ScrewGrouping.start(level.fittings, level.given);
+    final model = RoomModel.of(level);
+    final finder = RepairFinder(model, NecessaryScrews.of(level).screws);
+    final symmetry = ScrewSymmetry.of(level, start.screws);
+    for (var limit = 1; limit <= maxWires; limit++) {
+      final round = _Round(model, finder, symmetry, limit);
+      if (round.search(start, 0, const [], 0) case final found?) {
+        final wiring = found.wiring(level.given);
+        if (!_walkTest.passes(level, wiring)) {
+          throw StateError('RoomModel passed $wiring but the simulator fails');
         }
+        return Solved(
+          found.placed.length,
+          LampPolarity(_walkTest).tidy(level, wiring),
+        );
       }
-      if (next.isEmpty) return Unsolvable(placed);
-      frontier = next;
+      if (!round.hitLimit) return Unsolvable(limit);
     }
     return Unsolvable(maxWires);
   }
-
-  static List<List<int>> _groups(UnionFind uf, int n) {
-    final byRoot = <int, List<int>>{};
-    for (var i = 0; i < n; i++) {
-      (byRoot[uf.find(i)] ??= []).add(i);
-    }
-    return byRoot.values.toList()..sort(_byFirst);
-  }
-
-  static int _byFirst(List<int> a, List<int> b) => a.first.compareTo(b.first);
-
-  static String _key(List<List<int>> groups) =>
-      groups.map((g) => g.join(',')).join('|');
 }
 
-final class _State {
-  _State(this.groups, this.wires) : key = ParSolver._key(groups);
+/// One depth-first round with at most [limit] placed wires.
+final class _Round {
+  _Round(this.model, this.finder, this.symmetry, this.limit);
 
-  final List<List<int>> groups;
-  final List<Wire> wires;
-  final String key;
+  final RoomModel model;
+  final RepairFinder finder;
+  final ScrewSymmetry symmetry;
+  final int limit;
+
+  /// Grouping key to the fewest wires it was reached with.
+  final _seen = <String, int>{};
+
+  /// Some grouping was cut off by [limit]; false means the search space ran
+  /// out, so no number of wires would pass.
+  bool hitLimit = false;
+
+  ScrewGrouping? search(
+    ScrewGrouping grouping,
+    int wires,
+    List<Need> known,
+    int failedBefore,
+  ) {
+    final needed = math.max(
+      finder.wiresStillNeeded(grouping),
+      Need.wiresFor(known),
+    );
+    if (wires + needed > limit) {
+      hitLimit = true;
+      return null;
+    }
+    if (wires == limit) {
+      // A last grouping: checking it costs about what remembering it would.
+      if (model.check(grouping).passes(from: failedBefore)) return grouping;
+      hitLimit = true;
+      return null;
+    }
+    if (wires + 1 == limit && !_oneJoinMeetsAll(grouping, known)) {
+      hitLimit = true;
+      return null;
+    }
+    final key = symmetry.keyOf(grouping);
+    final before = _seen[key];
+    if (before != null && before <= wires) return null;
+    _seen[key] = wires;
+
+    final check = model.check(grouping);
+    if (check.passes(from: failedBefore)) return grouping;
+    final repair = finder.find(check, wiresLeft: limit - wires, known: known);
+    if (repair is OverBudget) hitLimit = true;
+    if (repair is! MustJoin) return null;
+    final failing = check.firstFailing;
+    for (final (a, b) in repair.pairs) {
+      final next = [
+        for (final n in repair.needs)
+          if (n is CrossNeed) ?n.afterJoin(a, b),
+      ];
+      final child = grouping.join(a, b);
+      if (search(child, wires + 1, next, failing) case final found?) {
+        return found;
+      }
+    }
+    return null;
+  }
+
+  /// Some single join meets every need in [known] (with one wire left).
+  static bool _oneJoinMeetsAll(ScrewGrouping grouping, List<Need> known) {
+    if (known.isEmpty) return true;
+    final groups = grouping.groups;
+    final count = groups.length;
+    var smallest = known.first;
+    for (final n in known) {
+      if (n.size(count) < smallest.size(count)) smallest = n;
+    }
+    return smallest
+        .pairs(groups)
+        .any((p) => known.every((n) => n.has(p.$1, p.$2)));
+  }
 }

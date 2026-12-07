@@ -28,12 +28,8 @@
       "at": "middle_lamp"
     }
   ],
-  "given": [
-    ["db.N", "lamp1.N"],
-    ["db.P", "s1.C"],
-    ["lamp1.L", "s3.C"]
-  ],
-  "par": 4,
+  "given": [],
+  "par": 7,
   "rules": {
     "switchOnPhase": "fail"
   },

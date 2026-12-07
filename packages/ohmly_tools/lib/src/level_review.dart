@@ -50,20 +50,28 @@ final class LevelReviewer {
     } on FormatException catch (e) {
       return LevelReview(problems: [e.message]);
     }
-    final problems = [for (final i in checker.check(read)) i.message];
+    final inspection = checker.inspect(read);
+    final problems = [for (final i in inspection.issues) i.message];
     if (read.scenarios.isEmpty && read.toggles.isEmpty) {
       return LevelReview(problems: problems);
     }
-    return switch (solver.solve(
-      read,
-      maxWires: math.max(read.par + 2, searchFloor),
-    )) {
+    // The checker searched par + 2 wires deep; only search again if that
+    // found nothing and the floor goes deeper.
+    final depth = math.max(read.par + 2, searchFloor);
+    final solved = switch (inspection.solve) {
+      Unsolvable() when depth > read.par + 2 => solver.solve(
+        read,
+        maxWires: depth,
+      ),
+      final other => other,
+    };
+    return switch (solved) {
       Solved(:final par, :final wiring) => LevelReview(
         problems: problems,
         solverPar: par,
         solution: wiring.placed.toList(),
       ),
-      Unsolvable() => LevelReview(problems: problems),
+      Unsolvable() || null => LevelReview(problems: problems),
     };
   }
 }
