@@ -25,7 +25,9 @@ class OhmlyApp extends StatefulWidget {
 }
 
 class _OhmlyAppState extends State<OhmlyApp> {
-  late final _router = createAppRouter();
+  late final _router = createAppRouter(
+    observers: [getIt<RouteObserver<ModalRoute<void>>>()],
+  );
 
   @override
   void dispose() {

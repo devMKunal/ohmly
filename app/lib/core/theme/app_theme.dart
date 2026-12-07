@@ -147,6 +147,61 @@ abstract final class ResultColors {
   static const muted = Color(0xFFC9CDDB);
 }
 
+/// The town map (design canvas "Town").
+abstract final class TownColors {
+  static const night = Color(0xFF141A33);
+  static const nightClear = Color(0x00141A33);
+
+  /// The sky behind the town art (design canvas "Town").
+  static const skyTop = Color(0xFF121834);
+  static const skyMid = Color(0xFF26305A);
+  static const skyBottom = Color(0xFF3B3A62);
+  static const chip = Color(0xD926305A);
+  static const chipEdge = Color(0xFF4A5788);
+  static const chipLocked = Color(0xCC141A33);
+  static const muted = Color(0xFFC9CDDB);
+  static const glow = Color(0xFFFFC76B);
+  static const fog = Color(0xFFC9CDDB);
+  static const pole = Color(0xFF9AA1B2);
+  static const wireLive = OhmlyColors.lamp;
+  static const wireDead = Color(0xFF4A5788);
+  static const pulse = Color(0xFFFFE08F);
+
+  /// The paper sheet under the town.
+  static const sheetInk = Color(0xFF22283A);
+  static const sheetCaption = Color(0xFF8A5A12);
+  static const sheetEdge = Color(0xFFE2D9C6);
+  static const railOpen = OhmlyColors.dusk;
+  static const railCurrentEdge = Color(0xFFD08A1F);
+  static const railLockedText = Color(0xFF6A6F7D);
+  static const railLockedEdge = Color(0xFFCFC6B4);
+}
+
+/// The chapter street (design canvas "Street").
+abstract final class StreetColors {
+  /// The top of the street backdrop's sky; fills above it on tall screens.
+  static const skyTop = Color(0xFF121834);
+  static const roadLit = Color(0xFF4A4A6E);
+  static const roadDark = Color(0xFF2E3966);
+  static const dashLit = Color(0xFFE9B566);
+  static const dashDark = Color(0xFF56628F);
+  static const pathLit = OhmlyColors.lamp;
+  static const pathDark = Color(0xFF3A4570);
+  static const node = Color(0xFF26305A);
+  static const nodeEdge = Color(0xFF4A5788);
+  static const nodeSolvedEdge = Color(0xFFFFD36B);
+  static const nodeText = Color(0xFF8B92B0);
+  static const plaque = Color(0xFF26305A);
+  static const plaqueDim = Color(0xFF1E2648);
+  static const plaqueDimText = Color(0xFF6B7499);
+  static const book = Color(0xFF26305A);
+  static const bookEdge = Color(0xFF5A6593);
+  static const muted = Color(0xFFC9CDDB);
+  static const glow = Color(0xFFFFC76B);
+  static const cardCaption = Color(0xFF5C6273);
+  static const shadow = Color(0x73000000);
+}
+
 abstract final class AppTheme {
   /// Game screens are always at dusk.
   static final dusk = ThemeData(

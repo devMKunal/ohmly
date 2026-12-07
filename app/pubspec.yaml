@@ -44,3 +44,12 @@ flutter:
     - path: assets/fittings/
       transformers:
         - package: vector_graphics_compiler
+    - path: assets/town/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/street/
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/ui/
+      transformers:
+        - package: vector_graphics_compiler

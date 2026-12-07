@@ -11,6 +11,7 @@ import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
 import 'package:ohmly/features/room/presentation/widgets/lamp_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/scene_switch.dart';
+import 'package:ohmly/features/town/presentation/widgets/street_home_art.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 void main() {
@@ -36,6 +37,7 @@ void main() {
   testWidgets('tapping the switch lights the lamp', (tester) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.tap(find.text('Demo, pre-wired · One lamp, one switch'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.lightbulb_outline), findsOneWidget);
@@ -53,6 +55,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.tap(find.text('Demo, pre-wired · Two lamps in series (dim)'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('s1: OFF'));
@@ -67,6 +70,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
     await tester.tap(find.text('Wire the switch room'));
     await tester.pumpAndSettle();
@@ -111,11 +115,62 @@ void main() {
     expect(lit, [true, true, true]);
   });
 
+  testWidgets('home is the town; a pass lights its home on the street', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.bulbsTotal(0)), findsOneWidget);
+    // Chapter 1 is open; chapter 6 waits on it.
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('town-area-6'))).label,
+      contains(AppStrings.opensAfter(6)),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('town-walk-street')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('street-node-2')));
+    await tester.pumpAndSettle();
+    for (final (fitting, ref) in [
+      ('db', 'db.P'),
+      ('s1', 's1.A'),
+      ('s1', 's1.B'),
+      ('lamp1', 'lamp1.L'),
+      ('lamp1', 'lamp1.N'),
+      ('db', 'db.N'),
+    ]) {
+      final chip = find.textContaining(RegExp('^$fitting( ·| ✓)'));
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.bySemanticsLabel(ref));
+      await tester.tap(find.bySemanticsLabel(ref));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text(AppStrings.walkTest));
+    await tester.tap(find.text(AppStrings.walkTest));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text(AppStrings.lightUpHome));
+    await tester.tap(find.text(AppStrings.lightUpHome));
+    await tester.pumpAndSettle();
+    final home = tester.widget<StreetHomeArt>(
+      find.byKey(const ValueKey('home-2')),
+    );
+    expect(home.lights, (porch: true, ground: true, first: true));
+
+    // Back on the town, the bulbs are counted.
+    await tester.tap(find.byKey(const ValueKey('street-back')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.bulbsTotal(3)), findsOneWidget);
+  });
+
   testWidgets('Hint places a locked wire and costs the no-hints bulb', (
     tester,
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
     await tester.tap(find.text('Wire the switch room'));
     await tester.pumpAndSettle();
@@ -156,6 +211,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
     await tester.tap(find.text('Wire the switch room'));
     await tester.pumpAndSettle();
@@ -185,6 +241,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.scrollUntilVisible(
       find.text('Staircase: two 2-way switches'),
       200,
@@ -219,6 +276,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.scrollUntilVisible(
       find.text('Staircase: two 2-way switches'),
       200,
@@ -267,6 +325,7 @@ void main() {
     );
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
+    await openAllLevels(tester);
     await tester.tap(find.text(EditorStrings.open));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('c06_l04'), 200);
@@ -296,4 +355,10 @@ void main() {
     );
     expect(copied, startsWith('{\n  "id": "c06_l04",'));
   });
+}
+
+/// Home is the town; the plain list is its side door.
+Future<void> openAllLevels(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel(AppStrings.allLevelsButton));
+  await tester.pumpAndSettle();
 }

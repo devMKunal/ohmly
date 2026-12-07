@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ohmly/core/error/failure.dart';
@@ -8,6 +9,7 @@ import 'package:ohmly/features/room/presentation/bloc/room_bloc.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_event.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
+import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
 import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
 import 'package:ohmly/features/room/domain/usecases/route_room.dart';
@@ -125,6 +127,65 @@ void main() {
     await tester.ensureVisible(find.text(AppStrings.walkTest));
     await tester.tap(find.text(AppStrings.walkTest));
     verify(() => bloc.add(const TestPressed())).called(1);
+  });
+
+  group('after a pass', () {
+    Future<RoomReady> passed(String id) async {
+      final demo = await demoRoom();
+      return RoomReady(
+        room: Room(
+          id: id,
+          title: demo.title,
+          fittings: demo.fittings,
+          wiring: demo.wiring,
+        ),
+        switchStates: const {'s1': 0},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.off},
+          voltages: {'lamp1': 0},
+          warnings: [],
+        ),
+        bulbs: const Bulbs(solved: true, withinPar: true, noHints: false),
+      );
+    }
+
+    testWidgets('Light up the home goes to its street with the bulbs', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(await passed('c01_l02'));
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: BlocProvider<RoomBloc>.value(
+                value: bloc,
+                child: const RoomView(),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/street/:chapter',
+            builder: (_, s) => Text('street ${s.uri}'),
+          ),
+        ],
+      );
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      final button = find.byKey(const ValueKey('room-light-home'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('street /street/1?arrive=c01_l02'), findsOneWidget);
+    });
+
+    testWidgets('a room outside the chapters has no home to light', (
+      tester,
+    ) async {
+      when(() => bloc.state).thenReturn(await passed('demo_one_lamp'));
+      await pump(tester);
+      expect(find.byKey(const ValueKey('room-light-home')), findsNothing);
+    });
   });
 
   testWidgets('shows the failure message key', (tester) async {

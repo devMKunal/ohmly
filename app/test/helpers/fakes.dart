@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:ohmly/core/content/level_place.dart';
 import 'package:ohmly/core/error/error_reporter.dart';
+import 'package:ohmly/core/error/failure.dart';
 import 'package:ohmly/core/error/result.dart';
 import 'package:ohmly/core/id/id_generator.dart';
 import 'package:ohmly/core/time/clock.dart';
@@ -14,6 +16,9 @@ import 'package:ohmly/features/progress/data/models/level_progress_model.dart';
 import 'package:ohmly/features/room/data/datasources/demo_room_data_source.dart';
 import 'package:ohmly/features/room/data/models/room_model.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
+import 'package:ohmly/features/progress/domain/entities/level_progress.dart';
+import 'package:ohmly/features/town/domain/entities/level_entry.dart';
+import 'package:ohmly/features/town/domain/repositories/level_catalog_repository.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 /// Records reported errors instead of printing them.
@@ -162,4 +167,31 @@ class InMemoryHintWalletSource implements HintWalletLocalDataSource {
 
   @override
   Future<void> write(HintWalletModel wallet) async => saved = wallet;
+}
+
+/// A town level entry for [id] (like `c01_l02`), titled by its id.
+LevelEntry levelEntry(String id, {String? title}) =>
+    LevelEntry(id: id, title: title ?? id, place: LevelPlace.of(id)!);
+
+/// Saved progress for [levelId] with [bulbs] (all 3 by default).
+LevelProgress progressFor(
+  String levelId, {
+  Bulbs bulbs = const Bulbs(solved: true, withinPar: true, noHints: true),
+}) => LevelProgress(
+  levelId: levelId,
+  bulbs: bulbs,
+  bestWires: 3,
+  updatedAt: DateTime.utc(2026, 12, 7),
+);
+
+/// The level list from memory; set [failure] to make it fail.
+class FakeLevelCatalog implements LevelCatalogRepository {
+  FakeLevelCatalog(this.levels);
+
+  final List<LevelEntry> levels;
+  Failure? failure;
+
+  @override
+  Future<Result<List<LevelEntry>>> loadAll() async =>
+      failure == null ? Ok(levels) : Err(failure!);
 }

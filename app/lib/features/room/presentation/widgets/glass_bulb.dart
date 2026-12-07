@@ -11,12 +11,13 @@ class GlassBulb extends StatelessWidget {
   final bool lit;
   final double width;
 
-  static const _aspect = 50 / 40;
+  /// Height over width of the design's 40×50 bulb.
+  static const aspect = 50 / 40;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      size: Size(width, width * _aspect),
+      size: Size(width, width * aspect),
       painter: GlassBulbPainter(lit: lit),
     );
   }

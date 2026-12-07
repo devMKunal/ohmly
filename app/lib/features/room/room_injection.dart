@@ -75,7 +75,9 @@ void registerRoomFeature(GetIt di) {
     )
     ..registerLazySingleton(() => FindHint(di()))
     ..registerLazySingleton(PlaceHintWire.new)
-    ..registerFactory(() => RoomListCubit(repository: di(), loadProgress: di()))
+    ..registerFactory(
+      () => RoomListCubit(repository: di(), loadProgress: di(), loadTown: di()),
+    )
     ..registerFactory(
       () => RoomBloc(
         repository: di(),

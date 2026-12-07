@@ -157,6 +157,121 @@ abstract final class AppSizes {
   static const savedBulbGap = 2.0;
 }
 
+/// How the town and street show progress (design canvas "Town",
+/// "Street"; sizes in design units of their art).
+abstract final class TownLook {
+  /// An open area with no bulbs yet still glows this much; each bulb adds
+  /// to it until all 24 light the area fully.
+  static const litFloor = 0.2;
+
+  /// Glow radius over a lit building, plus this much per unit of height.
+  static const glowRadius = 28.0;
+  static const glowPerHeight = 0.4;
+  static const glowAlpha = 0.55;
+
+  /// Fog over a locked area.
+  static const fogWidth = 70.0;
+  static const fogHeight = 30.0;
+  static const fogAlpha = 0.10;
+  static const fogDrift = 6.0;
+
+  /// Overhead lines and the current dots on live ones.
+  static const wireSag = 8.0;
+  static const wireLiveWidth = 1.8;
+  static const wireDeadWidth = 1.2;
+  static const poleWidth = 1.6;
+  static const poleArm = 0.25;
+  static const poleArmDrop = 2.0;
+  static const pulseRadius = 2.5;
+
+  /// Chapter badges on the town and the current chapter's chip.
+  static const badge = 26.0;
+  static const badgeFont = 12.0;
+  static const badgeCurrent = 32.0;
+  static const badgeCurrentEdge = 2.0;
+  static const badgeFontCurrent = 15.0;
+  static const chipGap = 4.0;
+  static const chipShadow = 12.0;
+
+  /// Dashed ring on the ground round the current chapter's plot.
+  static const ringWidth = 2.0;
+  static const ringDash = 5.0;
+  static const ringGap = 4.0;
+  static const chipFont = 12.0;
+  static const chipRadius = 12.0;
+  static const chipPadH = 10.0;
+  static const chipPadV = 6.0;
+  static const lockIcon = 12.0;
+
+  /// Where the sky behind the town turns from night to dusk.
+  static const skyMidStop = 0.6;
+
+  /// Header over the town and street.
+  static const headerButton = 44.0;
+  static const headerIcon = 22.0;
+  static const logo = 34.0;
+  static const logoFont = 26.0;
+  static const bulbChipBulb = 14.0;
+
+  /// The paper sheet under the town.
+  static const sheetRadius = 24.0;
+  static const sheetOverlap = 24.0;
+
+  /// Its text is real screen size (the town and street art scale), so it
+  /// is set larger than the canvas mock-up's 12 and 21 px (Dev, Dec 7:
+  /// too small to read on a phone).
+  static const sheetCaptionFont = 14.0;
+  static const sheetTitleFont = 26.0;
+  static const sheetButtonFont = 16.0;
+  static const railDot = 28.0;
+  static const railFont = 13.0;
+  static const railGap = 6.0;
+  static const continueHeight = 56.0;
+  static const buttonRadius = 16.0;
+  static const captionFont = 12.0;
+  static const titleFont = 21.0;
+  static const continueFont = 18.0;
+
+  /// Street: plaques, nodes, the bottom card, glows round lit homes.
+  static const plaqueFont = 10.0;
+  static const plaqueRadius = 5.0;
+  static const nodeFont = 14.0;
+  static const nodeFontNext = 18.0;
+  static const nodeEdge = 1.5;
+  static const nodeEdgeNext = 5.0;
+  static const roadLine = 2.0;
+  static const roadDash = 8.0;
+  static const roadGap = 10.0;
+  static const pathWidth = 3.0;
+  static const pathDash = 2.0;
+  static const pathGap = 5.0;
+  static const homeGlowWidth = 100.0;
+  static const homeGlowHeight = 46.0;
+  static const porchGlowRadius = 16.0;
+  static const soonOpacity = 0.45;
+  static const conceptIcon = Size(24, 17);
+  static const conceptLabelWidth = 110.0;
+  static const conceptLabelGap = 4.0;
+  static const conceptFont = 11.0;
+  static const cardBottom = 14.0;
+  static const backIcon = 20.0;
+  static const headerFade = 0.7;
+  static const cardShadow = 24.0;
+  static const cardRadius = 20.0;
+  static const cardInset = 12.0;
+  static const playHeight = 48.0;
+
+  /// Bulbs flying into a home: their size at the start and on landing,
+  /// where they start (design units of the street), how high they arc,
+  /// and how much the flights overlap.
+  static const flightStartWidth = 44.0;
+  static const flightEndWidth = 12.0;
+  static const flightStartY = 420.0;
+  static const flightSpread = 52.0;
+  static const flightArc = 90.0;
+  static const flightOverlap = 0.4;
+}
+
 /// The debug level editor (dev builds only).
 abstract final class EditorLimits {
   /// Undo steps kept.

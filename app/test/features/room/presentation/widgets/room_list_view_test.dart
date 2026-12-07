@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:ohmly/core/constants/app_strings.dart';
 import 'package:ohmly/features/progress/domain/entities/level_progress.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_list_cubit.dart';
 import 'package:ohmly/features/room/presentation/bloc/room_list_state.dart';
@@ -63,5 +64,24 @@ void main() {
         .properties
         .label;
     expect(label, '2 of 3 bulbs');
+  });
+
+  testWidgets('a locked room shows a lock instead of bulbs', (tester) async {
+    final room = await demoRoom();
+    final cubit = _MockCubit();
+    when(() => cubit.state)
+        .thenReturn(RoomListReady([room], locked: {room.id}));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocProvider<RoomListCubit>.value(
+            value: cubit,
+            child: const RoomListView(),
+          ),
+        ),
+      ),
+    );
+    expect(find.text(AppStrings.lockedLevel), findsOneWidget);
+    expect(find.byType(SavedBulbs), findsNothing);
   });
 }

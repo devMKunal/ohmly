@@ -113,4 +113,74 @@ abstract final class AppStrings {
       'neutral.';
   static const mcbShort = 'MCB tripped';
   static const walkPassed = 'Every step works.';
+
+  // Town and street (design canvas "Town", "Street").
+  static const appName = 'Ohmly';
+  static const allLevels = 'All levels';
+  static const allLevelsButton = 'All levels as a list';
+  static const back = 'Back';
+  static const play = 'Play';
+  static const tapLitArea = 'Tap a lit area to walk its street';
+  static const walkTheStreet = 'Walk the street';
+  static const comingSoon = 'Coming soon';
+  static const tapToEnter = 'tap to enter';
+  static const nextHome = 'Next home · 3 lights to switch on';
+  static const streetAllLit = 'Every home on this street is lit.';
+  static const streetBuiltLit = 'Every home built so far is lit. More soon.';
+  static const backToTown = 'Back to town';
+  static const homeNotBuilt = 'not built yet';
+  static const lightUpHome = 'Light up the home';
+  static const chapterLocked = 'This chapter is still locked.';
+  static const lockedLevel = 'locked';
+  static String bulbsTotal(int n) => '$n bulbs';
+  static String chapterBadge(int chapter) => 'Ch $chapter';
+  static String continueLevel(String label, String title) =>
+      'Continue · $label $title';
+  static String homesLit(int lit, int of) => '$lit of $of lit';
+  static String chapterCaption(int chapter) =>
+      'Chapter $chapter · ${chapterLab[chapter]}';
+  static String opensAfter(int chapter) => 'opens after Ch ${chapter - 1}';
+  static String solveMore(int n, int chapter) =>
+      'Solve $n more in Ch ${chapter - 1}';
+  static String conceptAfter(int chapter) => 'Concept card\nafter $chapter-8';
+  static String homeLabel(String label, String title, int bulbs) =>
+      'Home $label, $title, $bulbs $of 3 $bulbsWord';
+  static const bulbsWord = 'bulbs';
+
+  /// Chapter titles and lab practicals (design doc, "v1 content").
+  static const chapterTitles = {
+    1: 'Close the loop',
+    2: 'One lamp, one SP switch',
+    3: 'Two lamps, two switches',
+    4: 'Series vs parallel',
+    5: 'Short circuit, fuse and MCB',
+    6: 'Staircase wiring',
+    7: 'Corridor, 3 locations',
+    8: 'Godown (tunnel) wiring',
+    9: 'Switchboard and fault finding',
+  };
+  static const chapterLab = {
+    1: 'Basics',
+    2: 'Lab practical A',
+    3: 'Lab practical B',
+    4: 'Basics',
+    5: 'Safety',
+    6: 'Lab practical C',
+    7: 'Lab practical D',
+    8: 'Domestic wiring',
+    9: 'Domestic wiring',
+  };
+
+  /// The town area of each chapter (design canvas, progression board).
+  static const areaNames = {
+    1: 'Our home',
+    2: "Neighbour's house",
+    3: 'Chai shop row',
+    4: 'Market street',
+    5: 'Power house',
+    6: 'Two-storey homes',
+    7: 'School',
+    8: 'Godown lane',
+    9: 'Town hall',
+  };
 }

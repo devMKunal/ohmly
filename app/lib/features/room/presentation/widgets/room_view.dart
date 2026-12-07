@@ -1,10 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/content/level_place.dart';
+import '../../../../core/router/routes.dart';
 import '../../../hints/presentation/widgets/hint_button.dart';
 import '../bloc/room_bloc.dart';
 import '../bloc/room_event.dart';
@@ -318,6 +321,18 @@ class RoomView extends StatelessWidget {
                             context.read<RoomBloc>().add(ReplayRequested(i)),
                       ),
                     if (bulbs != null) BulbsRow(bulbs: bulbs),
+                    // Passed: the bulbs fly on to this level's home.
+                    if ((bulbs?.solved ?? false, LevelPlace.of(room.id)) case (
+                      true,
+                      final place?,
+                    ))
+                      FilledButton(
+                        key: const ValueKey('room-light-home'),
+                        onPressed: () => context.go(
+                          Routes.streetFor(place.chapter, arriving: room.id),
+                        ),
+                        child: const Text(AppStrings.lightUpHome),
+                      ),
                     if (streakBonus > 0)
                       Text(AppStrings.streakBonus(streakBonus)),
                     if (saveFailure != null)
