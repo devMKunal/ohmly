@@ -1,0 +1,97 @@
+{
+  "id": "c02_l05",
+  "title": "Leave the cracked holder off",
+  "brief": "The door lamp's holder is cracked, so it must stay off. The switch by the door should work the lamp over the bed.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "s1",
+      "kind": "switch1",
+      "at": "door_switch",
+      "name": "Door switch"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "bed_lamp",
+      "name": "Bed lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "door_lamp",
+      "name": "Door lamp"
+    },
+    {
+      "id": "jb1",
+      "kind": "junction",
+      "at": "jb_bed",
+      "name": "Junction box"
+    }
+  ],
+  "given": [],
+  "par": 3,
+  "solution": [
+    ["db.P", "s1.A"],
+    ["lamp1.L", "s1.B"],
+    ["db.N", "lamp1.N"]
+  ],
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "scenarios": [
+    {
+      "switches": {
+        "s1": 0
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1
+      },
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "off"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.38, 2.24],
+      "dbTop": [0.38, 3],
+      "door_switch": [1.76, 1.49],
+      "door_switchTop": [1.76, 3],
+      "bed_lamp": [2.7, 3],
+      "door_lamp": [1.15, 3],
+      "jb_bed": [1.95, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["door_switch", "door_switchTop", 8, 1, 0],
+      ["dbTop", "door_lamp", 8, 0, -1],
+      ["door_lamp", "door_switchTop", 8, 0, -1],
+      ["door_switchTop", "jb_bed", 8, 0, -1],
+      ["jb_bed", "bed_lamp", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "door_switch": "door_switch",
+      "bed_lamp": "bed_lamp",
+      "door_lamp": "door_lamp",
+      "jb_bed": "jb_bed"
+    }
+  },
+  "scene": {
+    "art": "home_bedroom",
+    "size": [4.6, 3.4]
+  }
+}

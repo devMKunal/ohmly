@@ -55,7 +55,11 @@ void main() {
     });
 
     test('following every hint from a bare wall passes, at par', () {
-      for (final name in ['c02_l02.json', 'c06_l04.json', 'c07_l01.json']) {
+      for (final name in [
+        'sp_switch_bare.json',
+        'c06_l04.json',
+        'c07_l01.json',
+      ]) {
         final l = readLevel(name);
         final done = followHints(l, l.given);
         expect(walk.passes(l, done), isTrue, reason: name);
@@ -96,7 +100,7 @@ void main() {
   });
 
   test('a short to the neutral is stuck: no wire can fix it', () {
-    final l = readLevel('c02_l02.json');
+    final l = readLevel('sp_switch_bare.json');
     final w = wired(l, [
       ['db.P', 'db.N'],
     ]);

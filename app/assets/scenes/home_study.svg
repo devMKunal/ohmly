@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 340" width="360" height="340">
+<!-- Ohmly scene home_study: small study room of a two-storey home: door, window over a study table with a chair and books, a wall clock; the DB sits left of the door. 100 units = 1 m; floor at y 316, ceiling at y 22 (2.94 m clear). Fittings, wires, lamp glow and the dusk dim are drawn in code. -->
+<defs>
+<linearGradient id="ws" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#E4ECDF"/>
+<stop offset="1" stop-color="#D3DDCB"/>
+</linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#26305E"/>
+<stop offset="1" stop-color="#4A5486"/>
+</linearGradient>
+</defs>
+<rect width="360" height="340" fill="url(#ws)"/>
+<!-- ceiling slab -->
+<rect x="0" y="0" width="360" height="22" fill="#CFC4B0"/>
+<rect x="0" y="22" width="360" height="3" fill="#B5AC9C"/>
+<!-- skirting and kota stone floor -->
+<rect x="0" y="306" width="360" height="10" fill="#B9AC94"/>
+<rect x="0" y="316" width="360" height="24" fill="#8F877A"/>
+<rect x="0" y="316" width="360" height="3" fill="#B5AC9C"/>
+<path d="M60 319V340M150 319V340M240 319V340M330 319V340" stroke="#837B6E" stroke-width="1.2"/>
+<!-- door -->
+<rect x="74" y="100" width="92" height="216" fill="#6B4A2C"/>
+<rect x="80" y="106" width="80" height="210" fill="#8A6440"/>
+<rect x="88" y="116" width="64" height="78" fill="#94704A" stroke="#7A5634" stroke-width="2"/>
+<rect x="88" y="204" width="64" height="96" fill="#94704A" stroke="#7A5634" stroke-width="2"/>
+<rect x="146" y="208" width="4" height="14" rx="2" fill="#E9C46A"/>
+<!-- window -->
+<rect x="226" y="110" width="92" height="88" fill="#7A5634"/>
+<rect x="232" y="116" width="80" height="76" fill="url(#sky)"/>
+<circle cx="296" cy="132" r="4" fill="#F7E7C0"/>
+<path d="M232 176 Q254 160 272 172 Q292 156 312 170 V192 H232 Z" fill="#232A4C"/>
+<rect x="270" y="116" width="4" height="76" fill="#7A5634"/>
+<rect x="222" y="198" width="100" height="6" fill="#B5AC9C"/>
+<!-- wall clock -->
+<circle cx="336" cy="128" r="15" fill="#F4EFE6" stroke="#7A5634" stroke-width="3"/>
+<path d="M336 128V118M336 128L343 132" stroke="#343848" stroke-width="2" stroke-linecap="round"/>
+<!-- study table, books and chair -->
+<rect x="214" y="236" width="128" height="8" fill="#7A5634"/>
+<rect x="220" y="244" width="8" height="72" fill="#6B4A2C"/>
+<rect x="328" y="244" width="8" height="72" fill="#6B4A2C"/>
+<rect x="290" y="244" width="38" height="40" fill="#8A6440"/>
+<rect x="232" y="222" width="30" height="14" fill="#4F6D8A"/>
+<rect x="236" y="212" width="26" height="10" fill="#C97A52"/>
+<rect x="268" y="226" width="22" height="10" rx="1" fill="#F4EFE6" stroke="#A89F8E"/>
+<rect x="244" y="252" width="40" height="8" rx="2" fill="#5E6670"/>
+<rect x="276" y="214" width="6" height="46" rx="2" fill="#5E6670"/>
+<rect x="250" y="260" width="5" height="56" fill="#4A5058"/>
+<rect x="274" y="260" width="5" height="56" fill="#4A5058"/>
+</svg>

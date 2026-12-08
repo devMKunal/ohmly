@@ -1,42 +1,41 @@
 {
   "id": "c02_l03",
   "title": "Two lamps, one switch",
-  "brief": "One switch should work both lamps together, each at full brightness.",
+  "brief": "Guests come in through the front door. The switch beside it should light the hall and dining lamps together, both at full brightness.",
   "fittings": [
     {
       "id": "db",
       "kind": "db",
-      "at": "ground_wall_left",
+      "at": "db_wall",
       "name": "DB"
     },
     {
       "id": "s1",
       "kind": "switch1",
-      "at": "wall_s1",
-      "name": "Room switch"
+      "at": "entry_switch",
+      "name": "Hall switch"
     },
     {
       "id": "lamp1",
       "kind": "lamp",
-      "at": "ceiling_lamp1",
-      "name": "Front lamp"
+      "at": "hall_lamp",
+      "name": "Hall lamp"
     },
     {
       "id": "lamp2",
       "kind": "lamp",
-      "at": "ceiling_lamp2",
-      "name": "Back lamp"
+      "at": "dining_lamp",
+      "name": "Dining lamp"
     }
   ],
-  "given": [
-    ["db.P", "s1.A"]
-  ],
-  "par": 4,
+  "given": [],
+  "par": 5,
   "solution": [
+    ["db.P", "s1.A"],
     ["lamp1.L", "s1.B"],
-    ["lamp1.L", "lamp2.L"],
+    ["lamp2.L", "s1.B"],
     ["db.N", "lamp1.N"],
-    ["db.N", "lamp2.N"]
+    ["lamp1.N", "lamp2.N"]
   ],
   "rules": {
     "switchOnPhase": "fail"
@@ -63,35 +62,29 @@
   ],
   "lanes": {
     "nodes": {
-      "db": [0.4, 1.6],
-      "s1": [1, 1.25],
-      "l1": [1.8, 2.6],
-      "l2": [2.5, 2.6],
-      "dbTop": [0.4, 2.6],
-      "s1Top": [1, 2.6],
-      "nDb": [0.2, 1.6],
-      "nTop": [0.2, 2.75],
-      "nL1": [1.8, 2.75],
-      "nL2": [2.5, 2.75]
+      "db": [0.4, 2.24],
+      "dbTop": [0.4, 3],
+      "entry_switch": [1.8, 1.49],
+      "entry_switchTop": [1.8, 3],
+      "hall_lamp": [1.45, 3],
+      "dining_lamp": [2.85, 3]
     },
     "edges": [
-      ["db", "dbTop", 4, 1, 0],
-      ["s1", "s1Top", 4, 1, 0],
-      ["dbTop", "s1Top", 4, 0, -1],
-      ["s1Top", "l1", 4, 0, -1],
-      ["l1", "l2", 4, 0, -1],
-      ["db", "nDb", 2, 0, 1],
-      ["nDb", "nTop", 2, 1, 0],
-      ["nTop", "nL1", 2, 0, -1],
-      ["nL1", "nL2", 2, 0, -1],
-      ["nL1", "l1", 2, 1, 0],
-      ["nL2", "l2", 2, 1, 0]
+      ["db", "dbTop", 8, 1, 0],
+      ["entry_switch", "entry_switchTop", 8, -1, 0],
+      ["dbTop", "hall_lamp", 8, 0, -1],
+      ["hall_lamp", "entry_switchTop", 8, 0, -1],
+      ["entry_switchTop", "dining_lamp", 8, 0, -1]
     ],
     "ports": {
-      "ground_wall_left": "db",
-      "wall_s1": "s1",
-      "ceiling_lamp1": "l1",
-      "ceiling_lamp2": "l2"
+      "db_wall": "db",
+      "entry_switch": "entry_switch",
+      "hall_lamp": "hall_lamp",
+      "dining_lamp": "dining_lamp"
     }
+  },
+  "scene": {
+    "art": "home_hall",
+    "size": [5.6, 3.4]
   }
 }

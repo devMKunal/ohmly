@@ -61,6 +61,8 @@ void main() {
         'home_verandah',
         'home_hall',
         'home_ground_floor',
+        'home_study',
+        'home_bedroom',
         'stairwell_a2',
         'corridor_school',
         'godown_tunnel',

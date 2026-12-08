@@ -1,0 +1,91 @@
+{
+  "id": "c02_l07",
+  "title": "The switch clicks, nothing lights",
+  "brief": "Since the last repair, the study switch clicks but neither lamp lights. Find what was missed so both work from the switch again.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "s1",
+      "kind": "switch1",
+      "at": "door_switch",
+      "name": "Door switch"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "study_lamp",
+      "name": "Study lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "table_lamp",
+      "name": "Table lamp"
+    }
+  ],
+  "given": [
+    ["db.P", "s1.A"],
+    ["lamp1.L", "lamp2.L"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"]
+  ],
+  "par": 1,
+  "solution": [
+    ["lamp1.L", "s1.B"]
+  ],
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "scenarios": [
+    {
+      "switches": {
+        "s1": 0
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1
+      },
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.38, 2.24],
+      "dbTop": [0.38, 3],
+      "door_switch": [1.8, 1.49],
+      "door_switchTop": [1.8, 3],
+      "study_lamp": [2.1, 3],
+      "table_lamp": [2.8, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["door_switch", "door_switchTop", 8, 1, 0],
+      ["dbTop", "door_switchTop", 8, 0, -1],
+      ["door_switchTop", "study_lamp", 8, 0, -1],
+      ["study_lamp", "table_lamp", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "door_switch": "door_switch",
+      "study_lamp": "study_lamp",
+      "table_lamp": "table_lamp"
+    }
+  },
+  "scene": {
+    "art": "home_study",
+    "size": [3.6, 3.4]
+  }
+}

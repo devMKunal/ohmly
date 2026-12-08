@@ -11,9 +11,12 @@ void main() {
   const walk = LevelWalkTest();
 
   test('one lamp with the neutral given: par 2', () {
-    final r = solver.solve(readLevel('c02_l01.json')) as Solved;
+    final r = solver.solve(readLevel('sp_switch_neutral_given.json')) as Solved;
     expect(r.par, 2);
-    expect(walk.passes(readLevel('c02_l01.json'), r.wiring), isTrue);
+    expect(
+      walk.passes(readLevel('sp_switch_neutral_given.json'), r.wiring),
+      isTrue,
+    );
   });
 
   test('staircase from nothing: par 5', () {
@@ -21,7 +24,7 @@ void main() {
   });
 
   test('given wires that already pass: par 0', () {
-    final l = readLevel('c02_l01.json');
+    final l = readLevel('sp_switch_neutral_given.json');
     final full = Wiring(
       given: [
         ...l.given.given,

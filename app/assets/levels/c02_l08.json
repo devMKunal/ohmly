@@ -1,0 +1,112 @@
+{
+  "id": "c02_l08",
+  "title": "Kitchen switch, store lamp",
+  "brief": "The kitchen switch should light both kitchen lamps at full brightness. The store lamp has no switch yet, so it stays on from the DB.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "s1",
+      "kind": "switch1",
+      "at": "kitchen_switch",
+      "name": "Kitchen switch"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "kitchen_lamp1",
+      "name": "Kitchen lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "kitchen_lamp2",
+      "name": "Platform lamp"
+    },
+    {
+      "id": "lamp3",
+      "kind": "lamp",
+      "at": "store_lamp",
+      "name": "Store lamp"
+    },
+    {
+      "id": "jb1",
+      "kind": "junction",
+      "at": "jb_kitchen",
+      "name": "Junction box"
+    }
+  ],
+  "given": [],
+  "par": 7,
+  "solution": [
+    ["db.P", "s1.A"],
+    ["lamp1.L", "s1.B"],
+    ["lamp3.L", "s1.A"],
+    ["lamp1.L", "lamp2.L"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"],
+    ["lamp2.N", "lamp3.N"]
+  ],
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "scenarios": [
+    {
+      "switches": {
+        "s1": 0
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off",
+        "lamp3": "bright"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1
+      },
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright",
+        "lamp3": "bright"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.4, 2.24],
+      "dbTop": [0.4, 3],
+      "kitchen_switch": [3.88, 1.49],
+      "kitchen_switchTop": [3.88, 3],
+      "kitchen_lamp1": [4.3, 3],
+      "kitchen_lamp2": [5.85, 3],
+      "store_lamp": [7.1, 3],
+      "jb_kitchen": [5.05, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["kitchen_switch", "kitchen_switchTop", 8, 1, 0],
+      ["dbTop", "kitchen_switchTop", 8, 0, -1],
+      ["kitchen_switchTop", "kitchen_lamp1", 8, 0, -1],
+      ["kitchen_lamp1", "jb_kitchen", 8, 0, -1],
+      ["jb_kitchen", "kitchen_lamp2", 8, 0, -1],
+      ["kitchen_lamp2", "store_lamp", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "kitchen_switch": "kitchen_switch",
+      "kitchen_lamp1": "kitchen_lamp1",
+      "kitchen_lamp2": "kitchen_lamp2",
+      "store_lamp": "store_lamp",
+      "jb_kitchen": "jb_kitchen"
+    }
+  },
+  "scene": {
+    "art": "home_ground_floor",
+    "size": [7.6, 3.4]
+  }
+}

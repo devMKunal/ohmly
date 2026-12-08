@@ -51,7 +51,7 @@ void main() {
   });
 
   test('the DB is never swapped', () {
-    final level = readLevel('c02_l01.json');
+    final level = readLevel('sp_switch_neutral_given.json');
     final s = ScrewSymmetry.of(
       level,
       ScrewGrouping.start(level.fittings, level.given).screws,

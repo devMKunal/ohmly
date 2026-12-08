@@ -1,0 +1,99 @@
+{
+  "id": "c02_l04",
+  "title": "Switch at the far door",
+  "brief": "The bedroom switch is by the far door, away from the DB. It should light both bedroom lamps at full brightness.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "s1",
+      "kind": "switch1",
+      "at": "bedroom_switch",
+      "name": "Bedroom switch"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "bed_lamp1",
+      "name": "Bed lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "bed_lamp2",
+      "name": "Window lamp"
+    },
+    {
+      "id": "jb1",
+      "kind": "junction",
+      "at": "jb_bed",
+      "name": "Junction box"
+    }
+  ],
+  "given": [],
+  "par": 5,
+  "solution": [
+    ["db.P", "s1.A"],
+    ["lamp1.L", "lamp2.L"],
+    ["lamp2.L", "s1.B"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"]
+  ],
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "scenarios": [
+    {
+      "switches": {
+        "s1": 0
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1
+      },
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.4, 2.24],
+      "dbTop": [0.4, 3],
+      "bedroom_switch": [3.35, 1.49],
+      "bedroom_switchTop": [3.35, 3],
+      "bed_lamp1": [1.25, 3],
+      "bed_lamp2": [2.75, 3],
+      "jb_bed": [1.95, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["bedroom_switch", "bedroom_switchTop", 8, -1, 0],
+      ["dbTop", "bed_lamp1", 8, 0, -1],
+      ["bed_lamp1", "jb_bed", 8, 0, -1],
+      ["jb_bed", "bed_lamp2", 8, 0, -1],
+      ["bed_lamp2", "bedroom_switchTop", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "bedroom_switch": "bedroom_switch",
+      "bed_lamp1": "bed_lamp1",
+      "bed_lamp2": "bed_lamp2",
+      "jb_bed": "jb_bed"
+    }
+  },
+  "scene": {
+    "art": "home_ground_floor",
+    "size": [7.6, 3.4]
+  }
+}

@@ -19,9 +19,7 @@ void main() {
       final models = await source.readAll();
       expect(models.map((m) => m.level.id), [
         for (var i = 1; i <= 8; i++) 'c01_l0$i',
-        'c02_l01',
-        'c02_l02',
-        'c02_l03',
+        for (var i = 1; i <= 8; i++) 'c02_l0$i',
         'c04_l01',
         'c06_l04',
         'c07_l01',

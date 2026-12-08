@@ -67,14 +67,43 @@ void main() {
       );
     });
 
+    test('lanes are judged on the stored solution, not the solver\'s', () {
+      // The solver loops c02_l08's neutrals as a star from the DB, which
+      // crosses on one ceiling run; the stored loop-in solution does not.
+      final l = read('c02_l08.json');
+      final solved = const ParSolver().solve(l) as Solved;
+      final routes = const LaneRouter().route(
+        map: l.lanes!,
+        fittings: l.fittings,
+        wiring: solved.wiring,
+      ) as RouteLaidOut;
+      expect(
+        LaneGeometry(l.lanes!, spacing: 0.05).crossings(routes.routes),
+        greaterThan(0),
+      );
+      expect(checker.check(l), isEmpty);
+      expect(
+        checker.check(withPar(l, l.par, solution: const [])),
+        contains(
+          isA<LevelIssue>().having(
+            (i) => i.message,
+            'message',
+            contains('crossing'),
+          ),
+        ),
+      );
+    });
+
     test('inspect keeps the solver answer for the reviewer', () {
-      final inspection = checker.inspect(read('c02_l01.json'));
+      final inspection = checker.inspect(read('sp_switch_neutral_given.json'));
       expect(inspection.issues, isEmpty);
       expect((inspection.solve! as Solved).par, 2);
     });
 
     test('a wrong par', () {
-      final issues = checker.check(withPar(read('c02_l01.json'), 3));
+      final issues = checker.check(
+        withPar(read('sp_switch_neutral_given.json'), 3),
+      );
       expect(issues.map((i) => i.message), [
         contains('solver needs 2'),
         'solution has 2 wires but par is 3',
@@ -82,7 +111,7 @@ void main() {
     });
 
     test('given wires that already pass', () {
-      final l = read('c02_l01.json');
+      final l = read('sp_switch_neutral_given.json');
       final full = Wiring(
         given: [
           ...l.given.given,
@@ -95,7 +124,7 @@ void main() {
     });
 
     test('a level with par but no stored solution', () {
-      final l = read('c02_l01.json');
+      final l = read('sp_switch_neutral_given.json');
       expect(
         checker.check(withPar(l, l.par, solution: const [])).single.message,
         contains('has no solution'),
@@ -103,7 +132,7 @@ void main() {
     });
 
     test('a stored solution that fails', () {
-      final l = read('c02_l01.json');
+      final l = read('sp_switch_neutral_given.json');
       final wrong = [Wire.parse('db.P', 's1.A'), Wire.parse('s1.A', 'lamp1.L')];
       expect(
         checker.check(withPar(l, l.par, solution: wrong)).single.message,
@@ -112,7 +141,7 @@ void main() {
     });
 
     test('a stored solution naming a screw not in the room', () {
-      final l = read('c02_l01.json');
+      final l = read('sp_switch_neutral_given.json');
       final wrong = [Wire.parse('db.P', 's9.A'), ...l.solution.skip(1)];
       expect(
         checker.check(withPar(l, l.par, solution: wrong)).single.message,
@@ -121,7 +150,7 @@ void main() {
     });
 
     test('a level with no tests', () {
-      final l = read('c02_l01.json');
+      final l = read('sp_switch_neutral_given.json');
       final bare = Level(
         id: l.id,
         title: l.title,
@@ -135,7 +164,7 @@ void main() {
     });
 
     test('a missing lane map', () {
-      final l = read('c02_l01.json');
+      final l = read('sp_switch_neutral_given.json');
       final noLanes = Level(
         id: l.id,
         title: l.title,

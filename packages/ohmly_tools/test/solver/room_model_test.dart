@@ -4,7 +4,6 @@ import 'package:ohmly_tools/src/solver/screw_grouping.dart';
 import 'package:test/test.dart';
 
 import '../helpers/levels.dart';
-import '../helpers/random_rooms.dart';
 
 void main() {
   const walk = LevelWalkTest();
@@ -12,7 +11,7 @@ void main() {
   // The model must judge exactly as the simulator does, or the solver
   // could skip a passing wiring. Random joins reach many groupings.
   for (final name in [
-    'c02_l01.json',
+    'sp_switch_neutral_given.json',
     'c04_l01.json',
     'c06_l04.json',
     'c07_l01.json',

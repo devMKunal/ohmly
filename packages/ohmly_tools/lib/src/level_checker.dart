@@ -27,7 +27,7 @@ final class LevelIssue {
 /// The design doc's level checks, run in CI over every level file:
 /// it has tests, the given wiring does not already pass, the solver's
 /// wiring passes with exactly the stated par, and the lane router lays
-/// that wiring with no crossing. A level with a walk must also visit every
+/// a par wiring with no crossing (the stored solution, else the solver's). A level with a walk must also visit every
 /// case's switch positions on the walk, and the solver's wiring must pass
 /// the walk, so the walker and the results list can never disagree. The
 /// stored `solution` (where hints take wires from) must pass too, with
@@ -70,8 +70,11 @@ final class LevelChecker {
       issues.add(issue('the given wires already pass every test'));
     }
     final solved = solver.solve(level, maxWires: level.par + 2);
-    // Lane map problems show once: for the solver's wiring when there is
-    // one, else for the stored solution.
+    // Lanes must lay one par wiring with no crossing: the stored solution
+    // (what hints place) when the level has one, else the solver's. The
+    // solver's own wiring may pick another, equally good topology (a star
+    // of neutrals from the DB) that crosses; players are free to wire it,
+    // so it is not a level problem.
     var laneIssues = const <LevelIssue>[];
     switch (solved) {
       case Unsolvable(:final searchedUpTo):
@@ -83,7 +86,9 @@ final class LevelChecker {
         if (par != level.par) {
           issues.add(issue('par is ${level.par} but the solver needs $par'));
         }
-        laneIssues = _checkLanes(level, wiring, issue);
+        if (level.solution.isEmpty) {
+          laneIssues = _checkLanes(level, wiring, issue);
+        }
         issues
           ..addAll(laneIssues)
           ..addAll(_checkWalk(level, wiring, givenReport, issue));

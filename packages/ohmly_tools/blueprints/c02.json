@@ -1,0 +1,125 @@
+{
+  "chapter": 2,
+  "topic": "One lamp, one SP switch (Wireman practical A): a switch controls a load and must break the phase.",
+  "rules": {"switchOnPhase": "fail"},
+  "scenes": {
+    "home_study": {
+      "size": [3.6, 3.4], "db": [0.38, 2.24], "runY": 3, "switchY": 1.49,
+      "ceiling": {"door_lamp": 1.2, "study_lamp": 2.1, "table_lamp": 2.8, "jb_study": 1.55},
+      "wall": {"door_switch": 1.8}
+    },
+    "home_verandah": {
+      "size": [4.2, 3.4], "db": [0.49, 2.24], "runY": 3, "switchY": 1.49,
+      "ceiling": {"porch_lamp": 1.9, "jb_porch": 2.95, "gate_lamp": 3.5},
+      "wall": {"bell_switch": 1.0, "door_switch": 2.84}
+    },
+    "home_hall": {
+      "size": [5.6, 3.4], "db": [0.4, 2.24], "runY": 3, "switchY": 1.49,
+      "ceiling": {"hall_lamp": 1.45, "jb_near": 2.15, "dining_lamp": 2.85, "jb_far": 3.55, "corner_lamp": 4.6},
+      "wall": {"entry_switch": 1.8, "dining_switch": 4.22}
+    },
+    "home_ground_floor": {
+      "size": [7.6, 3.4], "db": [0.4, 2.24], "runY": 3, "switchY": 1.49,
+      "ceiling": {"bed_lamp1": 1.25, "jb_bed": 1.95, "bed_lamp2": 2.75, "kitchen_lamp1": 4.3, "jb_kitchen": 5.05, "kitchen_lamp2": 5.85, "store_lamp": 7.1},
+      "wall": {"bedroom_switch": 3.35, "kitchen_switch": 3.88}
+    },
+    "home_bedroom": {
+      "size": [4.6, 3.4], "db": [0.38, 2.24], "runY": 3, "switchY": 1.49,
+      "ceiling": {"door_lamp": 1.15, "jb_bed": 1.95, "bed_lamp": 2.7, "jb_far": 3.3},
+      "wall": {"door_switch": 1.76, "bed_switch": 3.76}
+    }
+  },
+  "levels": [
+    {
+      "id": "c02_l01", "title": "One switch, one lamp", "scene": "home_study",
+      "brief": "The study lamp should go on and off from the switch by the door. A switch must break the phase wire, never the neutral.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Door switch", "at": ["door_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Study lamp", "at": ["study_lamp", "table_lamp"]}
+      ],
+      "control": {"lamp1": "s1"}, "targetPar": 3
+    },
+    {
+      "id": "c02_l02", "title": "Light the porch from the door", "scene": "home_verandah",
+      "brief": "Visitors ring the bell in the dark. The porch lamp should go on and off from the switch beside the door.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Porch switch", "at": ["door_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Porch lamp", "at": ["porch_lamp"]}
+      ],
+      "control": {"lamp1": "s1"}, "targetPar": 3
+    },
+    {
+      "id": "c02_l03", "title": "Two lamps, one switch", "scene": "home_hall",
+      "brief": "Guests come in through the front door. The switch beside it should light the hall and dining lamps together, both at full brightness.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Hall switch", "at": ["entry_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Hall lamp", "at": ["hall_lamp"]},
+        {"id": "lamp2", "kind": "lamp", "name": "Dining lamp", "at": ["dining_lamp"]}
+      ],
+      "control": {"lamp1": "s1", "lamp2": "s1"}, "targetPar": 5
+    },
+    {
+      "id": "c02_l04", "title": "Switch at the far door", "scene": "home_ground_floor",
+      "brief": "The bedroom switch is by the far door, away from the DB. It should light both bedroom lamps at full brightness.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Bedroom switch", "at": ["bedroom_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Bed lamp", "at": ["bed_lamp1"]},
+        {"id": "lamp2", "kind": "lamp", "name": "Window lamp", "at": ["bed_lamp2"]},
+        {"id": "jb1", "kind": "junction", "name": "Junction box", "at": ["jb_bed"]}
+      ],
+      "control": {"lamp1": "s1", "lamp2": "s1"}, "targetPar": 5
+    },
+    {
+      "id": "c02_l05", "title": "Leave the cracked holder off", "scene": "home_bedroom",
+      "brief": "The door lamp's holder is cracked, so it must stay off. The switch by the door should work the lamp over the bed.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Door switch", "at": ["door_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Bed lamp", "at": ["bed_lamp"]},
+        {"id": "lamp2", "kind": "lamp", "name": "Door lamp", "at": ["door_lamp"]},
+        {"id": "jb1", "kind": "junction", "name": "Junction box", "at": ["jb_bed", "jb_far"]}
+      ],
+      "control": {"lamp1": "s1", "lamp2": "off"}, "targetPar": 3
+    },
+    {
+      "id": "c02_l06", "title": "The spare switch", "scene": "home_verandah",
+      "brief": "Only the switch beside the name plate should work the porch and gate lamps, together and fully bright. The other switch is kept for a bell the owner will fit later.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Porch switch", "at": ["door_switch"]},
+        {"id": "s2", "kind": "switch1", "name": "Spare switch", "at": ["bell_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Porch lamp", "at": ["porch_lamp"]},
+        {"id": "lamp2", "kind": "lamp", "name": "Gate lamp", "at": ["gate_lamp"]}
+      ],
+      "control": {"lamp1": "s1", "lamp2": "s1"}, "targetPar": 5
+    },
+    {
+      "id": "c02_l07", "title": "The switch clicks, nothing lights", "scene": "home_study",
+      "brief": "Since the last repair, the study switch clicks but neither lamp lights. Find what was missed so both work from the switch again.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Door switch", "at": ["door_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Study lamp", "at": ["study_lamp"]},
+        {"id": "lamp2", "kind": "lamp", "name": "Table lamp", "at": ["table_lamp"]}
+      ],
+      "control": {"lamp1": "s1", "lamp2": "s1"}, "given": "fault", "targetPar": 1
+    },
+    {
+      "id": "c02_l08", "title": "Kitchen switch, store lamp", "scene": "home_ground_floor",
+      "brief": "The kitchen switch should light both kitchen lamps at full brightness. The store lamp has no switch yet, so it stays on from the DB.",
+      "fittings": [
+        {"id": "db", "kind": "db", "name": "DB"},
+        {"id": "s1", "kind": "switch1", "name": "Kitchen switch", "at": ["kitchen_switch"]},
+        {"id": "lamp1", "kind": "lamp", "name": "Kitchen lamp", "at": ["kitchen_lamp1"]},
+        {"id": "lamp2", "kind": "lamp", "name": "Platform lamp", "at": ["kitchen_lamp2"]},
+        {"id": "lamp3", "kind": "lamp", "name": "Store lamp", "at": ["store_lamp"]},
+        {"id": "jb1", "kind": "junction", "name": "Junction box", "at": ["jb_kitchen", "jb_bed"]}
+      ],
+      "control": {"lamp1": "s1", "lamp2": "s1", "lamp3": "always"}, "targetPar": 7
+    }
+  ]
+}

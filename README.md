@@ -9,7 +9,7 @@ Ohmly is a Flutter puzzle game that teaches practical house wiring to ITI, diplo
 | Path | What |
 | --- | --- |
 | `packages/ohmly_domain` | Pure Dart circuit engine: model, circuit graph, simulator, lane router, solver. No Flutter. |
-| `packages/ohmly_tools` | Level tools: checker, par solver, hint finder and the editor's review, plus the `validate` / `solve` CLI. |
+| `packages/ohmly_tools` | Level tools: checker, par solver, hint finder, the editor's review and the level generator, plus the `validate` / `solve` / `generate` CLI. |
 | `app/` | The Flutter app. Every feature uses `data/`, `domain/`, `presentation/{bloc,screen,widgets}`; shared code lives in `core/`. |
 
 ## Run the engine tests
@@ -48,6 +48,15 @@ new level on scene art (or a plain grid), or open a bundled one, then:
    `app/assets/levels/<id>.json`, list it in `index.json`, and run
    `dart run ohmly_tools validate ../../app/assets/levels` in
    `packages/ohmly_tools`.
+
+## Generating levels
+
+Rooms built from SP switches, lamps and junction boxes can be drafted from
+a chapter blueprint instead of by hand (chapter 2 is):
+`dart run ohmly_tools generate blueprints/c02.json ../../app/assets/levels`
+in `packages/ohmly_tools`. It picks spots, writes the cases, solves par,
+lays lanes and runs the CI checks; a person writes the story in the
+blueprint and reviews each room. See `packages/ohmly_tools/blueprints/README.md`.
 
 ## Hints
 

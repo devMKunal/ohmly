@@ -1,0 +1,123 @@
+{
+  "id": "c02_l06",
+  "title": "The spare switch",
+  "brief": "Only the switch beside the name plate should work the porch and gate lamps, together and fully bright. The other switch is kept for a bell the owner will fit later.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "s1",
+      "kind": "switch1",
+      "at": "door_switch",
+      "name": "Porch switch"
+    },
+    {
+      "id": "s2",
+      "kind": "switch1",
+      "at": "bell_switch",
+      "name": "Spare switch"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "porch_lamp",
+      "name": "Porch lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "gate_lamp",
+      "name": "Gate lamp"
+    }
+  ],
+  "given": [],
+  "par": 5,
+  "solution": [
+    ["db.P", "s1.A"],
+    ["lamp1.L", "s1.B"],
+    ["lamp2.L", "s1.B"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"]
+  ],
+  "rules": {
+    "switchOnPhase": "fail"
+  },
+  "scenarios": [
+    {
+      "switches": {
+        "s1": 0,
+        "s2": 0
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 0,
+        "s2": 1
+      },
+      "expect": {
+        "lamp1": "off",
+        "lamp2": "off"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1,
+        "s2": 0
+      },
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright"
+      }
+    },
+    {
+      "switches": {
+        "s1": 1,
+        "s2": 1
+      },
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.49, 2.24],
+      "dbTop": [0.49, 3],
+      "door_switch": [2.84, 1.49],
+      "door_switchTop": [2.84, 3],
+      "bell_switch": [1, 1.49],
+      "bell_switchTop": [1, 3],
+      "porch_lamp": [1.9, 3],
+      "gate_lamp": [3.5, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["door_switch", "door_switchTop", 8, -1, 0],
+      ["bell_switch", "bell_switchTop", 8, 1, 0],
+      ["dbTop", "bell_switchTop", 8, 0, -1],
+      ["bell_switchTop", "porch_lamp", 8, 0, -1],
+      ["porch_lamp", "door_switchTop", 8, 0, -1],
+      ["door_switchTop", "gate_lamp", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "door_switch": "door_switch",
+      "bell_switch": "bell_switch",
+      "porch_lamp": "porch_lamp",
+      "gate_lamp": "gate_lamp"
+    }
+  },
+  "scene": {
+    "art": "home_verandah",
+    "size": [4.2, 3.4]
+  }
+}

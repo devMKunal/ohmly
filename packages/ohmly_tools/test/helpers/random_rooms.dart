@@ -1,20 +1,7 @@
 import 'package:ohmly_domain/ohmly_domain.dart';
+import 'package:ohmly_tools/ohmly_tools.dart';
 
-/// A tiny seeded generator (64-bit LCG), so random tests repeat exactly.
-final class SeededRandom {
-  SeededRandom(int seed) : _state = seed;
-
-  int _state;
-
-  int nextInt(int max) {
-    _state =
-        (_state * 6364136223846793005 + 1442695040888963407) &
-        0x7fffffffffffffff;
-    return (_state >> 33) % max;
-  }
-
-  T pick<T>(List<T> items) => items[nextInt(items.length)];
-}
+export 'package:ohmly_tools/ohmly_tools.dart' show SeededRandom;
 
 /// Small random rooms whose tests come from a random hidden wiring, so
 /// they are always solvable: a DB, one or two loads, one or two switches,

@@ -1,34 +1,33 @@
 {
   "id": "c02_l01",
-  "title": "Finish the lamp wiring",
-  "brief": "A switch controls a lamp by breaking the phase: run P to the switch first, then on to the lamp.",
+  "title": "One switch, one lamp",
+  "brief": "The study lamp should go on and off from the switch by the door. A switch must break the phase wire, never the neutral.",
   "fittings": [
     {
       "id": "db",
       "kind": "db",
-      "at": "ground_wall_left",
+      "at": "db_wall",
       "name": "DB"
     },
     {
       "id": "s1",
       "kind": "switch1",
-      "at": "wall_s1",
-      "name": "Room switch"
+      "at": "door_switch",
+      "name": "Door switch"
     },
     {
       "id": "lamp1",
       "kind": "lamp",
-      "at": "ceiling_lamp1",
-      "name": "Room lamp"
+      "at": "table_lamp",
+      "name": "Study lamp"
     }
   ],
-  "given": [
-    ["lamp1.N", "db.N"]
-  ],
-  "par": 2,
+  "given": [],
+  "par": 3,
   "solution": [
     ["db.P", "s1.A"],
-    ["lamp1.L", "s1.B"]
+    ["lamp1.L", "s1.B"],
+    ["db.N", "lamp1.N"]
   ],
   "rules": {
     "switchOnPhase": "fail"
@@ -47,41 +46,32 @@
         "s1": 1
       },
       "expect": {
-        "lamp1": "on"
+        "lamp1": "bright"
       }
     }
   ],
   "lanes": {
     "nodes": {
-      "db": [0.4, 1.6],
-      "s1": [1, 1.25],
-      "l1": [1.8, 2.6],
-      "l2": [2.5, 2.6],
-      "dbTop": [0.4, 2.6],
-      "s1Top": [1, 2.6],
-      "nDb": [0.2, 1.6],
-      "nTop": [0.2, 2.75],
-      "nL1": [1.8, 2.75],
-      "nL2": [2.5, 2.75]
+      "db": [0.38, 2.24],
+      "dbTop": [0.38, 3],
+      "door_switch": [1.8, 1.49],
+      "door_switchTop": [1.8, 3],
+      "table_lamp": [2.8, 3]
     },
     "edges": [
-      ["db", "dbTop", 4, 1, 0],
-      ["s1", "s1Top", 4, 1, 0],
-      ["dbTop", "s1Top", 4, 0, -1],
-      ["s1Top", "l1", 4, 0, -1],
-      ["l1", "l2", 4, 0, -1],
-      ["db", "nDb", 2, 0, 1],
-      ["nDb", "nTop", 2, 1, 0],
-      ["nTop", "nL1", 2, 0, -1],
-      ["nL1", "nL2", 2, 0, -1],
-      ["nL1", "l1", 2, 1, 0],
-      ["nL2", "l2", 2, 1, 0]
+      ["db", "dbTop", 8, 1, 0],
+      ["door_switch", "door_switchTop", 8, 1, 0],
+      ["dbTop", "door_switchTop", 8, 0, -1],
+      ["door_switchTop", "table_lamp", 8, 0, -1]
     ],
     "ports": {
-      "ground_wall_left": "db",
-      "wall_s1": "s1",
-      "ceiling_lamp1": "l1",
-      "ceiling_lamp2": "l2"
+      "db_wall": "db",
+      "door_switch": "door_switch",
+      "table_lamp": "table_lamp"
     }
+  },
+  "scene": {
+    "art": "home_study",
+    "size": [3.6, 3.4]
   }
 }
