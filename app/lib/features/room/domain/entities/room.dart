@@ -1,11 +1,14 @@
 import 'package:equatable/equatable.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
+import 'fitting_names.dart';
+
 /// A room the player wires: fixed fittings plus the current wiring.
 class Room extends Equatable {
   const Room({
     required this.id,
     required this.title,
+    this.brief,
     required this.fittings,
     required this.wiring,
     this.scenarios = const [],
@@ -20,6 +23,9 @@ class Room extends Equatable {
 
   final String id;
   final String title;
+
+  /// One line saying what to do, shown above the goal list; may be null.
+  final String? brief;
   final List<Fitting> fittings;
   final Wiring wiring;
 
@@ -52,12 +58,16 @@ class Room extends Equatable {
   /// colours; see [wireRoles]).
   Map<Wire, WireRole> get roles => wireRoles(fittings, wiring.all);
 
+  /// What the player reads for each fitting id.
+  FittingNames get names => FittingNames.of(fittings);
+
   Iterable<Fitting> get switches => fittings.where((f) => f.kind.isSwitch);
   Iterable<Fitting> get loads => fittings.where((f) => f.kind.load != null);
 
   Room copyWith({Wiring? wiring}) => Room(
     id: id,
     title: title,
+    brief: brief,
     fittings: fittings,
     wiring: wiring ?? this.wiring,
     scenarios: scenarios,
@@ -74,6 +84,7 @@ class Room extends Equatable {
   List<Object?> get props => [
     id,
     title,
+    brief,
     fittings,
     wiring.given,
     wiring.placed,

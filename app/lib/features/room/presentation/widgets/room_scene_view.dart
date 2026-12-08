@@ -79,11 +79,6 @@ class RoomSceneView extends StatelessWidget {
   final Widget Function(Offset Function(LanePoint) at, double perMetre)?
   overlay;
 
-  bool _isLit(String id) => switch (loads[id]) {
-    null || LoadState.off => false,
-    _ => true,
-  };
-
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
@@ -106,12 +101,14 @@ class RoomSceneView extends StatelessWidget {
               pulseLength: AppSizes.scenePulseLength * perMetre,
             );
 
-            final lamps = [
+            List<Offset> glowing(LoadState state) => [
               for (final f in fittings)
-                if (f.kind.load != null && _isLit(f.id))
+                if (f.kind.load != null && loads[f.id] == state)
                   if (_node(f) case final p?)
                     at(p) + AppSizes.sceneGlowCentre * perUnit,
             ];
+            final lamps = glowing(LoadState.bright);
+            final dimLamps = glowing(LoadState.dim);
 
             final placed = [
               for (final f in fittings)
@@ -139,6 +136,7 @@ class RoomSceneView extends StatelessWidget {
                   child: CustomPaint(
                     painter: SceneLightPainter(
                       lamps: lamps,
+                      dimLamps: dimLamps,
                       radius: AppSizes.sceneGlowRadius * perMetre,
                       tripped: tripped,
                     ),
@@ -299,7 +297,7 @@ class RoomSceneView extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: open,
-        label: f.id,
+        label: f.label,
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -331,7 +329,9 @@ class RoomSceneView extends StatelessWidget {
                             width: AppSizes.sceneBulbSize.width * perUnit,
                             height: AppSizes.sceneBulbSize.height * perUnit,
                             child: CustomPaint(
-                              painter: SceneBulbPainter(lit: _isLit(f.id)),
+                              painter: SceneBulbPainter(
+                                state: loads[f.id] ?? LoadState.off,
+                              ),
                             ),
                           ),
                         Positioned(
@@ -384,6 +384,13 @@ class RoomSceneView extends StatelessWidget {
         AppSizes.sceneRoseCentre,
       );
     }
+    if (kind == FittingKinds.junction) {
+      return (
+        AssetPaths.fittingJunction,
+        AppSizes.sceneJunctionSize,
+        AppSizes.sceneJunctionSize.center(Offset.zero),
+      );
+    }
     if (kind == FittingKinds.db) {
       return (
         AssetPaths.fittingDb,
@@ -401,15 +408,21 @@ class RoomSceneView extends StatelessWidget {
 }
 
 /// The dusk wash while every lamp is off, a darker one after an MCB trip,
-/// or a warm glow round each lit lamp.
+/// or a warm glow round each bright lamp and a small, faint one round each
+/// dim lamp.
 class SceneLightPainter extends CustomPainter {
   const SceneLightPainter({
     required this.lamps,
+    this.dimLamps = const [],
     required this.radius,
     this.tripped = false,
   });
 
+  /// Bright lamps.
   final List<Offset> lamps;
+
+  /// Dim lamps (for example two in series).
+  final List<Offset> dimLamps;
   final double radius;
 
   /// The MCB tripped: the room is darker than the dusk wash.
@@ -421,20 +434,22 @@ class SceneLightPainter extends CustomPainter {
       canvas.drawRect(Offset.zero & size, Paint()..color = SceneColors.tripped);
       return;
     }
-    if (lamps.isEmpty) {
+    if (lamps.isEmpty && dimLamps.isEmpty) {
       canvas.drawRect(Offset.zero & size, Paint()..color = SceneColors.dim);
       return;
     }
+    void glow(Offset c, double r, Color colour) => canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(colors: [colour, colour.withValues(alpha: 0)])
+            .createShader(Rect.fromCircle(center: c, radius: r)),
+    );
+    for (final c in dimLamps) {
+      glow(c, radius * AppSizes.sceneDimGlowScale, SceneColors.glowDim);
+    }
     for (final c in lamps) {
-      final rect = Rect.fromCircle(center: c, radius: radius);
-      canvas.drawCircle(
-        c,
-        radius,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [SceneColors.glow, SceneColors.glow.withValues(alpha: 0)],
-          ).createShader(rect),
-      );
+      glow(c, radius, SceneColors.glow);
     }
   }
 
@@ -442,7 +457,8 @@ class SceneLightPainter extends CustomPainter {
   bool shouldRepaint(SceneLightPainter old) =>
       old.radius != radius ||
       old.tripped != tripped ||
-      !_same(old.lamps, lamps);
+      !_same(old.lamps, lamps) ||
+      !_same(old.dimLamps, dimLamps);
 
   static bool _same(List<Offset> a, List<Offset> b) {
     if (a.length != b.length) return false;

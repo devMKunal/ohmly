@@ -11,7 +11,8 @@ import 'sim_result.dart';
 /// 2. P and N in one component: MCB trips.
 /// 3. Otherwise solve node voltages with loads as resistors, P = 1, N = 0.
 /// 4. Brightness = V squared: off, dim or bright.
-/// 5. Safety: a load that is off with a terminal still on phase.
+/// 5. Safety: a load that is off with a terminal still on phase (a
+///    switch on the neutral, or an open neutral in a room with no switch).
 final class CircuitSimulator {
   const CircuitSimulator({
     this.onThreshold = 0.01,
@@ -47,6 +48,7 @@ final class CircuitSimulator {
     final p = graph.componentOf(db.terminal('P'));
     final n = graph.componentOf(db.terminal('N'));
     final loadFittings = fittings.where((f) => f.kind.load != null).toList();
+    final hasSwitch = fittings.any((f) => f.kind.isSwitch);
 
     if (p == n) {
       return SimResult(
@@ -91,7 +93,9 @@ final class CircuitSimulator {
       loads[f.id] = state;
       voltages[f.id] = across;
       if (state == LoadState.off && (a == p || b == p)) {
-        warnings.add(SwitchOnNeutral(f.id));
+        warnings.add(
+          hasSwitch ? SwitchOnNeutral(f.id) : LiveHolderOpenCircuit(f.id),
+        );
       }
       if (a == n && b != n) {
         warnings.add(LampPolaritySwapped(f.id));

@@ -71,6 +71,18 @@ class FittingSymbolPainter extends CustomPainter {
         ..drawLine(const Offset(55, 20), const Offset(70, 20), ink);
       _text(canvas, 'A', const Offset(4, 4));
       _text(canvas, 'B', const Offset(62, 4));
+    } else if (kind == FittingKinds.junction) {
+      // Junction of conductors (IS 2032 / IEC 60617: a dot where the
+      // joined conductors meet): T1, T2 and T3 are one conductor.
+      const c = Offset(42, 15);
+      canvas
+        ..drawLine(const Offset(8, 15), c, ink)
+        ..drawLine(c, const Offset(76, 15), ink)
+        ..drawLine(c, const Offset(42, 28), ink)
+        ..drawCircle(c, 4, dot);
+      _text(canvas, 'T1', const Offset(2, -4));
+      _text(canvas, 'T2', const Offset(64, -4));
+      _text(canvas, 'T3', const Offset(48, 14));
     } else if (kind.load != null) {
       // Lamp: a circle with a cross.
       const c = Offset(42, 15);

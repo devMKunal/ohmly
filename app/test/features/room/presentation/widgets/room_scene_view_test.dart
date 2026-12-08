@@ -93,6 +93,20 @@ void main() {
     expect(light(tester).lamps, hasLength(1));
   });
 
+  testWidgets('a dim lamp gets the small dim halo and dull glass, not the '
+      'bright ones', (tester) async {
+    await pump(tester, lamp: LoadState.dim);
+    expect(light(tester).lamps, isEmpty);
+    expect(light(tester).dimLamps, hasLength(1));
+    final bulb = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<SceneBulbPainter>()
+        .single;
+    expect(bulb.state, LoadState.dim);
+    expect(bulb.lit, isTrue);
+  });
+
   testWidgets('live wires reach the painter and start the pulses', (
     tester,
   ) async {

@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 import '../helpers/levels.dart';
 
 void main() {
-  final level = readLevel('c01_l01.json');
+  final level = readLevel('c02_l01.json');
 
   test('starts with the given wires joined, groups named by lowest screw', () {
     final g = ScrewGrouping.start(level.fittings, level.given);

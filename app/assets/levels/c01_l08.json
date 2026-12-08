@@ -1,0 +1,113 @@
+{
+  "id": "c01_l08",
+  "title": "Light the whole ground floor",
+  "brief": "Moving-in day: every ground-floor lamp on at full brightness. The store lamp's holder is not fitted yet, so it stays off.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "jb1",
+      "kind": "junction",
+      "at": "jb_bed",
+      "name": "Bedroom box"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "bed_lamp1",
+      "name": "Bed lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "bed_lamp2",
+      "name": "Bedroom door lamp"
+    },
+    {
+      "id": "lamp3",
+      "kind": "lamp",
+      "at": "kitchen_lamp1",
+      "name": "Kitchen lamp"
+    },
+    {
+      "id": "lamp4",
+      "kind": "lamp",
+      "at": "kitchen_lamp2",
+      "name": "Platform lamp"
+    },
+    {
+      "id": "lamp5",
+      "kind": "lamp",
+      "at": "store_lamp",
+      "name": "Store lamp"
+    }
+  ],
+  "given": [],
+  "par": 8,
+  "solution": [
+    ["db.P", "lamp1.L"],
+    ["lamp1.L", "lamp2.L"],
+    ["lamp2.L", "lamp3.L"],
+    ["lamp3.L", "lamp4.L"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"],
+    ["lamp2.N", "lamp3.N"],
+    ["lamp3.N", "lamp4.N"]
+  ],
+  "rules": {
+    "switchOnPhase": "warn"
+  },
+  "scenarios": [
+    {
+      "switches": {},
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright",
+        "lamp3": "bright",
+        "lamp4": "bright",
+        "lamp5": "off"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.4, 2.24],
+      "dbTop": [0.4, 3],
+      "bed_lamp1": [1.25, 3],
+      "jb_bed": [1.95, 3],
+      "bed_lamp2": [2.75, 3],
+      "kitchen_lamp1": [4.3, 3],
+      "jb_kitchen": [5.05, 3],
+      "kitchen_lamp2": [5.85, 3],
+      "store_lamp": [7.1, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["dbTop", "bed_lamp1", 8, 0, -1],
+      ["bed_lamp1", "jb_bed", 8, 0, -1],
+      ["jb_bed", "bed_lamp2", 8, 0, -1],
+      ["bed_lamp2", "kitchen_lamp1", 8, 0, -1],
+      ["kitchen_lamp1", "jb_kitchen", 8, 0, -1],
+      ["jb_kitchen", "kitchen_lamp2", 8, 0, -1],
+      ["kitchen_lamp2", "store_lamp", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "bed_lamp1": "bed_lamp1",
+      "jb_bed": "jb_bed",
+      "bed_lamp2": "bed_lamp2",
+      "kitchen_lamp1": "kitchen_lamp1",
+      "jb_kitchen": "jb_kitchen",
+      "kitchen_lamp2": "kitchen_lamp2",
+      "store_lamp": "store_lamp"
+    }
+  },
+  "scene": {
+    "art": "home_ground_floor",
+    "size": [7.6, 3.4]
+  }
+}

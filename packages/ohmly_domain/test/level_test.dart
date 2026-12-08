@@ -200,6 +200,35 @@ void main() {
       expect(Level.fromJson(written).solution, level.solution);
     });
 
+    test('keeps fitting names; a fitting without one shows its id', () {
+      final level = Level.fromJson({
+        'id': 'x',
+        'fittings': [
+          {'id': 'db', 'kind': 'db', 'at': 'a'},
+          {'id': 'lamp1', 'kind': 'lamp', 'at': 'b', 'name': 'Porch lamp'},
+        ],
+      });
+      expect(level.fittings.map((f) => f.label), ['db', 'Porch lamp']);
+      final written = level.toJson()['fittings']! as List<Object?>;
+      expect(written.first, {'id': 'db', 'kind': 'db', 'at': 'a'});
+      expect((written.last! as Map)['name'], 'Porch lamp');
+      expect(Level.fromJson(level.toJson()).fittings.last.name, 'Porch lamp');
+    });
+
+    test('keeps the brief, right after the title', () {
+      final level = Level(
+        id: 'x',
+        title: 'X',
+        brief: 'Light both lamps fully.',
+        fittings: const [],
+        given: Wiring.empty,
+      );
+      final written = level.toJson();
+      expect(written.keys.take(3), ['id', 'title', 'brief']);
+      expect(Level.fromJson(written).brief, 'Light both lamps fully.');
+      expect(level.copyWith(par: 1).brief, level.brief);
+    });
+
     test('leaves out what a level does not have', () {
       final written = Level(
         id: 'bare',

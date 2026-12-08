@@ -40,7 +40,11 @@ void main() {
     ),
   );
 
-  for (final id in ['c07_l01', 'c08_l01']) {
+  for (final id in [
+    for (var i = 1; i <= 8; i++) 'c01_l0$i',
+    'c07_l01',
+    'c08_l01',
+  ]) {
     group(id, () {
       final level = read(id);
 

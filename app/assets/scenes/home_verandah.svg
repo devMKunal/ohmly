@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" width="420" height="340">
+<!-- Ohmly scene home_verandah: front verandah of a two-storey home at dusk: main door, window, name plate, tulsi pot; the meter board and DB sit beside the door. 100 units = 1 m; floor at y 316, ceiling at y 22 (2.94 m clear). Fittings, wires, lamp glow and the dusk dim are drawn in code. -->
+<defs>
+<linearGradient id="wv" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#EFE2C6"/>
+<stop offset="1" stop-color="#E2D0AE"/>
+</linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#26305E"/>
+<stop offset="1" stop-color="#4A5486"/>
+</linearGradient>
+</defs>
+<rect width="420" height="340" fill="url(#wv)"/>
+<!-- lower wall band -->
+<rect x="0" y="246" width="420" height="60" fill="#D8C29C"/>
+<rect x="0" y="243" width="420" height="4" fill="#C4AD86"/>
+<!-- ceiling slab -->
+<rect x="0" y="0" width="420" height="22" fill="#CFC4B0"/>
+<rect x="0" y="22" width="420" height="3" fill="#B5AC9C"/>
+<!-- skirting and kota stone floor -->
+<rect x="0" y="306" width="420" height="10" fill="#B9AC94"/>
+<rect x="0" y="316" width="420" height="24" fill="#8F877A"/>
+<rect x="0" y="316" width="420" height="3" fill="#B5AC9C"/>
+<path d="M60 319V340M150 319V340M240 319V340M330 319V340" stroke="#837B6E" stroke-width="1.2"/>
+<!-- main door -->
+<rect x="120" y="100" width="96" height="216" fill="#6B4A2C"/>
+<rect x="126" y="106" width="84" height="210" fill="#8A6440"/>
+<rect x="134" y="116" width="68" height="78" fill="#94704A" stroke="#7A5634" stroke-width="2"/>
+<rect x="134" y="204" width="68" height="96" fill="#94704A" stroke="#7A5634" stroke-width="2"/>
+<rect x="196" y="208" width="4" height="14" rx="2" fill="#E9C46A"/>
+<rect x="120" y="312" width="96" height="4" fill="#5E4530"/>
+<!-- name plate and door bell -->
+<rect x="226" y="150" width="46" height="18" rx="3" fill="#F4EFE6" stroke="#7A5634" stroke-width="1.5"/>
+<path d="M232 156H266M236 162H262" stroke="#7D8290" stroke-width="1.6"/>
+<rect x="232" y="186" width="10" height="14" rx="2" fill="#F4EFE6" stroke="#A89F8E"/>
+<circle cx="237" cy="193" r="2.4" fill="#C0533A"/>
+<!-- window with grill -->
+<rect x="296" y="110" width="96" height="100" fill="#7A5634"/>
+<rect x="302" y="116" width="84" height="88" fill="url(#sky)"/>
+<circle cx="370" cy="134" r="4" fill="#F7E7C0"/>
+<path d="M302 188 Q324.8 170 344.0 184 Q368.0 166 386 182 V204 H302 Z" fill="#232A4C"/>
+<rect x="342" y="116" width="4" height="88" fill="#7A5634"/>
+<path d="M312 116V204M324 116V204M336 116V204M360 116V204M372 116V204" stroke="#343848" stroke-width="2"/>
+<rect x="292" y="210" width="104" height="6" fill="#B5AC9C"/>
+<!-- tulsi pot -->
+<path d="M300 316 L306 276 H346 L352 316 Z" fill="#B5603C"/>
+<rect x="302" y="270" width="48" height="8" rx="2" fill="#C97A52"/>
+<path d="M326 270 V240 M326 252 L312 236 M326 248 L342 232 M326 262 L314 250 M326 258 L340 246" stroke="#4E7A44" stroke-width="3" stroke-linecap="round"/>
+<circle cx="312" cy="235" r="5" fill="#5E8C50"/><circle cx="342" cy="231" r="5" fill="#5E8C50"/><circle cx="326" cy="238" r="5" fill="#5E8C50"/><circle cx="314" cy="249" r="4" fill="#5E8C50"/><circle cx="340" cy="245" r="4" fill="#5E8C50"/>
+<!-- doormat and step -->
+<rect x="130" y="310" width="76" height="6" rx="2" fill="#9C5B3B"/>
+<!-- meter board under the DB -->
+<rect x="18" y="150" width="62" height="70" rx="3" fill="#6E5A44"/>
+<rect x="26" y="160" width="46" height="34" rx="3" fill="#2E3440"/>
+<rect x="32" y="166" width="34" height="12" fill="#8FB08A"/>
+<circle cx="49" cy="206" r="5" fill="#2E3440"/>
+</svg>

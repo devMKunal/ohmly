@@ -58,6 +58,9 @@ void main() {
       final start = okValue(await repo.start());
       expect(start.levelIds, ['a', 'b']);
       expect(start.scenes.map((s) => s.art), [
+        'home_verandah',
+        'home_hall',
+        'home_ground_floor',
         'stairwell_a2',
         'corridor_school',
         'godown_tunnel',

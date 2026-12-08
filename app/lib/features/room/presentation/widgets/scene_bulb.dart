@@ -1,14 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
 /// The GLS glass bulb hanging from the ceiling rose (design canvas, "Idea
 /// A2"). Painted, not SVG, because it changes with the circuit: clear glass
-/// with a grey filament when off, warm amber glass when on.
+/// with a grey filament when off, warm amber glass with a white core when
+/// bright, and dull amber with no core when dim, so a student can see that
+/// two lamps in series are not at full brightness.
 class SceneBulbPainter extends CustomPainter {
-  const SceneBulbPainter({required this.lit});
+  const SceneBulbPainter({required this.state});
 
-  final bool lit;
+  final LoadState state;
+
+  bool get lit => state != LoadState.off;
+  bool get _dim => state == LoadState.dim;
 
   /// The design draws the bulb in a 34×36 box (x 245..279, y 141..177).
   static const _box = Size(34, 36);
@@ -45,26 +51,39 @@ class SceneBulbPainter extends CustomPainter {
         _glass,
         Paint()
           ..shader = lit
-              ? const RadialGradient(
-                  center: Alignment(0, 0.2),
-                  colors: [
-                    BulbColors.litCore,
-                    BulbColors.litMid,
-                    OhmlyColors.lamp,
-                  ],
-                  stops: [0, 0.6, 1],
+              ? RadialGradient(
+                  center: const Alignment(0, 0.2),
+                  colors: _dim
+                      ? const [BulbColors.dimCore, BulbColors.dimMid]
+                      : const [
+                          BulbColors.litCore,
+                          BulbColors.litMid,
+                          OhmlyColors.lamp,
+                        ],
+                  stops: _dim ? const [0, 1] : const [0, 0.6, 1],
                 ).createShader(glassRect)
               : null
           ..color = SceneColors.glassOff,
       )
       ..drawPath(
         _glass,
-        _stroke(lit ? BulbColors.litLine : SceneColors.glassOffLine, 1.4),
+        _stroke(
+          !lit
+              ? SceneColors.glassOffLine
+              : _dim
+              ? BulbColors.dimLine
+              : BulbColors.litLine,
+          1.4,
+        ),
       )
       ..drawPath(
         _filament,
         _stroke(
-          lit ? BulbColors.litFilament : SceneColors.filamentOff,
+          !lit
+              ? SceneColors.filamentOff
+              : _dim
+              ? BulbColors.dimFilament
+              : BulbColors.litFilament,
           lit ? 1.6 : 1.1,
         ),
       )
@@ -79,5 +98,5 @@ class SceneBulbPainter extends CustomPainter {
     ..color = c;
 
   @override
-  bool shouldRepaint(SceneBulbPainter old) => old.lit != lit;
+  bool shouldRepaint(SceneBulbPainter old) => old.state != state;
 }

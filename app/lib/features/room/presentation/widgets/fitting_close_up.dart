@@ -4,6 +4,7 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../domain/entities/fitting_names.dart';
 import 'brass_screw.dart';
 import 'close_up/back_box_layout.dart';
 import 'close_up/back_box_painter.dart';
@@ -24,6 +25,7 @@ class FittingCloseUp extends StatelessWidget {
     required this.onClose,
     this.roles = const {},
     this.thumbnail,
+    this.names = FittingNames.none,
   });
 
   final Fitting fitting;
@@ -37,6 +39,9 @@ class FittingCloseUp extends StatelessWidget {
 
   /// Where the fitting is in the room, shown beside the checklist.
   final Widget? thumbnail;
+
+  /// What the player reads for the far end of each wire.
+  final FittingNames names;
 
   List<TerminalRef> get _screws => fitting.terminalRefs.toList();
 
@@ -57,7 +62,7 @@ class FittingCloseUp extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${AppStrings.inside} ${fitting.id.toUpperCase()}',
+                    '${AppStrings.inside} ${fitting.label.toUpperCase()}',
                     style: text.titleLarge,
                   ),
                   Text(
@@ -124,7 +129,7 @@ class FittingCloseUp extends StatelessWidget {
   /// "Phase · s1.A"; the checklist adds "(hint wire, locked)" to a
   /// hint's wire.
   String _wireLabel(Wire w, TerminalRef t, {bool markLocked = false}) => [
-    '${_roleName(w)} · ${w.other(t)}',
+    '${_roleName(w)} · ${names.screw(w.other(t))}',
     if (markLocked && wiring.locked.contains(w)) ' (${AppStrings.hintLocked})',
   ].join();
 

@@ -51,7 +51,9 @@ void main() {
     final closed = await pump(tester, room, 3);
     expect(closed, 1);
     expect(
-      find.text('${AppStrings.replaying} · 4. ${AppStrings.flipRow('S1')}'),
+      find.text(
+        '${AppStrings.replaying} · 4. ${AppStrings.flipRow('Stair-foot switch')}',
+      ),
       findsOneWidget,
     );
     expect(

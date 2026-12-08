@@ -168,12 +168,12 @@ class ReplayCaption extends StatelessWidget {
       spacing: AppSizes.gutter / 4,
       children: [
         Text(
-          '${AppStrings.replaying} · ${WalkWords.title(replay.index, replay.flipped)}',
+          '${AppStrings.replaying} · ${WalkWords.title(replay.index, replay.flipped, room.names)}',
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         ),
         Text(
-          '${WalkWords.action(replay.flipped)} '
-          '${WalkWords.expectation(replay.expect, loads)}',
+          '${WalkWords.action(replay.flipped, room.names)} '
+          '${WalkWords.expectation(replay.expect, loads, room.names)}',
         ),
         Text(
           WalkWords.failure(
@@ -182,6 +182,7 @@ class ReplayCaption extends StatelessWidget {
             unsafe: replay.unsafe,
             wrongLoads: replay.wrongLoads,
             loadCount: loads,
+            names: room.names,
           ),
           style: text.bodyMedium?.copyWith(color: OhmlyColors.lamp),
         ),

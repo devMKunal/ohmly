@@ -41,6 +41,17 @@ void main() {
     }
   });
 
+  testWidgets('the junction draws its conductors meeting at a dot', (
+    tester,
+  ) async {
+    final symbol = await pump(tester, FittingKinds.junction);
+    expect(
+      symbol,
+      paints..circle(x: 42, y: 15, radius: 4, style: PaintingStyle.fill),
+    );
+    expect(symbol, paintsExactlyCountTimes(#drawLine, 3));
+  });
+
   testWidgets('a kind without a symbol draws nothing', (tester) async {
     final symbol = await pump(tester, FittingKinds.fuse);
     expect(symbol, paintsExactlyCountTimes(#drawLine, 0));

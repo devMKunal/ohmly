@@ -27,6 +27,27 @@ final class SwitchOnNeutral extends SafetyWarning {
   String toString() => 'SwitchOnNeutral($fittingId)';
 }
 
+/// The load is off but one of its terminals is still on phase, in a room
+/// with no switch: its path back to neutral is open (a missing or broken
+/// neutral), so the lamp holder is live although the lamp is dark.
+///
+/// Same hazard as [SwitchOnNeutral] (a live holder when the lamp is off),
+/// reported apart so the game does not blame a switch the room lacks.
+/// See docs/wiring-standards.md.
+final class LiveHolderOpenCircuit extends SafetyWarning {
+  const LiveHolderOpenCircuit(super.fittingId);
+
+  @override
+  bool operator ==(Object other) =>
+      other is LiveHolderOpenCircuit && other.fittingId == fittingId;
+
+  @override
+  int get hashCode => Object.hash(LiveHolderOpenCircuit, fittingId);
+
+  @override
+  String toString() => 'LiveHolderOpenCircuit($fittingId)';
+}
+
 /// A load's L screw is wired straight to the supply neutral (its L and N
 /// are swapped). It still lights and the switch is still in the phase.
 ///

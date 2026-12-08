@@ -1,9 +1,14 @@
+import 'package:ohmly_domain/ohmly_domain.dart';
+
 /// English placeholders until the EN and HI ARB files land in week 6.
 /// Keys match the future ARB keys, so the swap is mechanical.
 abstract final class AppStrings {
   static const mcbTripped = 'MCB tripped: phase and neutral are joined.';
   static const switchOnNeutral =
       'Lamp holder still live: the switch is on the neutral.';
+  static const liveHolderOpenCircuit =
+      'Lamp holder still live: phase reaches it, but its way back to '
+      'neutral is open.';
   static const lampPolaritySwapped =
       'Lamp L and N are swapped. It works on this bayonet holder, but land '
       'the switched wire on L: screw-type holders need it.';
@@ -84,6 +89,26 @@ abstract final class AppStrings {
   static const saveFailed = 'Could not save this result on the phone.';
   static const on = 'ON';
   static const off = 'OFF';
+
+  /// How a load looks, in test results.
+  static String loadWord(LoadState s) => switch (s) {
+    LoadState.off => 'off',
+    LoadState.dim => 'dim',
+    LoadState.bright => 'bright',
+  };
+  static String expectWord(ExpectedLoad e) => switch (e) {
+    ExpectedLoad.on => 'on',
+    ExpectedLoad.off => 'off',
+    ExpectedLoad.dim => 'dim',
+    ExpectedLoad.bright => 'bright',
+  };
+  static const goal = 'Goal';
+  static String caseGoal(String switches, String loads) => '$switches: $loads';
+  static String toggleGoal(String load, List<String> switches) =>
+      'Each flip of ${switches.join(' or ')} turns $load on or off';
+  static String shouldBeShort(String state) => 'should be $state';
+  static String loadWas(String load, String state, String expected) =>
+      '$load is $state, needs $expected';
 
   /// Walk · Test walk (design canvas "Test results with walk"). The
   /// walker's name comes from the design.

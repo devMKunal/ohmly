@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk.dart';
+import 'package:ohmly/features/room/presentation/widgets/lamp_state_chip.dart';
 import 'package:ohmly/features/room/presentation/widgets/result_badge.dart';
 import 'package:ohmly/features/room/presentation/widgets/walk_results_panel.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
@@ -54,11 +55,19 @@ void main() {
       find.text('3 ${AppStrings.of} 5 ${AppStrings.passedOf}'),
       findsOneWidget,
     );
+    // The wrong lamp's chip shows what it did and what it should be.
+    final chip = tester.widget<LampStateChip>(
+      find.byKey(const ValueKey('walk-lamp-3-lamp1')),
+    );
+    expect(chip.actual, LoadState.off);
+    expect(chip.shouldBe, isNotNull);
     expect(
-      find.textContaining(
-        AppStrings.stayed(AppStrings.theLamp, AppStrings.off),
-      ),
-      findsOneWidget,
+      tester
+          .widget<LampStateChip>(
+            find.byKey(const ValueKey('walk-lamp-2-lamp1')),
+          )
+          .shouldBe,
+      isNull,
     );
     expect(find.text(AppStrings.notReached), findsOneWidget);
     expect(find.text(AppStrings.tapToReplay), findsOneWidget);

@@ -11,7 +11,7 @@ Set<String> necessary(String name) => {
 void main() {
   test('a lit lamp needs both screws and the DB', () {
     expect(
-      necessary('c01_l01.json'),
+      necessary('c02_l01.json'),
       containsAll(['db.P', 'db.N', 'lamp1.L', 'lamp1.N']),
     );
   });
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('nothing is needed when no case lights anything', () {
-    final level = readLevel('c01_l01.json').copyWith(
+    final level = readLevel('c02_l01.json').copyWith(
       scenarios: const [
         Scenario(switches: {}, expect: {'lamp1': ExpectedLoad.off}),
       ],

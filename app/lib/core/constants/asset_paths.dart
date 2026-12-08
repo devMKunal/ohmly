@@ -42,4 +42,5 @@ abstract final class AssetPaths {
   static const fittingDb = '$fittings/db.svg';
   static const fittingSwitch = '$fittings/switch.svg';
   static const fittingRose = '$fittings/rose.svg';
+  static const fittingJunction = '$fittings/junction.svg';
 }

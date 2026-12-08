@@ -59,7 +59,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 2));
     expect(find.text(AppStrings.walkStep(1, 4)), findsOneWidget);
-    expect(line(tester), contains('S1'));
+    expect(line(tester), contains('Stair-foot switch'));
     expect(
       line(tester),
       contains(AppStrings.shouldBe(AppStrings.theLamp, AppStrings.on)),
@@ -110,7 +110,10 @@ void main() {
       expect(find.byType(ShortFlash), findsOneWidget);
       final lever = tester.widget<McbLever>(find.byType(McbLever));
       expect(lever.tripped, isTrue);
-      expect(line(tester), anyOf(contains('S1'), AppStrings.tripped));
+      expect(
+        line(tester),
+        anyOf(contains('Stair-foot switch'), AppStrings.tripped),
+      );
       await tester.pump(const Duration(seconds: 5));
       expect(line(tester), AppStrings.tripped);
       await tester.pump(const Duration(seconds: 5));

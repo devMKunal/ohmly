@@ -23,6 +23,13 @@ abstract final class BulbColors {
   static const litLine = OhmlyColors.lamp;
   static const litLeads = Color(0xFFC9772E);
   static const litFilament = Color(0xFFFF8A00);
+
+  /// A dim lamp (two in series, for example): dull amber glass, a red-orange
+  /// filament, no white core, so it never reads as a full-bright lamp.
+  static const dimCore = Color(0xFFE8B866);
+  static const dimMid = Color(0xFFC98A3A);
+  static const dimLine = Color(0xFFA8742E);
+  static const dimFilament = Color(0xFFD9541E);
   static const highlight = Color(0xCCFFFFFF);
   static const brassDark = Color(0xFF8A6A1E);
   static const brassLight = Color(0xFFE9C46A);
@@ -102,6 +109,9 @@ abstract final class SceneColors {
   /// Dusk wash over a room whose lamps are all off.
   static const dim = Color(0x471B2340);
   static const glow = Color(0xC7FFD978);
+
+  /// The weaker halo round a dim lamp.
+  static const glowDim = Color(0x59E8A04A);
   static const glassOff = Color(0xFFE7E4DC);
   static const glassOffLine = Color(0xFFA9A497);
   static const filamentOff = Color(0xFF8E897D);

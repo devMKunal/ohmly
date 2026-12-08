@@ -1,54 +1,67 @@
 {
   "id": "c01_l02",
-  "title": "Wire the switch room",
+  "title": "Porch and gate lamps",
+  "brief": "The owner wants the porch lamp and the gate lamp on at full brightness.",
   "fittings": [
-    {"id": "db", "kind": "db", "at": "ground_wall_left"},
-    {"id": "s1", "kind": "switch1", "at": "wall_s1"},
-    {"id": "lamp1", "kind": "lamp", "at": "ceiling_lamp1"}
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "porch_lamp",
+      "name": "Porch lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "gate_lamp",
+      "name": "Gate lamp"
+    }
   ],
   "given": [],
-  "par": 3,
+  "par": 4,
   "solution": [
-    ["db.P", "s1.A"],
-    ["lamp1.L", "s1.B"],
-    ["db.N", "lamp1.N"]
+    ["db.P", "lamp1.L"],
+    ["lamp1.L", "lamp2.L"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp2.N"]
   ],
-  "rules": {"switchOnPhase": "fail"},
+  "rules": {
+    "switchOnPhase": "warn"
+  },
   "scenarios": [
-    {"switches": {"s1": 0}, "expect": {"lamp1": "off"}},
-    {"switches": {"s1": 1}, "expect": {"lamp1": "on"}}
+    {
+      "switches": {},
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright"
+      }
+    }
   ],
   "lanes": {
     "nodes": {
-      "db": [0.4, 1.6],
-      "s1": [1.0, 1.25],
-      "l1": [1.8, 2.6],
-      "l2": [2.5, 2.6],
-      "dbTop": [0.4, 2.6],
-      "s1Top": [1.0, 2.6],
-      "nDb": [0.2, 1.6],
-      "nTop": [0.2, 2.75],
-      "nL1": [1.8, 2.75],
-      "nL2": [2.5, 2.75]
+      "db": [0.49, 2.24],
+      "dbTop": [0.49, 3],
+      "porch_lamp": [1.9, 3],
+      "gate_lamp": [3.5, 3]
     },
     "edges": [
-      ["db", "dbTop", 4, 1, 0],
-      ["s1", "s1Top", 4, 1, 0],
-      ["dbTop", "s1Top", 4, 0, -1],
-      ["s1Top", "l1", 4, 0, -1],
-      ["l1", "l2", 4, 0, -1],
-      ["db", "nDb", 2, 0, 1],
-      ["nDb", "nTop", 2, 1, 0],
-      ["nTop", "nL1", 2, 0, -1],
-      ["nL1", "nL2", 2, 0, -1],
-      ["nL1", "l1", 2, 1, 0],
-      ["nL2", "l2", 2, 1, 0]
+      ["db", "dbTop", 8, 1, 0],
+      ["dbTop", "porch_lamp", 8, 0, -1],
+      ["porch_lamp", "gate_lamp", 8, 0, -1]
     ],
     "ports": {
-      "ground_wall_left": "db",
-      "wall_s1": "s1",
-      "ceiling_lamp1": "l1",
-      "ceiling_lamp2": "l2"
+      "db_wall": "db",
+      "porch_lamp": "porch_lamp",
+      "gate_lamp": "gate_lamp"
     }
+  },
+  "scene": {
+    "art": "home_verandah",
+    "size": [4.2, 3.4]
   }
 }

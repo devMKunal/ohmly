@@ -106,9 +106,10 @@ class _WalkStageState extends State<WalkStage>
                 unsafe: step.unsafe,
                 wrongLoads: step.wrongLoads,
                 loadCount: loadCount,
+                names: widget.room.names,
               )
-            : '${WalkWords.action(step.flipped)} '
-                  '${WalkWords.expectation(step.expect, loadCount)}';
+            : '${WalkWords.action(step.flipped, widget.room.names)} '
+                  '${WalkWords.expectation(step.expect, loadCount, widget.room.names)}';
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -46,7 +46,7 @@ class FittingChips extends StatelessWidget {
     final total = f.kind.terminals.length;
     final landed = wiring.landedCount(f.terminalRefs);
     return landed == total
-        ? '${f.id} ${AppStrings.allLanded}'
-        : '${f.id} · $landed ${AppStrings.of} $total';
+        ? '${f.label} ${AppStrings.allLanded}'
+        : '${f.label} · $landed ${AppStrings.of} $total';
   }
 }

@@ -1,41 +1,49 @@
 {
   "id": "c08_l01",
   "title": "Godown: light each bay as you walk in",
+  "brief": "A walk-through godown: each bay's lamp comes on as you walk in, and the bay behind goes dark.",
   "fittings": [
     {
       "id": "db",
       "kind": "db",
-      "at": "db_wall"
+      "at": "db_wall",
+      "name": "DB"
     },
     {
       "id": "s1",
       "kind": "switch1",
-      "at": "bay1_switch"
+      "at": "bay1_switch",
+      "name": "Door switch"
     },
     {
       "id": "s2",
       "kind": "switch2",
-      "at": "bay2_switch"
+      "at": "bay2_switch",
+      "name": "Bay 2 switch"
     },
     {
       "id": "s3",
       "kind": "switch2",
-      "at": "bay3_switch"
+      "at": "bay3_switch",
+      "name": "Bay 3 switch"
     },
     {
       "id": "lamp1",
       "kind": "lamp",
-      "at": "bay1_lamp"
+      "at": "bay1_lamp",
+      "name": "Bay 1 lamp"
     },
     {
       "id": "lamp2",
       "kind": "lamp",
-      "at": "bay2_lamp"
+      "at": "bay2_lamp",
+      "name": "Bay 2 lamp"
     },
     {
       "id": "lamp3",
       "kind": "lamp",
-      "at": "bay3_lamp"
+      "at": "bay3_lamp",
+      "name": "Bay 3 lamp"
     }
   ],
   "given": [],

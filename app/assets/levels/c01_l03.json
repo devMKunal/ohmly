@@ -1,56 +1,85 @@
 {
   "id": "c01_l03",
-  "title": "Two lamps, one switch",
+  "title": "Three lamps in the hall",
+  "brief": "Guests are coming: all three hall lamps on at full brightness.",
   "fittings": [
-    {"id": "db", "kind": "db", "at": "ground_wall_left"},
-    {"id": "s1", "kind": "switch1", "at": "wall_s1"},
-    {"id": "lamp1", "kind": "lamp", "at": "ceiling_lamp1"},
-    {"id": "lamp2", "kind": "lamp", "at": "ceiling_lamp2"}
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "hall_lamp",
+      "name": "Hall lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "dining_lamp",
+      "name": "Dining lamp"
+    },
+    {
+      "id": "lamp3",
+      "kind": "lamp",
+      "at": "corner_lamp",
+      "name": "Corner lamp"
+    }
   ],
-  "given": [["db.P", "s1.A"]],
-  "par": 4,
+  "given": [],
+  "par": 6,
   "solution": [
-    ["lamp1.L", "s1.B"],
+    ["db.P", "lamp1.L"],
     ["lamp1.L", "lamp2.L"],
+    ["lamp2.L", "lamp3.L"],
     ["db.N", "lamp1.N"],
-    ["db.N", "lamp2.N"]
+    ["lamp1.N", "lamp2.N"],
+    ["lamp2.N", "lamp3.N"]
   ],
-  "rules": {"switchOnPhase": "fail"},
+  "rules": {
+    "switchOnPhase": "warn"
+  },
   "scenarios": [
-    {"switches": {"s1": 0}, "expect": {"lamp1": "off", "lamp2": "off"}},
-    {"switches": {"s1": 1}, "expect": {"lamp1": "bright", "lamp2": "bright"}}
+    {
+      "switches": {},
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "bright",
+        "lamp3": "bright"
+      }
+    }
   ],
   "lanes": {
     "nodes": {
-      "db": [0.4, 1.6],
-      "s1": [1.0, 1.25],
-      "l1": [1.8, 2.6],
-      "l2": [2.5, 2.6],
-      "dbTop": [0.4, 2.6],
-      "s1Top": [1.0, 2.6],
-      "nDb": [0.2, 1.6],
-      "nTop": [0.2, 2.75],
-      "nL1": [1.8, 2.75],
-      "nL2": [2.5, 2.75]
+      "db": [0.4, 2.24],
+      "dbTop": [0.4, 3],
+      "hall_lamp": [1.45, 3],
+      "jb_near": [2.15, 3],
+      "dining_lamp": [2.85, 3],
+      "jb_far": [3.55, 3],
+      "corner_lamp": [4.35, 3]
     },
     "edges": [
-      ["db", "dbTop", 4, 1, 0],
-      ["s1", "s1Top", 4, 1, 0],
-      ["dbTop", "s1Top", 4, 0, -1],
-      ["s1Top", "l1", 4, 0, -1],
-      ["l1", "l2", 4, 0, -1],
-      ["db", "nDb", 2, 0, 1],
-      ["nDb", "nTop", 2, 1, 0],
-      ["nTop", "nL1", 2, 0, -1],
-      ["nL1", "nL2", 2, 0, -1],
-      ["nL1", "l1", 2, 1, 0],
-      ["nL2", "l2", 2, 1, 0]
+      ["db", "dbTop", 8, 1, 0],
+      ["dbTop", "hall_lamp", 8, 0, -1],
+      ["hall_lamp", "jb_near", 8, 0, -1],
+      ["jb_near", "dining_lamp", 8, 0, -1],
+      ["dining_lamp", "jb_far", 8, 0, -1],
+      ["jb_far", "corner_lamp", 8, 0, -1]
     ],
     "ports": {
-      "ground_wall_left": "db",
-      "wall_s1": "s1",
-      "ceiling_lamp1": "l1",
-      "ceiling_lamp2": "l2"
+      "db_wall": "db",
+      "hall_lamp": "hall_lamp",
+      "jb_near": "jb_near",
+      "dining_lamp": "dining_lamp",
+      "jb_far": "jb_far",
+      "corner_lamp": "corner_lamp"
     }
+  },
+  "scene": {
+    "art": "home_hall",
+    "size": [5.6, 3.4]
   }
 }

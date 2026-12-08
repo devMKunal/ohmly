@@ -1,26 +1,31 @@
 {
   "id": "c06_l04",
   "title": "Staircase: two 2-way switches",
+  "brief": "Light the stairs from either end: each switch must turn the stair lamp on or off.",
   "fittings": [
     {
       "id": "db",
       "kind": "db",
-      "at": "ground_wall_left"
+      "at": "ground_wall_left",
+      "name": "DB"
     },
     {
       "id": "s1",
       "kind": "switch2",
-      "at": "wall_s1"
+      "at": "wall_s1",
+      "name": "Stair-foot switch"
     },
     {
       "id": "s2",
       "kind": "switch2",
-      "at": "wall_s2"
+      "at": "wall_s2",
+      "name": "Landing switch"
     },
     {
       "id": "lamp1",
       "kind": "lamp",
-      "at": "ceiling_lamp1"
+      "at": "ceiling_lamp1",
+      "name": "Stair lamp"
     }
   ],
   "given": [],

@@ -14,6 +14,7 @@ final class Level {
   Level({
     required this.id,
     required this.title,
+    this.brief,
     required List<Fitting> fittings,
     required this.given,
     List<Scenario> scenarios = const [],
@@ -31,8 +32,9 @@ final class Level {
 
   /// Reads a level file object.
   ///
-  /// Fields: `id`, `title` (defaults to the id), `fittings`
-  /// `[{id, kind, at}]`, `given` `[["db.P", "s1.C"]]`, `scenarios`
+  /// Fields: `id`, `title` (defaults to the id), `brief` (optional one-line
+  /// goal shown above the room), `fittings`
+  /// `[{id, kind, at, name?}]` (name: what the player reads), `given` `[["db.P", "s1.C"]]`, `scenarios`
   /// `[{switches, expect}]`, `toggles` `[{load, switches}]`,
   /// `rules.switchOnPhase` (`warn`/`fail`), `par`, `solution` (one
   /// wiring of par wires, `[["db.P", "s1.C"]]`), and `lanes` with nodes
@@ -49,12 +51,14 @@ final class Level {
       return Level(
         id: id,
         title: (json['title'] as String?) ?? id,
+        brief: json['brief'] as String?,
         fittings: [
           for (final f in _list<Map<String, Object?>>(json['fittings']!))
             Fitting(
               id: f['id']! as String,
               kind: FittingKinds.of(f['kind']! as String),
               anchor: f['at']! as String,
+              name: f['name'] as String?,
             ),
         ],
         given: Wiring(
@@ -122,6 +126,11 @@ final class Level {
 
   /// Shown in lists. Level files will hold an l10n key here.
   final String title;
+
+  /// One line that says what the student must do, shown with the goal
+  /// list (the cases) when the room opens; null when the cases say enough.
+  /// Level files will hold an l10n key here, like [title].
+  final String? brief;
   final List<Fitting> fittings;
 
   /// The wires already in the room when the level opens.
@@ -150,6 +159,7 @@ final class Level {
   Level copyWith({
     String? id,
     String? title,
+    String? brief,
     List<Fitting>? fittings,
     Wiring? given,
     List<Scenario>? scenarios,
@@ -165,6 +175,7 @@ final class Level {
   }) => Level(
     id: id ?? this.id,
     title: title ?? this.title,
+    brief: brief ?? this.brief,
     fittings: fittings ?? this.fittings,
     given: given ?? this.given,
     scenarios: scenarios ?? this.scenarios,
@@ -178,8 +189,8 @@ final class Level {
   );
 
   /// The level file object that [Level.fromJson] reads back to the same
-  /// level. Keys follow the order of the hand-written files; empty
-  /// `solution`, `scenarios` and `toggles` and absent `walk`, `lanes` and
+  /// level. Keys follow the order of the hand-written files; absent
+  /// `brief`, empty `solution`, `scenarios` and `toggles` and absent `walk`, `lanes` and
   /// `scene` are left out.
   Map<String, Object?> toJson() {
     List<double> xy(LanePoint p) => [p.x, p.y];
@@ -189,9 +200,15 @@ final class Level {
     return {
       'id': id,
       'title': title,
+      if (brief != null) 'brief': brief,
       'fittings': [
         for (final f in fittings)
-          {'id': f.id, 'kind': f.kind.id, 'at': f.anchor},
+          {
+            'id': f.id,
+            'kind': f.kind.id,
+            'at': f.anchor,
+            if (f.name != null) 'name': f.name,
+          },
       ],
       'given': [
         for (final w in given.given) ['${w.a}', '${w.b}'],

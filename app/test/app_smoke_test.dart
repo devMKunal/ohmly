@@ -11,6 +11,7 @@ import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
 import 'package:ohmly/features/room/presentation/widgets/lamp_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/scene_switch.dart';
+import 'package:ohmly/features/room/presentation/widgets/wires_counter.dart';
 import 'package:ohmly/features/town/presentation/widgets/street_home_art.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
@@ -38,6 +39,10 @@ void main() {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
     await openAllLevels(tester);
+    await tester.scrollUntilVisible(
+      find.text('Demo, pre-wired · One lamp, one switch'),
+      200,
+    );
     await tester.tap(find.text('Demo, pre-wired · One lamp, one switch'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.lightbulb_outline), findsOneWidget);
@@ -56,6 +61,10 @@ void main() {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
     await openAllLevels(tester);
+    await tester.scrollUntilVisible(
+      find.text('Demo, pre-wired · Two lamps in series (dim)'),
+      200,
+    );
     await tester.tap(find.text('Demo, pre-wired · Two lamps in series (dim)'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('s1: OFF'));
@@ -71,8 +80,8 @@ void main() {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
     await openAllLevels(tester);
-    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
-    await tester.tap(find.text('Wire the switch room'));
+    await tester.scrollUntilVisible(find.text(_porch), 200);
+    await tester.tap(find.text(_porch));
     await tester.pumpAndSettle();
 
     Future<void> screw(String fitting, String ref) async {
@@ -86,25 +95,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await screw('db', 'db.P');
-    await screw('s1', 's1.A');
-    await screw('s1', 's1.B');
-    await screw('lamp1', 'lamp1.L');
-    await screw('lamp1', 'lamp1.N');
-    await screw('db', 'db.N');
-    expect(find.text('3 / 3'), findsOneWidget);
+    await screw('DB', 'db.P');
+    await screw('Porch lamp', 'lamp1.L');
+    await screw('Porch lamp', 'lamp1.N');
+    await screw('DB', 'db.N');
+    expect(wiresCount('2 / 2'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Walk · Test'));
     await tester.tap(find.text('Walk · Test'));
     await tester.pumpAndSettle();
-    expect(find.text('Pass'), findsNWidgets(2));
+    expect(find.text('Pass'), findsOneWidget);
 
     // Back on the list, the saved result shows as 3 lit bulbs.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
+    await tester.scrollUntilVisible(find.text(_porch), 200);
     final row = find.ancestor(
-      of: find.text('Wire the switch room'),
+      of: find.text(_porch),
       matching: find.byType(ListTile),
     );
     final lit = tester
@@ -132,12 +139,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('street-node-2')));
     await tester.pumpAndSettle();
     for (final (fitting, ref) in [
-      ('db', 'db.P'),
-      ('s1', 's1.A'),
-      ('s1', 's1.B'),
-      ('lamp1', 'lamp1.L'),
-      ('lamp1', 'lamp1.N'),
-      ('db', 'db.N'),
+      ('DB', 'db.P'),
+      ('Porch lamp', 'lamp1.L'),
+      ('Porch lamp', 'lamp1.L'),
+      ('Gate lamp', 'lamp2.L'),
+      ('DB', 'db.N'),
+      ('Porch lamp', 'lamp1.N'),
+      ('Porch lamp', 'lamp1.N'),
+      ('Gate lamp', 'lamp2.N'),
     ]) {
       final chip = find.textContaining(RegExp('^$fitting( ·| ✓)'));
       await tester.ensureVisible(chip);
@@ -171,13 +180,13 @@ void main() {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
     await openAllLevels(tester);
-    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
-    await tester.tap(find.text('Wire the switch room'));
+    await tester.scrollUntilVisible(find.text(_porch), 200);
+    await tester.tap(find.text(_porch));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.hintCostsBulb), findsOneWidget);
 
-    // Three hints wire the room (par 3); the search runs on an isolate.
-    for (var left = 2; left >= 0; left--) {
+    // Two hints wire the room (par 2); the search runs on an isolate.
+    for (var left = 2; left >= 1; left--) {
       final button = find.textContaining('${AppStrings.hint} · ');
       await tester.ensureVisible(button);
       await tester.tap(button);
@@ -193,13 +202,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('${AppStrings.hint} · $left'), findsOneWidget);
     }
-    expect(find.text('3 / 3'), findsOneWidget);
+    expect(wiresCount('2 / 2'), findsOneWidget);
     expect(find.text(AppStrings.hintCostsBulb), findsNothing);
 
     await tester.ensureVisible(find.text('Walk · Test'));
     await tester.tap(find.text('Walk · Test'));
     await tester.pumpAndSettle();
-    expect(find.text('Pass'), findsNWidgets(2));
+    expect(find.text('Pass'), findsOneWidget);
     final lit = tester
         .widgetList<GlassBulb>(find.byType(GlassBulb))
         .map((b) => b.lit);
@@ -212,11 +221,11 @@ void main() {
     await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
     await tester.pumpAndSettle();
     await openAllLevels(tester);
-    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
-    await tester.tap(find.text('Wire the switch room'));
+    await tester.scrollUntilVisible(find.text(_porch), 200);
+    await tester.tap(find.text(_porch));
     await tester.pumpAndSettle();
 
-    for (final (fitting, ref) in [('db', 'db.P'), ('s1', 's1.A')]) {
+    for (final (fitting, ref) in [('DB', 'db.P'), ('Porch lamp', 'lamp1.L')]) {
       final chip = find.textContaining(RegExp('^$fitting( ·| ✓)'));
       await tester.ensureVisible(chip);
       await tester.tap(chip);
@@ -225,14 +234,14 @@ void main() {
       await tester.tap(find.bySemanticsLabel(ref));
       await tester.pumpAndSettle();
     }
-    expect(find.text('1 / 3'), findsOneWidget);
+    expect(wiresCount('1 / 2'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Wire the switch room'), 200);
-    await tester.tap(find.text('Wire the switch room'));
+    await tester.scrollUntilVisible(find.text(_porch), 200);
+    await tester.tap(find.text(_porch));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 3'), findsOneWidget);
+    expect(wiresCount('1 / 2'), findsOneWidget);
     expect(find.text('Picked up where you left off.'), findsOneWidget);
   });
 
@@ -291,16 +300,16 @@ void main() {
     await tester.pumpAndSettle();
     final failed = find.byKey(const ValueKey('walk-row-1'));
     await tester.ensureVisible(failed);
-    expect(find.text('2. Flip S1'), findsOneWidget);
+    expect(find.text('2. Flip Stair-foot switch'), findsOneWidget);
     await tester.tap(failed);
     await tester.pumpAndSettle();
-    expect(find.text('Replay · 2. Flip S1'), findsOneWidget);
+    expect(find.text('Replay · 2. Flip Stair-foot switch'), findsOneWidget);
 
     final close = find.byKey(const ValueKey('replay-close'));
     await tester.ensureVisible(close);
     await tester.tap(close);
     await tester.pumpAndSettle();
-    expect(find.text('Replay · 2. Flip S1'), findsNothing);
+    expect(find.text('Replay · 2. Flip Stair-foot switch'), findsNothing);
     expect(find.byKey(const ValueKey('walk-row-1')), findsOneWidget);
   });
 
@@ -356,6 +365,14 @@ void main() {
     expect(copied, startsWith('{\n  "id": "c06_l04",'));
   });
 }
+
+/// The wires-placed counter showing [text] (the close-up also counts its
+/// landed screws the same way).
+Finder wiresCount(String text) =>
+    find.descendant(of: find.byType(WiresCounter), matching: find.text(text));
+
+/// Chapter 1, level 1: the first room a new player wires.
+const _porch = 'Light the porch';
 
 /// Home is the town; the plain list is its side door.
 Future<void> openAllLevels(WidgetTester tester) async {

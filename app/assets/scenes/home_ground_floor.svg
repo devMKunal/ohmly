@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340">
+<!-- Ohmly scene home_ground_floor: ground floor of a two-storey home cut open: bedroom on the left, kitchen in the middle, a small store room on the right; cross walls are drawn in section. The DB sits in the bedroom by the door. 100 units = 1 m; floor at y 316, ceiling at y 22 (2.94 m clear). Fittings, wires, lamp glow and the dusk dim are drawn in code. -->
+<defs>
+<linearGradient id="wb" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#E6E0EE"/>
+<stop offset="1" stop-color="#D6CEE0"/>
+</linearGradient>
+<linearGradient id="wk" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#EEE8D2"/>
+<stop offset="1" stop-color="#E0D7B8"/>
+</linearGradient>
+<linearGradient id="ws" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#E2DCCF"/>
+<stop offset="1" stop-color="#D2CABA"/>
+</linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#26305E"/>
+<stop offset="1" stop-color="#4A5486"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="355" height="340" fill="url(#wb)"/>
+<rect x="355" y="0" width="295" height="340" fill="url(#wk)"/>
+<rect x="650" y="0" width="110" height="340" fill="url(#ws)"/>
+<!-- ceiling slab -->
+<rect x="0" y="0" width="760" height="22" fill="#CFC4B0"/>
+<rect x="0" y="22" width="760" height="3" fill="#B5AC9C"/>
+<!-- skirting and kota stone floor -->
+<rect x="0" y="306" width="760" height="10" fill="#B9AC94"/>
+<rect x="0" y="316" width="760" height="24" fill="#8F877A"/>
+<rect x="0" y="316" width="760" height="3" fill="#B5AC9C"/>
+<path d="M60 319V340M150 319V340M240 319V340M330 319V340M420 319V340M510 319V340M600 319V340M690 319V340" stroke="#837B6E" stroke-width="1.2"/>
+<!-- bedroom: window, bed, side table -->
+<rect x="130" y="96" width="96" height="100" fill="#7A5634"/>
+<rect x="136" y="102" width="84" height="88" fill="url(#sky)"/>
+<circle cx="204" cy="120" r="4" fill="#F7E7C0"/>
+<path d="M136 174 Q158.8 156 178.0 170 Q202.0 152 220 168 V190 H136 Z" fill="#232A4C"/>
+<rect x="176" y="102" width="4" height="88" fill="#7A5634"/>
+<path d="M146 102V190M158 102V190M170 102V190M194 102V190M206 102V190" stroke="#343848" stroke-width="2"/>
+<rect x="126" y="196" width="104" height="6" fill="#B5AC9C"/>
+<rect x="110" y="250" width="200" height="34" rx="4" fill="#8A6440"/>
+<rect x="114" y="236" width="192" height="20" rx="6" fill="#EADFC8"/>
+<rect x="122" y="226" width="44" height="18" rx="6" fill="#F7F2E8"/>
+<rect x="200" y="236" width="106" height="22" rx="4" fill="#7E93B8"/>
+<rect x="104" y="206" width="12" height="110" fill="#6B4A2C"/>
+<path d="M120 284V316M300 284V316" stroke="#5E4530" stroke-width="6"/>
+<rect x="262" y="276" width="36" height="40" fill="#7A5634"/>
+<!-- cross wall bedroom | kitchen, with its doorway -->
+<rect x="355" y="22" width="20" height="294" fill="#C9BBA2"/>
+<path d="M355 22V316M375 22V316" stroke="#A89A80" stroke-width="2"/>
+<rect x="355" y="100" width="20" height="216" fill="#3A3B52"/>
+<!-- kitchen: platform, gas stove, shelf with steel vessels, window -->
+<rect x="400" y="236" width="230" height="12" fill="#5E6670"/>
+<rect x="404" y="248" width="222" height="68" fill="#C9B89A"/>
+<path d="M478 248V316M552 248V316" stroke="#A8977A" stroke-width="2"/>
+<rect x="420" y="224" width="54" height="12" rx="2" fill="#2E3440"/>
+<circle cx="434" cy="222" r="5" fill="#4A5260"/><circle cx="460" cy="222" r="5" fill="#4A5260"/>
+<rect x="488" y="196" width="22" height="40" rx="4" fill="#B04A3A"/>
+<rect x="400" y="132" width="110" height="6" fill="#8A6440"/>
+<circle cx="418" cy="122" r="10" fill="#C9CED6"/><circle cx="444" cy="124" r="8" fill="#B5BCC6"/><rect x="460" y="112" width="16" height="20" rx="3" fill="#C9CED6"/><circle cx="492" cy="124" r="8" fill="#B5BCC6"/>
+<rect x="540" y="112" width="80" height="84" fill="#7A5634"/>
+<rect x="546" y="118" width="68" height="72" fill="url(#sky)"/>
+<circle cx="598" cy="136" r="4" fill="#F7E7C0"/>
+<path d="M546 174 Q564.0 156 580.0 170 Q600.0 152 614 168 V190 H546 Z" fill="#232A4C"/>
+<rect x="578" y="118" width="4" height="72" fill="#7A5634"/>
+<path d="M556 118V190M568 118V190M592 118V190M604 118V190" stroke="#343848" stroke-width="2"/>
+<rect x="536" y="196" width="88" height="6" fill="#B5AC9C"/>
+<!-- cross wall kitchen | store -->
+<rect x="650" y="22" width="20" height="294" fill="#C9BBA2"/>
+<path d="M650 22V316M670 22V316" stroke="#A89A80" stroke-width="2"/>
+<rect x="650" y="100" width="20" height="216" fill="#3A3B52"/>
+<!-- store room: racks with tins and sacks -->
+<rect x="684" y="150" width="66" height="6" fill="#7A5634"/>
+<rect x="684" y="210" width="66" height="6" fill="#7A5634"/>
+<rect x="690" y="128" width="16" height="22" rx="2" fill="#C9A24A"/><rect x="710" y="134" width="14" height="16" rx="2" fill="#B5BCC6"/><rect x="728" y="126" width="16" height="24" rx="2" fill="#C0533A"/>
+<rect x="692" y="190" width="22" height="20" rx="3" fill="#C9CED6"/><rect x="720" y="186" width="24" height="24" rx="3" fill="#C9A24A"/>
+<path d="M688 316 Q684 270 704 262 Q724 256 730 270 Q744 290 740 316 Z" fill="#CDB88E"/>
+<path d="M700 266 Q716 258 728 268" stroke="#A8916A" stroke-width="3" fill="none"/>
+</svg>

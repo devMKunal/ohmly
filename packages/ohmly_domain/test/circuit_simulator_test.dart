@@ -141,8 +141,9 @@ void main() {
         broken: {w('lamp1.N', 'lamp2.L')},
       );
       expect(r.isOn('lamp1') || r.isOn('lamp2'), isFalse);
-      // lamp1 still has phase on L with nowhere to go: holder live.
-      expect(r.warnings, [const SwitchOnNeutral('lamp1')]);
+      // lamp1 still has phase on L with nowhere to go: holder live. The
+      // room has no switch, so it is an open circuit, not a switch fault.
+      expect(r.warnings, [const LiveHolderOpenCircuit('lamp1')]);
     });
   });
 

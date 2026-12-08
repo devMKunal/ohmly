@@ -15,6 +15,7 @@ import '../bloc/room_state.dart';
 import 'bulbs_row.dart';
 import 'fitting_chips.dart';
 import 'fitting_close_up.dart';
+import 'goal_panel.dart';
 import 'lamp_view.dart';
 import 'room_alert.dart';
 import 'room_scene_view.dart';
@@ -128,7 +129,7 @@ class RoomView extends StatelessWidget {
                         ),
                       for (final load in room.loads)
                         LampView(
-                          label: load.id,
+                          label: load.label,
                           state:
                               replay.after.result.loads[load.id] ??
                               LoadState.off,
@@ -146,6 +147,7 @@ class RoomView extends StatelessWidget {
                       fitting: open,
                       wiring: room.wiring,
                       roles: room.roles,
+                      names: room.names,
                       held: held,
                       thumbnail: switch ((room.scene, room.lanes)) {
                         (final scene?, final lanes?) => SceneThumbnail(
@@ -228,14 +230,14 @@ class RoomView extends StatelessWidget {
                     if (room.scene == null)
                       for (final load in room.loads)
                         LampView(
-                          label: load.id,
+                          label: load.label,
                           state: check.loads[load.id] ?? LoadState.off,
                         ),
                     // The painted scene flips switches on the wall.
                     if (room.scene == null || room.lanes == null)
                       for (final s in room.switches)
                         SwitchView(
-                          label: s.id,
+                          label: s.label,
                           state: switchStates[s.id] ?? 0,
                           onTap: () =>
                               context.read<RoomBloc>().add(SwitchFlipped(s.id)),
@@ -244,6 +246,12 @@ class RoomView extends StatelessWidget {
                       const RoomAlert(message: AppStrings.mcbTripped),
                     if (check.warnings.whereType<SwitchOnNeutral>().isNotEmpty)
                       const RoomAlert(message: AppStrings.switchOnNeutral),
+                    if (check.warnings
+                        .whereType<LiveHolderOpenCircuit>()
+                        .isNotEmpty)
+                      const RoomAlert(
+                        message: AppStrings.liveHolderOpenCircuit,
+                      ),
                     if (check.warnings
                         .whereType<LampPolaritySwapped>()
                         .isNotEmpty)
@@ -256,7 +264,11 @@ class RoomView extends StatelessWidget {
                           context.read<RoomBloc>().add(FittingOpened(id)),
                     ),
                     if (resumed) const Text(AppStrings.resumed),
-                    WireStatus(held: held, rejection: rejection),
+                    WireStatus(
+                      held: held,
+                      rejection: rejection,
+                      names: room.names,
+                    ),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: AppSizes.gutter,
@@ -311,14 +323,23 @@ class RoomView extends StatelessWidget {
                       WalkResultsPanel(
                         report: walk,
                         loadCount: room.loads.length,
+                        names: room.names,
                         onReplay: (i) =>
                             context.read<RoomBloc>().add(ReplayRequested(i)),
                       )
                     else if (report != null)
                       TestResultsPanel(
                         report: report,
+                        names: room.names,
                         onReplay: (i) =>
                             context.read<RoomBloc>().add(ReplayRequested(i)),
+                      )
+                    else
+                      GoalPanel(
+                        brief: room.brief,
+                        scenarios: room.scenarios,
+                        toggles: room.toggles,
+                        names: room.names,
                       ),
                     if (bulbs != null) BulbsRow(bulbs: bulbs),
                     // Passed: the bulbs fly on to this level's home.

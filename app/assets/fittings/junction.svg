@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="30" height="30">
+<!-- Round PVC junction box with its screwed cover, as fixed to the ceiling slab (conduit wiring); the lane node is the centre. -->
+<circle cx="15" cy="15" r="14" fill="#F2EEE5" stroke="#A89F8E" stroke-width="1.6"/>
+<circle cx="15" cy="15" r="9.5" fill="#E8E3D7" stroke="#C4BBA9"/>
+<circle cx="15" cy="7.5" r="1.6" fill="#9C9384"/>
+<circle cx="15" cy="22.5" r="1.6" fill="#9C9384"/>
+<path d="M1 15H5M25 15H29" stroke="#A89F8E" stroke-width="2"/>
+</svg>

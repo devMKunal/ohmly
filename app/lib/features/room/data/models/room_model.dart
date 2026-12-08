@@ -22,6 +22,7 @@ class RoomModel {
   Room toEntity() => Room(
     id: level.id,
     title: level.title,
+    brief: level.brief,
     fittings: level.fittings,
     wiring: level.given,
     scenarios: level.scenarios,

@@ -18,10 +18,11 @@ void main() {
     test('load in index order and map to rooms', () async {
       final models = await source.readAll();
       expect(models.map((m) => m.level.id), [
-        'c01_l01',
-        'c01_l02',
-        'c01_l03',
-        'c01_l04',
+        for (var i = 1; i <= 8; i++) 'c01_l0$i',
+        'c02_l01',
+        'c02_l02',
+        'c02_l03',
+        'c04_l01',
         'c06_l04',
         'c07_l01',
         'c08_l01',
@@ -30,6 +31,30 @@ void main() {
       expect(stair.toggles, isNotEmpty);
       expect(stair.lanes, isNotNull);
       expect(stair.wiring.given, isEmpty);
+    });
+
+    test('chapter 1 closes the loop: painted homes, no switches, every '
+        'lamp lit straight from the DB', () async {
+      final rooms = [
+        for (var i = 1; i <= 8; i++) (await source.read('c01_l0$i')).toEntity(),
+      ];
+      for (final room in rooms) {
+        expect(room.scene?.art, startsWith('home_'), reason: room.id);
+        expect(room.switches, isEmpty, reason: room.id);
+        expect(room.walk, isNull, reason: room.id);
+        expect(room.brief, isNotEmpty, reason: room.id);
+      }
+      // Givens rule: bare levels keep the neutral in practice; the fault
+      // level is the one pre-wired room.
+      expect(rooms.where((r) => r.wiring.given.isEmpty), hasLength(6));
+      expect(
+        rooms[6].wiring.given,
+        hasLength(greaterThan(rooms[3].wiring.given.length)),
+      );
+      expect(
+        rooms[3].fittings.map((f) => f.kind),
+        contains(FittingKinds.junction),
+      );
     });
 
     test('the corridor and godown levels play a walk on painted art', () async {
@@ -82,7 +107,7 @@ void main() {
 
     test('reads from whichever source has the room', () async {
       expect((await combined.read('demo_short')).level.id, 'demo_short');
-      expect((await combined.read('c01_l03')).level.id, 'c01_l03');
+      expect((await combined.read('c02_l03')).level.id, 'c02_l03');
       expect(combined.read('nope'), throwsA(isA<ContentException>()));
     });
   });

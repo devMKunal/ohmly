@@ -1,0 +1,89 @@
+{
+  "id": "c01_l05",
+  "title": "Keep the dining lamp off",
+  "brief": "The dining lamp's holder is cracked, so it must stay off. The hall and corner lamps go on at full brightness.",
+  "fittings": [
+    {
+      "id": "db",
+      "kind": "db",
+      "at": "db_wall",
+      "name": "DB"
+    },
+    {
+      "id": "jb1",
+      "kind": "junction",
+      "at": "jb_near",
+      "name": "Junction box"
+    },
+    {
+      "id": "lamp1",
+      "kind": "lamp",
+      "at": "hall_lamp",
+      "name": "Hall lamp"
+    },
+    {
+      "id": "lamp2",
+      "kind": "lamp",
+      "at": "dining_lamp",
+      "name": "Dining lamp"
+    },
+    {
+      "id": "lamp3",
+      "kind": "lamp",
+      "at": "corner_lamp",
+      "name": "Corner lamp"
+    }
+  ],
+  "given": [],
+  "par": 4,
+  "solution": [
+    ["db.P", "lamp1.L"],
+    ["lamp1.L", "lamp3.L"],
+    ["db.N", "lamp1.N"],
+    ["lamp1.N", "lamp3.N"]
+  ],
+  "rules": {
+    "switchOnPhase": "warn"
+  },
+  "scenarios": [
+    {
+      "switches": {},
+      "expect": {
+        "lamp1": "bright",
+        "lamp2": "off",
+        "lamp3": "bright"
+      }
+    }
+  ],
+  "lanes": {
+    "nodes": {
+      "db": [0.4, 2.24],
+      "dbTop": [0.4, 3],
+      "hall_lamp": [1.45, 3],
+      "jb_near": [2.15, 3],
+      "dining_lamp": [2.85, 3],
+      "jb_far": [3.55, 3],
+      "corner_lamp": [4.35, 3]
+    },
+    "edges": [
+      ["db", "dbTop", 8, 1, 0],
+      ["dbTop", "hall_lamp", 8, 0, -1],
+      ["hall_lamp", "jb_near", 8, 0, -1],
+      ["jb_near", "dining_lamp", 8, 0, -1],
+      ["dining_lamp", "jb_far", 8, 0, -1],
+      ["jb_far", "corner_lamp", 8, 0, -1]
+    ],
+    "ports": {
+      "db_wall": "db",
+      "hall_lamp": "hall_lamp",
+      "jb_near": "jb_near",
+      "dining_lamp": "dining_lamp",
+      "jb_far": "jb_far",
+      "corner_lamp": "corner_lamp"
+    }
+  },
+  "scene": {
+    "art": "home_hall",
+    "size": [5.6, 3.4]
+  }
+}

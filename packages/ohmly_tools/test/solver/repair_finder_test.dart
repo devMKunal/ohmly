@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 import '../helpers/levels.dart';
 
 void main() {
-  final level = readLevel('c01_l01.json'); // db.N-lamp1.N given; par 2
+  final level = readLevel('c02_l01.json'); // db.N-lamp1.N given; par 2
   final model = RoomModel.of(level);
   final finder = RepairFinder(model, NecessaryScrews.of(level).screws);
   final start = ScrewGrouping.start(level.fittings, level.given);

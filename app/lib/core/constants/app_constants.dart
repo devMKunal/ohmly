@@ -110,6 +110,12 @@ abstract final class AppSizes {
   static const sceneRoseSize = Size(36, 44);
   static const sceneRoseCentre = Offset(18, 18);
 
+  /// Round PVC junction box on the ceiling; its lane node is the centre.
+  static const sceneJunctionSize = Size(30, 30);
+
+  /// The small bulb on a lamp chip in the results.
+  static const chipBulb = Size(14, 15);
+
   /// Glass bulb under the rose, in design units from the rose's top left.
   static const sceneBulbOffset = Offset(1, 41);
   static const sceneBulbSize = Size(34, 36);
@@ -119,6 +125,9 @@ abstract final class AppSizes {
 
   /// Lamp glow radius, in metres.
   static const sceneGlowRadius = 1.6;
+
+  /// A dim lamp's halo, as a share of a bright lamp's.
+  static const sceneDimGlowScale = 0.5;
 
   /// Amber ring round the open fitting, in design units.
   static const sceneFocusPadding = 4.0;

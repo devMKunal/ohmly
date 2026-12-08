@@ -16,7 +16,9 @@ import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk.dart';
 import 'package:ohmly/features/room/presentation/widgets/fitting_chips.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
+import 'package:ohmly/features/room/presentation/widgets/goal_panel.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_view.dart';
+import 'package:ohmly/features/room/presentation/widgets/test_results_panel.dart';
 import 'package:ohmly/features/room/presentation/widgets/short_flash.dart';
 import 'package:ohmly/features/room/presentation/widgets/walk/replay_stage.dart';
 import 'package:ohmly/features/room/presentation/widgets/walk/walk_stage.dart';
@@ -45,6 +47,28 @@ void main() {
       ),
     ),
   );
+
+  testWidgets('before Walk · Test the goal list shows the cases', (
+    tester,
+  ) async {
+    final room = await demoRoom();
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: room,
+        switchStates: const {'s1': 0},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.off},
+          voltages: {'lamp1': 0},
+          warnings: [],
+        ),
+      ),
+    );
+    await pump(tester);
+    final goal = tester.widget<GoalPanel>(find.byType(GoalPanel));
+    expect(goal.scenarios, room.scenarios);
+    expect(find.byType(TestResultsPanel), findsNothing);
+  });
 
   testWidgets('shows a lit lamp and sends SwitchFlipped on tap', (
     tester,
@@ -86,6 +110,25 @@ void main() {
     await pump(tester);
     expect(find.text(AppStrings.mcbTripped), findsOneWidget);
     expect(find.text(AppStrings.switchOnNeutral), findsOneWidget);
+  });
+
+  testWidgets('a live holder in a room with no switch blames the open '
+      'neutral, not a switch', (tester) async {
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: await demoRoom(),
+        switchStates: const {'s1': 0},
+        check: const SimResult(
+          mcbTripped: false,
+          loads: {'lamp1': LoadState.off},
+          voltages: {'lamp1': 0},
+          warnings: [LiveHolderOpenCircuit('lamp1')],
+        ),
+      ),
+    );
+    await pump(tester);
+    expect(find.text(AppStrings.liveHolderOpenCircuit), findsOneWidget);
+    expect(find.text(AppStrings.switchOnNeutral), findsNothing);
   });
 
   testWidgets('Walk · Test sends TestPressed; results and bulbs show', (

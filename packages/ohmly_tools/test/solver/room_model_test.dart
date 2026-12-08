@@ -12,8 +12,8 @@ void main() {
   // The model must judge exactly as the simulator does, or the solver
   // could skip a passing wiring. Random joins reach many groupings.
   for (final name in [
-    'c01_l01.json',
-    'c01_l04.json',
+    'c02_l01.json',
+    'c04_l01.json',
     'c06_l04.json',
     'c07_l01.json',
     'c08_l01.json',

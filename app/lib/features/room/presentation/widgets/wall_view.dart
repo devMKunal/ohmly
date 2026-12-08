@@ -146,7 +146,7 @@ class WallPainter extends CustomPainter {
             ..color = WallColors.boxEdge,
         );
       final label = TextPainter(
-        text: TextSpan(text: f.id, style: labelStyle),
+        text: TextSpan(text: f.label, style: labelStyle),
         textDirection: TextDirection.ltr,
       )..layout();
       // Right of the box, or left of it near the right edge.

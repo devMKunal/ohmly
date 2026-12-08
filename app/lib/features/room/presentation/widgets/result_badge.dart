@@ -4,11 +4,13 @@ import '../../../../core/theme/app_theme.dart';
 
 /// Pass and fail marks from the design canvas ("Test results with walk"):
 /// a blue disc with a tick, an orange rounded square with a cross. They
-/// differ in shape as well as colour.
+/// differ in shape as well as colour. A case not tested yet is an empty
+/// ring.
 class ResultBadge extends StatelessWidget {
   const ResultBadge({super.key, required this.passed, this.size = 26});
 
-  final bool passed;
+  /// Null: not tested yet.
+  final bool? passed;
   final double size;
 
   @override
@@ -21,7 +23,7 @@ class ResultBadge extends StatelessWidget {
 class ResultBadgePainter extends CustomPainter {
   const ResultBadgePainter({required this.passed});
 
-  final bool passed;
+  final bool? passed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -32,7 +34,16 @@ class ResultBadgePainter extends CustomPainter {
       ..strokeWidth = 2.8 * k
       ..strokeCap = StrokeCap.round
       ..color = OhmlyColors.white;
-    if (passed) {
+    if (passed == null) {
+      canvas.drawCircle(
+        Offset(13 * k, 13 * k),
+        11 * k,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * k
+          ..color = OhmlyColors.lamp,
+      );
+    } else if (passed!) {
       canvas
         ..drawCircle(
           Offset(13 * k, 13 * k),
