@@ -100,3 +100,8 @@ final class ReplayRequested extends RoomEvent {
 final class ReplayClosed extends RoomEvent {
   const ReplayClosed();
 }
+
+/// The player left the pass screen to keep wiring the room.
+final class PassClosed extends RoomEvent {
+  const PassClosed();
+}

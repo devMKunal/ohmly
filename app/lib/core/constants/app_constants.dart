@@ -8,6 +8,10 @@ abstract final class GameRules {
   /// A chapter opens when the previous one has this many levels solved.
   static const levelsToUnlockNextChapter = 6;
 
+  /// The pass screen tries at most this many sets of switch positions to
+  /// find the one that lights the room best (2^8: eight switches).
+  static const passLightSearchLimit = 256;
+
   /// Hint tokens (design doc, Monetization: "3 per day + streak bonuses").
   /// Free tokens top up to this each new local day; unused ones do not
   /// pile up.
@@ -93,6 +97,19 @@ abstract final class AppSizes {
   static const bulbWidth = 44.0;
   static const bulbWidthCentre = 52.0;
 
+  /// A rating bulb waiting its turn on the pass screen is this much
+  /// smaller; it pops to full size as it lights.
+  static const revealUnlitScale = 0.88;
+
+  /// The frosted pass screen: how much the room behind is blurred, the
+  /// widest its content gets (tablets) and its chips' corner radius.
+  static const passFrostSigma = 12.0;
+  static const passContentMaxWidth = 440.0;
+  static const passChipRadius = 24.0;
+
+  /// Bulbs on the pass screen are drawn bigger than in lists.
+  static const passBulbScale = 1.6;
+
   /// Room scenes: design-canvas units per metre of scene (art is drawn at
   /// 1 unit = 1 cm), and wire drawing sizes in metres so they scale with
   /// the art.
@@ -115,6 +132,24 @@ abstract final class AppSizes {
 
   /// The small bulb on a lamp chip in the results.
   static const chipBulb = Size(14, 15);
+
+  /// Pass screen circuit diagram: logical pixels per grid unit (the
+  /// diagram scrolls sideways below the smallest), the left margin for the
+  /// P and N labels, strokes, dashes and symbol parts.
+  static const diagramUnitMax = 44.0;
+  static const diagramUnitMin = 28.0;
+  static const diagramSupplyMargin = 18.0;
+  static const diagramWire = 3.0;
+  static const diagramInk = 2.0;
+  static const diagramDash = 8.0;
+  static const diagramGap = 5.0;
+  static const diagramDot = 3.5;
+  static const diagramContact = 3.5;
+
+  /// Lamp circle radius and switch parts, in grid units.
+  static const diagramLampRadius = 0.3;
+  static const diagramPivotGap = 0.22;
+  static const diagramBladeRise = 0.38;
 
   /// Glass bulb under the rose, in design units from the rose's top left.
   static const sceneBulbOffset = Offset(1, 41);

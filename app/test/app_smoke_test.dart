@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ohmly/features/room/presentation/widgets/pass/pass_view.dart';
 import 'package:ohmly/bootstrap.dart';
 import 'package:ohmly/core/config/flavor.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
@@ -104,7 +105,14 @@ void main() {
     await tester.ensureVisible(find.text('Walk · Test'));
     await tester.tap(find.text('Walk · Test'));
     await tester.pumpAndSettle();
-    expect(find.text('Pass'), findsOneWidget);
+    // Passed: the pass card over the room.
+    expect(find.byType(PassView), findsOneWidget);
+    // It fills the screen with no app bar; the phone's back closes it.
+    expect(find.byType(AppBar), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PassView), findsNothing);
+    expect(find.byType(AppBar), findsOneWidget);
 
     // Back on the list, the saved result shows as 3 lit bulbs.
     await tester.pageBack();
@@ -208,7 +216,8 @@ void main() {
     await tester.ensureVisible(find.text('Walk · Test'));
     await tester.tap(find.text('Walk · Test'));
     await tester.pumpAndSettle();
-    expect(find.text('Pass'), findsOneWidget);
+    // Passed: the pass card over the room.
+    expect(find.byType(PassView), findsOneWidget);
     final lit = tester
         .widgetList<GlassBulb>(find.byType(GlassBulb))
         .map((b) => b.lit);

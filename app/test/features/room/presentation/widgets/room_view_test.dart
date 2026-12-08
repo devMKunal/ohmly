@@ -11,6 +11,11 @@ import 'package:ohmly/features/room/presentation/bloc/room_state.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
+import 'package:ohmly/features/room/domain/usecases/build_room_pass.dart';
+import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
+import 'package:ohmly/features/room/domain/usecases/run_walk_test.dart';
+import 'package:ohmly/features/room/domain/usecases/trace_current.dart';
+import 'package:ohmly/features/room/presentation/widgets/pass/pass_view.dart';
 import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
 import 'package:ohmly/features/room/domain/usecases/route_room.dart';
 import 'package:ohmly/features/room/domain/usecases/run_walk.dart';
@@ -229,6 +234,41 @@ void main() {
       await pump(tester);
       expect(find.byKey(const ValueKey('room-light-home')), findsNothing);
     });
+  });
+
+  testWidgets('after a passed walk the pass card opens; Back and Replay '
+      'close it', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final room = await demoRoom();
+    final pass = const BuildRoomPass(
+      RunRoomCheck(CircuitSimulator()),
+      TraceCurrent(CurrentFlow()),
+      SchematicBuilder(),
+    )(room);
+    when(() => bloc.state).thenReturn(
+      RoomReady(
+        room: room,
+        switchStates: const {'s1': 0},
+        check: const RunRoomCheck(CircuitSimulator())(room, const {'s1': 0}),
+        report: const RunWalkTest(ScenarioRunner())(room),
+        bulbs: const Bulbs(solved: true, withinPar: true, noHints: true),
+        pass: pass,
+      ),
+    );
+    await pump(tester);
+    expect(find.byType(PassView), findsOneWidget);
+    expect(find.byType(GoalPanel), findsNothing);
+    expect(find.text(AppStrings.walkTest), findsNothing);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(AppStrings.backToRoom));
+    await tester.tap(find.text(AppStrings.backToRoom));
+    verify(() => bloc.add(const PassClosed())).called(1);
+    await tester.ensureVisible(find.text(AppStrings.replayLevel));
+    await tester.tap(find.text(AppStrings.replayLevel));
+    verify(() => bloc.add(const PassClosed())).called(1);
+    verify(() => bloc.add(const StartOverPressed())).called(1);
   });
 
   testWidgets('shows the failure message key', (tester) async {

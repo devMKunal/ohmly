@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ohmly_domain/ohmly_domain.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import 'dashed_path.dart';
 
 /// Draws laid wires in the house colours: phase red solid, neutral black
 /// dashed. Wires carrying current get a warm halo and bright pulses that
@@ -109,15 +110,5 @@ class WirePaint {
     return out;
   }
 
-  Path dashed(Path source) {
-    final out = Path();
-    for (final metric in source.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        out.addPath(metric.extractPath(d, d + dash), Offset.zero);
-        d += dash + gap;
-      }
-    }
-    return out;
-  }
+  Path dashed(Path source) => dashedPath(source, dash: dash, gap: gap);
 }

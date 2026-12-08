@@ -16,6 +16,7 @@ import 'bulbs_row.dart';
 import 'fitting_chips.dart';
 import 'fitting_close_up.dart';
 import 'goal_panel.dart';
+import 'pass/pass_view.dart';
 import 'lamp_view.dart';
 import 'room_alert.dart';
 import 'room_scene_view.dart';
@@ -45,6 +46,49 @@ class RoomView extends StatelessWidget {
         RoomLoadFailed(:final failure) => Center(
           child: Text(failure.messageKey),
         ),
+        // Passed: once the walk ends, the pass card over the room.
+        RoomReady(
+          :final room,
+          :final pass?,
+          :final bulbs?,
+          walkPlaying: false,
+          replay: null,
+          :final layout,
+          :final walk,
+          :final report,
+          :final streakBonus,
+          :final saveFailure,
+        ) =>
+          PassView(
+            room: room,
+            pass: pass,
+            bulbs: bulbs,
+            routes: _routes(layout),
+            passedCases: switch ((walk, report)) {
+              (final w?, _) => w.steps.where((s) => s.passed).length,
+              (_, final r?) => r.passedCount,
+              _ => 0,
+            },
+            cases: walk?.steps.length ?? report?.cases.length ?? 0,
+            streakBonus: streakBonus,
+            saveFailure: saveFailure != null,
+            onClose: () => context.read<RoomBloc>().add(const PassClosed()),
+            onReplay: () => context.read<RoomBloc>()
+              ..add(const PassClosed())
+              ..add(const StartOverPressed()),
+            onNext: switch (pass.nextLevelId) {
+              final next? => () => context.pushReplacement(
+                Routes.roomFor(next),
+              ),
+              null => null,
+            },
+            onLightUpHome: switch (LevelPlace.of(room.id)) {
+              final place? => () => context.go(
+                Routes.streetFor(place.chapter, arriving: room.id),
+              ),
+              null => null,
+            },
+          ),
         RoomReady(
           :final room,
           :final switchStates,

@@ -99,6 +99,33 @@ abstract final class WallColors {
 
 /// Live current on wires: a warm halo (the lamp amber) under the wire and
 /// pale pulses running along it.
+/// The pass screen's circuit diagram (design canvas "WireA2Lit"): wires in
+/// the wall's colours on blueprint paper, symbols in ink.
+/// The frosted pass screen over the room (design canvas "Complete";
+/// Dev's pick, mockup A).
+abstract final class PassColors {
+  static const chip = Color(0xFF26305A);
+  static const caption = OhmlyColors.lamp;
+  static const muted = Color(0xFFC9CDDB);
+
+  /// Dusk glass over the blurred room, and a darker one when there is no
+  /// blur (the phone asks for less motion) so the text still reads.
+  static const frost = Color(0xB3141A33);
+  static const frostPlain = Color(0xE6141A33);
+}
+
+abstract final class DiagramColors {
+  static const paper = Color(0xFFF4F8FC);
+  static const ink = CloseUpColors.symbolInk;
+  static const lampFill = Color(0xFFFFF1C4);
+  static const tag = Color(0xFF3B4254);
+  static const phase = WallColors.phase;
+  static const neutral = WallColors.neutral;
+
+  /// The crossed links of an intermediate switch, drawn faint.
+  static const faint = Color(0x8022283A);
+}
+
 abstract final class WireColors {
   static const currentHalo = Color(0x8CF2A93B);
   static const currentPulse = Color(0xFFFFF4D6);

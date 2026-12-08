@@ -15,7 +15,9 @@ import 'domain/repositories/hint_repository.dart';
 import 'domain/repositories/room_repository.dart';
 import 'domain/usecases/apply_saved_wires.dart';
 import 'domain/usecases/build_replay.dart';
+import 'domain/usecases/build_room_pass.dart';
 import 'domain/usecases/find_hint.dart';
+import 'domain/usecases/find_next_level.dart';
 import 'domain/usecases/find_short_path.dart';
 import 'domain/usecases/flip_switch.dart';
 import 'domain/usecases/pick_screw.dart';
@@ -32,7 +34,7 @@ import 'presentation/bloc/room_list_cubit.dart';
 
 /// Everything the room feature needs. Rooms come from the bundled level
 /// files; dev builds also list the showcase rooms (dropped from prod).
-/// Needs the progress and hints features registered first.
+/// Needs the progress, hints and town features registered first.
 void registerRoomFeature(GetIt di) {
   di
     ..registerLazySingleton<RoomDataSource>(
@@ -75,6 +77,9 @@ void registerRoomFeature(GetIt di) {
     )
     ..registerLazySingleton(() => FindHint(di()))
     ..registerLazySingleton(PlaceHintWire.new)
+    ..registerLazySingleton(SchematicBuilder.new)
+    ..registerLazySingleton(() => BuildRoomPass(di(), di(), di()))
+    ..registerLazySingleton(() => FindNextLevel(di()))
     ..registerFactory(
       () => RoomListCubit(repository: di(), loadProgress: di(), loadTown: di()),
     )
@@ -103,6 +108,8 @@ void registerRoomFeature(GetIt di) {
         loadHintTokens: di(),
         spendHintToken: di(),
         recordPlayDay: di(),
+        buildPass: di(),
+        findNext: di(),
       ),
     );
 }

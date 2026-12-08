@@ -10,6 +10,8 @@ export 'src/graph/circuit_graph.dart';
 export 'src/routing/lane_geometry.dart';
 export 'src/routing/lane_map.dart';
 export 'src/routing/lane_router.dart';
+export 'src/schematic/schematic.dart';
+export 'src/schematic/schematic_builder.dart';
 export 'src/graph/union_find.dart';
 export 'src/level/level.dart';
 export 'src/level/scene_ref.dart';

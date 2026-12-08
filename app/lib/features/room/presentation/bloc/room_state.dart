@@ -4,6 +4,7 @@ import 'package:ohmly_domain/ohmly_domain.dart';
 import '../../../../core/error/failure.dart';
 import '../../domain/entities/case_replay.dart';
 import '../../domain/entities/room.dart';
+import '../../domain/entities/room_pass.dart';
 
 /// What the last Hint press said, when it did not simply place a wire.
 enum HintNotice {
@@ -46,6 +47,7 @@ final class RoomReady extends RoomState {
     this.walkPlaying = false,
     this.replay,
     this.bulbs,
+    this.pass,
     this.saveFailure,
     this.openFittingId,
     this.held,
@@ -87,6 +89,16 @@ final class RoomReady extends RoomState {
 
   /// Bulbs earned by [report].
   final Bulbs? bulbs;
+
+  /// The pass screen of the last Walk · Test, while it is open: shown once
+  /// the walk ends. Null after a failed test, after the player closes it
+  /// or when the wiring changes.
+  final RoomPass? pass;
+
+  /// The pass screen is on screen now: a pass, its bulbs, and no walk or
+  /// replay still playing. It fills the whole screen, with no app bar.
+  bool get showsPass =>
+      pass != null && bulbs != null && !walkPlaying && replay == null;
 
   /// Saving the passed test failed; the bulbs still show, a note says the
   /// result was not kept.
@@ -138,6 +150,7 @@ final class RoomReady extends RoomState {
     bool? walkPlaying,
     CaseReplay? Function()? replay,
     Bulbs? Function()? bulbs,
+    RoomPass? Function()? pass,
     Failure? Function()? saveFailure,
     String? Function()? openFittingId,
     TerminalRef? Function()? held,
@@ -160,6 +173,7 @@ final class RoomReady extends RoomState {
     walkPlaying: walkPlaying ?? this.walkPlaying,
     replay: replay != null ? replay() : this.replay,
     bulbs: bulbs != null ? bulbs() : this.bulbs,
+    pass: pass != null ? pass() : this.pass,
     saveFailure: saveFailure != null ? saveFailure() : this.saveFailure,
     openFittingId: openFittingId != null ? openFittingId() : this.openFittingId,
     held: held != null ? held() : this.held,
@@ -185,6 +199,7 @@ final class RoomReady extends RoomState {
     walkPlaying,
     replay,
     bulbs,
+    pass,
     saveFailure,
     openFittingId,
     held,

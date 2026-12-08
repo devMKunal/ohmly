@@ -24,7 +24,9 @@ import 'package:ohmly/features/room/domain/usecases/apply_saved_wires.dart';
 import 'package:ohmly/features/room/data/datasources/hint_data_source.dart';
 import 'package:ohmly/features/room/data/repositories/hint_repository_impl.dart';
 import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
+import 'package:ohmly/features/room/domain/usecases/build_room_pass.dart';
 import 'package:ohmly/features/room/domain/usecases/find_hint.dart';
+import 'package:ohmly/features/room/domain/usecases/find_next_level.dart';
 import 'package:ohmly/features/room/domain/usecases/place_hint_wire.dart';
 import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
@@ -50,6 +52,8 @@ class _MockRepo extends Mock implements RoomRepository {}
 
 class _MockRecord extends Mock implements RecordLevelResult {}
 
+class _MockFindNext extends Mock implements FindNextLevel {}
+
 final clock = FixedClock(DateTime.utc(2026, 12, 5));
 
 DraftRepositoryImpl _drafts(InMemoryDraftSource s) =>
@@ -58,6 +62,7 @@ DraftRepositoryImpl _drafts(InMemoryDraftSource s) =>
 void main() {
   late _MockRepo repo;
   late _MockRecord record;
+  late _MockFindNext findNext;
   late Room room;
   late InMemoryDraftSource drafts;
   late InMemoryProgressSource progress;
@@ -71,6 +76,8 @@ void main() {
   setUp(() async {
     repo = _MockRepo();
     record = _MockRecord();
+    findNext = _MockFindNext();
+    when(() => findNext(any())).thenAnswer((_) async => null);
     drafts = InMemoryDraftSource();
     progress = InMemoryProgressSource();
     wallet = InMemoryHintWalletSource();
@@ -115,6 +122,12 @@ void main() {
       loadHintTokens: loadTokens,
       spendHintToken: SpendHintToken(loadTokens, wallets),
       recordPlayDay: RecordPlayDay(loadTokens, wallets, clock),
+      buildPass: const BuildRoomPass(
+        RunRoomCheck(CircuitSimulator()),
+        TraceCurrent(CurrentFlow()),
+        SchematicBuilder(),
+      ),
+      findNext: findNext,
     );
   }
 
@@ -169,6 +182,107 @@ void main() {
           .having((s) => s.report?.passed, 'passed', isTrue)
           .having((s) => s.bulbs?.count, 'bulbs', 3),
     ],
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'a pass opens the pass screen with the room lit and a diagram',
+    setUp: () => when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    skip: 1,
+    expect: () => [
+      isA<RoomReady>()
+          .having((s) => s.showsPass, 'shows pass', isTrue)
+          .having((s) => s.pass?.diagram, 'diagram', isNotNull)
+          .having((s) => s.pass?.litStates, 'lit states', {'s1': 1})
+          .having((s) => s.pass?.lit.loads['lamp1'], 'lamp', LoadState.bright)
+          // The room's own switches stay where the player left them.
+          .having((s) => s.switchStates, 'states', {'s1': 0}),
+    ],
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'after the save, the pass card learns the next level',
+    setUp: () {
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(room));
+      when(() => findNext(room.id)).thenAnswer((_) async => 'c01_l02');
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    verify: (bloc) {
+      expect((bloc.state as RoomReady).pass?.nextLevelId, 'c01_l02');
+      verifyInOrder([
+        () => record(
+          levelId: any(named: 'levelId'),
+          bulbs: any(named: 'bulbs'),
+          wiring: any(named: 'wiring'),
+        ),
+        () => findNext(room.id),
+      ]);
+    },
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'a failed test opens no pass screen',
+    setUp: () =>
+        when(() => repo.load(any()))
+            .thenAnswer((_) async => Ok(room.copyWith(wiring: Wiring.empty))),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    skip: 1,
+    expect: () => [
+      isA<RoomReady>()
+          .having((s) => s.report?.passed, 'passed', isFalse)
+          .having((s) => s.pass, 'pass', isNull)
+          .having((s) => s.showsPass, 'shows pass', isFalse)
+          .having((s) => s.switchStates, 'states', {'s1': 0}),
+    ],
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'Keep wiring closes the pass screen; the result stays',
+    setUp: () => when(() => repo.load(any())).thenAnswer((_) async => Ok(room)),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const PassClosed());
+    },
+    verify: (bloc) {
+      final s = bloc.state as RoomReady;
+      expect(s.pass, isNull);
+      expect(s.bulbs?.solved, isTrue);
+    },
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'rewiring after a pass closes the pass screen',
+    setUp: () => when(() => repo.load(any())).thenAnswer(
+      (_) async => Ok(room.copyWith(wiring: Wiring(placed: room.wiring.all))),
+    ),
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const UndoPressed());
+    },
+    verify: (bloc) => expect((bloc.state as RoomReady).pass, isNull),
   );
 
   blocTest<RoomBloc, RoomState>(

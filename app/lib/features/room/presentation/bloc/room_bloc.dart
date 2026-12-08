@@ -18,7 +18,9 @@ import '../../../../core/error/result.dart';
 import '../../domain/repositories/room_repository.dart';
 import '../../domain/usecases/apply_saved_wires.dart';
 import '../../domain/usecases/build_replay.dart';
+import '../../domain/usecases/build_room_pass.dart';
 import '../../domain/usecases/find_hint.dart';
+import '../../domain/usecases/find_next_level.dart';
 import '../../domain/usecases/find_short_path.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
@@ -60,6 +62,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._loadHintTokens,
     required this._spendHintToken,
     required this._recordPlayDay,
+    required this._buildPass,
+    required this._findNext,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
@@ -74,6 +78,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<WalkFinished>(_onWalkFinished);
     on<ReplayRequested>(_onReplayRequested);
     on<ReplayClosed>(_onReplayClosed);
+    on<PassClosed>(_onPassClosed);
   }
 
   final RoomRepository _repository;
@@ -99,6 +104,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final LoadHintTokens _loadHintTokens;
   final SpendHintToken _spendHintToken;
   final RecordPlayDay _recordPlayDay;
+  final BuildRoomPass _buildPass;
+  final FindNextLevel _findNext;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
@@ -167,8 +174,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       final report = _runWalkTest(current.room);
       final walk = _runWalk(current.room);
       final bulbs = _rate(current.room, report, hintsUsed: current.hintsUsed);
+      // Passed: the pass screen shows the room lit and the wiring drawn.
+      final pass = bulbs.solved ? _buildPass(current.room) : null;
       emit(
         current.copyWith(
+          pass: () => pass,
           report: () => report,
           walk: () => walk,
           walkPlaying: walk != null,
@@ -200,6 +210,15 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                 streakBonus: update.earned,
               ),
             );
+          }
+        }
+      }
+      // The pass card's Next level, once the save may have opened a chapter.
+      if (pass != null) {
+        final next = await _findNext(current.room.id);
+        if (next != null) {
+          if (state case final RoomReady now when now.pass == pass) {
+            emit(now.copyWith(pass: () => pass.withNext(next)));
           }
         }
       }
@@ -380,6 +399,12 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     }
   }
 
+  void _onPassClosed(PassClosed event, Emitter<RoomState> emit) {
+    if (state case final RoomReady current when current.pass != null) {
+      emit(current.copyWith(pass: () => null));
+    }
+  }
+
   /// New wiring: keep it as the draft, re-check the room and drop the stale
   /// test report. The draft write is not awaited so taps never wait on
   /// disk; writes still land in order, and a failed one only costs the
@@ -397,6 +422,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       walkPlaying: false,
       replay: () => null,
       bulbs: () => null,
+      pass: () => null,
       saveFailure: () => null,
       held: () => null,
       rejection: () => null,

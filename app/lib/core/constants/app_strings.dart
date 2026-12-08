@@ -45,6 +45,25 @@ abstract final class AppStrings {
   static String streakBonus(int tokens) =>
       'Streak bonus: +$tokens hint token${tokens == 1 ? '' : 's'}';
   static const resumed = 'Picked up where you left off.';
+
+  // Pass screen (design canvas "WireA2Lit", "Bulb reward").
+  static const roomLightsUp = 'The room lights up!';
+  static const diagramCaption =
+      'Your wiring as a diagram, in the same colours as on the wall.';
+  static const diagramSemantics = 'Circuit diagram of your wiring';
+  static String diagramKey(String designation, String name) =>
+      '$designation $name';
+  static const wellDone = 'Well done!';
+  static String levelSolved(String label) => 'Level $label solved';
+  static const levelSolvedPlain = 'Room solved';
+  static String wiresAgainstPar(int placed, int par) =>
+      '$placed wires · par $par';
+  static String casesPassed(int passed, int of) => '$passed/$of passed';
+  static const nextLevel = 'Next level';
+  static const replayLevel = 'Replay';
+  static const backToRoom = 'Back to the room';
+  static const tryForAllBulbs =
+      'Rewire with fewer wires or no hints to light every bulb.';
   static const closeBox = 'Close box';
   static const flip = 'Flip';
   static const inside = 'Inside';
