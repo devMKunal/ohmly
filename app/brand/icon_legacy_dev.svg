@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="108" height="108">
+<clipPath id="tile"><rect x="18" y="18" width="72" height="72" rx="16"/></clipPath>
+<g clip-path="url(#tile)">
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26315C"/><stop offset="1" stop-color="#141A33"/></linearGradient>
+<radialGradient id="glow" cx="54" cy="56" r="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2A93B" stop-opacity="0.42"/><stop offset="0.5" stop-color="#F2A93B" stop-opacity="0.14"/><stop offset="1" stop-color="#F2A93B" stop-opacity="0"/></radialGradient>
+<rect width="108" height="108" fill="#1B2340"/>
+<rect width="108" height="108" fill="url(#dusk)"/>
+<rect width="108" height="108" fill="url(#glow)"/>
+<rect x="0" y="82.0" width="108" height="26" fill="#1B2340"/>
+<path fill="#F2A93B" d="M-26 108L0 82H4L-22 108ZM-18 108L8 82H12L-14 108ZM-10 108L16 82H20L-6 108ZM-2 108L24 82H28L2 108ZM6 108L32 82H36L10 108ZM14 108L40 82H44L18 108ZM22 108L48 82H52L26 108ZM30 108L56 82H60L34 108ZM38 108L64 82H68L42 108ZM46 108L72 82H76L50 108ZM54 108L80 82H84L58 108ZM62 108L88 82H92L66 108ZM70 108L96 82H100L74 108ZM78 108L104 82H108L82 108ZM86 108L112 82H116L90 108ZM94 108L120 82H124L98 108ZM102 108L128 82H132L106 108Z"/>
+<radialGradient id="brass" cx="0.38" cy="0.35" r="0.7"><stop offset="0" stop-color="#FBE3A0"/><stop offset="0.55" stop-color="#E9C46A"/><stop offset="1" stop-color="#B8893A"/></radialGradient>
+<g transform="translate(54 54) scale(0.78) translate(-50 -51)">
+<path d="M30 74h10v-8a24 24 0 1 1 20 0v8h10" stroke="#C62F2A" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="26" cy="74" r="8" fill="url(#brass)" stroke="#7A5A1A" stroke-width="2"/>
+<path d="M22 77l8 -6" stroke="#7A5A1A" stroke-width="2.4"/>
+<circle cx="74" cy="74" r="8" fill="url(#brass)" stroke="#7A5A1A" stroke-width="2"/>
+<path d="M70 77l8 -6" stroke="#7A5A1A" stroke-width="2.4"/>
+</g>
+</g>
+</svg>

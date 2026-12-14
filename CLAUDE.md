@@ -5,6 +5,7 @@ This is a real product, not a demo. Code must be clean, SOLID and testable. Sour
 ## Layout
 - `packages/ohmly_domain`: pure Dart circuit engine. No Flutter, no I/O, no clocks, no `dart:math Random` (use the seeded RNG). Same input, same output.
 - `packages/ohmly_tools`: level tools (checker, solver, the editor's `LevelReviewer`) on top of the domain package; pure Dart in `lib/` (the dev-only level editor uses it), CLI in `bin/`.
+- `app/brand/`: app icon and splash source SVGs, written by `app/tool/app_icon_art.dart`; `flutter test tool/app_icon_render.dart` (in `app/`) draws every Android/iOS icon and splash PNG from them.
 - `app/lib/core/`: shared only: config, constants, content (`LevelAssets`, the bundled level files), db (Drift `AppDatabase`; run `dart run build_runner build` in `app/` after changing tables, commit the `.g.dart`), di, error, id, router, theme, time (`Clock`, never `DateTime.now()` in features).
 - `app/lib/features/<name>/` always has:
   - `data/` → `datasources/` (raw reads, may throw `AppException`), `models/` (JSON + `toEntity()`), `repositories/` (`*Impl`, wraps every call in `guard()`)

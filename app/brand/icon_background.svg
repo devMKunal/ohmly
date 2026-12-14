@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26315C"/><stop offset="1" stop-color="#141A33"/></linearGradient>
+<radialGradient id="glow" cx="54" cy="56" r="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2A93B" stop-opacity="0.42"/><stop offset="0.5" stop-color="#F2A93B" stop-opacity="0.14"/><stop offset="1" stop-color="#F2A93B" stop-opacity="0"/></radialGradient>
+<rect width="108" height="108" fill="#1B2340"/>
+<rect width="108" height="108" fill="url(#dusk)"/>
+<rect width="108" height="108" fill="url(#glow)"/>
+</svg>
