@@ -39,6 +39,18 @@ void main() {
     }
   });
 
+  test('each iOS flavor uses its own generated app icon set', () {
+    for (final MapEntry(key: flavor, value: set) in iosAppIconSet.entries) {
+      final xcconfig = File('ios/Flutter/Flavor-${flavor.name}.xcconfig')
+          .readAsStringSync();
+      expect(xcconfig, contains('ASSETCATALOG_COMPILER_APPICON_NAME = $set\n'));
+      expect(
+        appIconRasters().map((j) => j.out),
+        contains(startsWith('ios/Runner/Assets.xcassets/$set.appiconset/')),
+      );
+    }
+  });
+
   test('the adaptive icon points at the generated layers', () {
     final xml = File(
       'android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml',

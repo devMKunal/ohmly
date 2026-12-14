@@ -1,5 +1,16 @@
 # Uncomment the next line to define a global platform for your project
-# platform :ios, '9.0'
+# platform :ios, '15.0'
+
+# Build configurations per flavor (see Flutter/<Config>-<flavor>.xcconfig).
+# Without this CocoaPods treats the custom names as release builds.
+project 'Runner', {
+  'Debug-dev' => :debug,
+  'Profile-dev' => :release,
+  'Release-dev' => :release,
+  'Debug-prod' => :debug,
+  'Profile-prod' => :release,
+  'Release-prod' => :release,
+}
 
 target 'Runner' do
   # Comment the next line if you don't want to use dynamic frameworks

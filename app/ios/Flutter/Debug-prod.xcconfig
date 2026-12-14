@@ -1,0 +1,5 @@
+// Build configuration Debug-prod: what `flutter run/build --flavor prod` uses
+// for a debug build. Per-flavor values live in Flavor-prod.xcconfig.
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug-prod.xcconfig"
+#include "Generated.xcconfig"
+#include "Flavor-prod.xcconfig"

@@ -1,0 +1,5 @@
+// Build configuration Profile-dev: what `flutter run/build --flavor dev` uses
+// for a profile build. Per-flavor values live in Flavor-dev.xcconfig.
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.profile-dev.xcconfig"
+#include "Generated.xcconfig"
+#include "Flavor-dev.xcconfig"

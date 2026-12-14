@@ -92,7 +92,7 @@ List<RasterJob> appIconRasters() => [
       px: (splashMarkDp * scale).round(),
     ),
   ],
-  ..._iosIcons(),
+  for (final flavor in IconFlavor.values) ..._iosIcons(flavor),
   for (final (suffix, scale) in [('', 1), ('@2x', 2), ('@3x', 3)])
     (
       svg: brandSvg('splash_mark'),
@@ -109,10 +109,18 @@ List<RasterJob> appIconRasters() => [
 String _flavored(String base, IconFlavor f) =>
     f == IconFlavor.prod ? base : '${base}_${f.name}';
 
-/// Every file the iOS app icon set lists, at its listed size and scale.
-/// iOS icons must be square and opaque; iOS rounds the corners itself.
-List<RasterJob> _iosIcons() {
-  const dir = '$_iosAssets/AppIcon.appiconset';
+/// The iOS app icon set of each flavor, as named by
+/// ASSETCATALOG_COMPILER_APPICON_NAME in ios/Flutter/Flavor-`flavor`.xcconfig.
+const iosAppIconSet = {
+  IconFlavor.prod: 'AppIcon',
+  IconFlavor.dev: 'AppIcon-dev',
+};
+
+/// Every file the [flavor]'s iOS app icon set lists, at its listed size and
+/// scale. iOS icons must be square and opaque; iOS rounds the corners
+/// itself.
+List<RasterJob> _iosIcons(IconFlavor flavor) {
+  final dir = '$_iosAssets/${iosAppIconSet[flavor]}.appiconset';
   final contents = jsonDecode(
     File('$dir/Contents.json').readAsStringSync(),
   ) as Map<String, dynamic>;
@@ -120,7 +128,7 @@ List<RasterJob> _iosIcons() {
     for (final image
         in (contents['images'] as List).cast<Map<String, dynamic>>())
       (
-        svg: brandSvg('icon_full'),
+        svg: brandSvg(_flavored('icon_full', flavor)),
         out: '$dir/${image['filename']}',
         px:
             (double.parse((image['size'] as String).split('x').first) *

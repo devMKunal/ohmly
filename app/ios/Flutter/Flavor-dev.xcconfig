@@ -1,0 +1,5 @@
+// Dev flavor, the iOS twin of productFlavors.dev in android/app/build.gradle.kts:
+// installs next to prod with its own bundle id, name and striped icon.
+PRODUCT_BUNDLE_IDENTIFIER = com.devmkunal.ohmly.dev
+APP_DISPLAY_NAME = Ohmly Dev
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon-dev

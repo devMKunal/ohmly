@@ -1,0 +1,5 @@
+// Build configuration Release-dev: what `flutter run/build --flavor dev` uses
+// for a release build. Per-flavor values live in Flavor-dev.xcconfig.
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.release-dev.xcconfig"
+#include "Generated.xcconfig"
+#include "Flavor-dev.xcconfig"
