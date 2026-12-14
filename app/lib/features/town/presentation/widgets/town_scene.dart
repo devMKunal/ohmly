@@ -4,6 +4,7 @@ import '../../../../core/constants/asset_paths.dart';
 import '../../domain/entities/town.dart';
 import '../art/town_layout.dart';
 import 'area_badge.dart';
+import 'area_reveal.dart';
 import 'svg_art.dart';
 import 'town_light.dart';
 import 'town_lights.dart';
@@ -13,9 +14,17 @@ import 'town_lights.dart';
 /// faded in by the bulbs earned there, the moving lights, and a badge per
 /// chapter. Tapping an open plot or its badge enters its street.
 class TownScene extends StatelessWidget {
-  const TownScene({super.key, required this.town, required this.onEnter});
+  const TownScene({
+    super.key,
+    required this.town,
+    required this.onEnter,
+    this.revealing,
+  });
 
   final Town town;
+
+  /// A chapter just opened by a finale: a glow pulses on its plot.
+  final int? revealing;
   final ValueChanged<int> onEnter;
 
   @override
@@ -42,6 +51,15 @@ class TownScene extends StatelessWidget {
               ),
           ],
           Positioned.fill(child: TownLights(town: town)),
+          if (revealing case final chapter?)
+            Positioned(
+              left: TownLayout.plotCentre(chapter).x,
+              top: TownLayout.plotCentre(chapter).y,
+              child: const FractionalTranslation(
+                translation: Offset(-0.5, -0.5),
+                child: AreaRevealGlow(key: ValueKey('town-reveal-glow')),
+              ),
+            ),
           Positioned.fill(
             child: GestureDetector(
               key: const ValueKey('town-ground'),

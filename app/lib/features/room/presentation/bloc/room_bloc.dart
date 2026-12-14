@@ -21,6 +21,7 @@ import '../../domain/usecases/build_replay.dart';
 import '../../domain/usecases/build_room_pass.dart';
 import '../../domain/usecases/find_hint.dart';
 import '../../domain/usecases/find_next_level.dart';
+import '../../domain/usecases/load_chapter_progress.dart';
 import '../../domain/usecases/find_short_path.dart';
 import '../../domain/usecases/flip_switch.dart';
 import '../../domain/usecases/pick_screw.dart';
@@ -64,6 +65,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     required this._recordPlayDay,
     required this._buildPass,
     required this._findNext,
+    required this._chapterProgress,
   }) : super(const RoomLoading()) {
     on<RoomStarted>(_onStarted);
     on<SwitchFlipped>(_onSwitchFlipped);
@@ -106,6 +108,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   final RecordPlayDay _recordPlayDay;
   final BuildRoomPass _buildPass;
   final FindNextLevel _findNext;
+  final LoadChapterProgress _chapterProgress;
 
   Future<void> _onStarted(RoomStarted event, Emitter<RoomState> emit) async {
     final result = await _repository.load(event.roomId);
@@ -190,6 +193,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           streakBonus: 0,
         ),
       );
+      // The chapter as it was, to tell whether this pass completes it.
+      final before = pass == null
+          ? null
+          : await _chapterProgress(current.room.id);
       final saved = await _recordResult(
         levelId: current.room.id,
         bulbs: bulbs,
@@ -213,12 +220,20 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           }
         }
       }
-      // The pass card's Next level, once the save may have opened a chapter.
+      // The pass screen's Next level and street of homes, once the save
+      // may have lit a home or opened a chapter.
       if (pass != null) {
         final next = await _findNext(current.room.id);
-        if (next != null) {
+        final chapter = (await _chapterProgress(current.room.id))
+            ?.since(before);
+        if (next != null || chapter != null) {
           if (state case final RoomReady now when now.pass == pass) {
-            emit(now.copyWith(pass: () => pass.withNext(next)));
+            emit(
+              now.copyWith(
+                pass: () =>
+                    pass.withFollowUp(nextLevelId: next, chapter: chapter),
+              ),
+            );
           }
         }
       }

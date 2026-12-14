@@ -57,6 +57,12 @@ abstract final class AppDurations {
   static const replayAfter = Duration(milliseconds: 1200);
   static const replaySlowdown = 3;
 
+  /// The chapter finale's sparks fall for this long, then rest.
+  static const finaleSparks = Duration(milliseconds: 3200);
+
+  /// One pulse of the glow round a newly opened area on the town.
+  static const areaReveal = Duration(milliseconds: 1400);
+
   /// One on-off cycle of the short path flashing after an MCB trip.
   static const shortFlash = Duration(milliseconds: 500);
 }
@@ -106,6 +112,33 @@ abstract final class AppSizes {
   static const passFrostSigma = 12.0;
   static const passContentMaxWidth = 440.0;
   static const passChipRadius = 24.0;
+
+  /// The street of homes on the pass screen: its height, and how much
+  /// this level's home is drawn bigger than the others.
+  static const passStripHomeHeight = 44.0;
+  static const passStripCurrentScale = 1.22;
+  static const passStripRadius = 18.0;
+
+  /// The chapter finale: festival light bulbs, sparks, and the bulb on its
+  /// total.
+  static const toranBulbs = 16;
+  static const toranBulb = 9.0;
+  static const toranSag = 0.08;
+  static const toranTop = 0.17;
+  static const toranString = 1.5;
+  static const toranGlow = 6.0;
+  static const toranBulbAspect = 1.3;
+  static const finaleSparkCount = 70;
+  static const finaleSpark = 6.0;
+
+  /// Sparks rest in the top share of the screen, falling from this share
+  /// above it.
+  static const finaleSparkBand = 0.45;
+  static const finaleSparkDrop = 0.2;
+  static const finaleBulbScale = 0.75;
+
+  /// The glow round a newly opened area on the town, in town units.
+  static const revealGlowRadius = 70.0;
 
   /// Bulbs on the pass screen are drawn bigger than in lists.
   static const passBulbScale = 1.6;

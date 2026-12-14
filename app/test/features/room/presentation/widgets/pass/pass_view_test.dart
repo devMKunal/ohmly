@@ -2,12 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ohmly/core/constants/app_constants.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
+import 'package:ohmly/features/room/domain/entities/chapter_progress.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
 import 'package:ohmly/features/room/domain/entities/room_pass.dart';
 import 'package:ohmly/features/room/domain/usecases/build_room_pass.dart';
 import 'package:ohmly/features/room/domain/usecases/run_room_check.dart';
 import 'package:ohmly/features/room/domain/usecases/trace_current.dart';
 import 'package:ohmly/features/room/presentation/widgets/glass_bulb.dart';
+import 'package:ohmly/features/room/presentation/widgets/pass/chapter_strip.dart';
 import 'package:ohmly/features/room/presentation/widgets/pass/circuit_diagram.dart';
 import 'package:ohmly/features/room/presentation/widgets/pass/pass_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/room_scene_view.dart';
@@ -37,6 +39,7 @@ void main() {
     VoidCallback? onReplay,
     VoidCallback? onNext,
     VoidCallback? onLight,
+    VoidCallback? onFinish,
     bool saveFailure = false,
   }) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -56,6 +59,7 @@ void main() {
             onReplay: onReplay ?? () {},
             onNext: onNext,
             onLightUpHome: onLight,
+            onFinishChapter: onFinish,
             saveFailure: saveFailure,
           ),
         ),
@@ -239,5 +243,61 @@ void main() {
     await pump(tester, saveFailure: true);
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.saveFailed), findsOneWidget);
+  });
+
+  ChapterProgress chapter({int lit = 4, bool justCompleted = false}) =>
+      ChapterProgress(
+        chapter: 1,
+        homes: [
+          for (var k = 0; k < 8; k++)
+            k < lit
+                ? const Bulbs(solved: true, withinPar: true, noHints: false)
+                : (k < 7 ? Bulbs.none : null),
+        ],
+        current: lit,
+        justCompleted: justCompleted,
+      );
+
+  testWidgets('the street of homes sits on top once the chapter is known', (
+    tester,
+  ) async {
+    await pump(tester, onNext: () {});
+    await tester.pumpAndSettle();
+    expect(find.byType(ChapterStrip), findsNothing);
+
+    await pump(
+      tester,
+      passOverride: pass.withFollowUp(chapter: chapter()),
+      onNext: () {},
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ChapterStrip), findsOneWidget);
+    expect(find.text(AppStrings.homesLitOf(4, 8)), findsOneWidget);
+    final strip = tester.getRect(find.byType(ChapterStrip));
+    final bulbs = tester.getRect(find.byType(GlassBulb).first);
+    expect(strip.bottom, lessThan(bulbs.top));
+    expect(find.byKey(const ValueKey('pass-next')), findsOneWidget);
+    expect(find.text(AppStrings.streetComplete), findsNothing);
+  });
+
+  testWidgets('the pass that completes the chapter offers Finish chapter', (
+    tester,
+  ) async {
+    var finished = 0;
+    await pump(
+      tester,
+      passOverride: pass.withFollowUp(
+        nextLevelId: 'c02_l01',
+        chapter: chapter(lit: 8, justCompleted: true),
+      ),
+      onNext: () {},
+      onLight: () {},
+      onFinish: () => finished++,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.streetComplete), findsOneWidget);
+    expect(find.byKey(const ValueKey('pass-next')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('pass-finish')));
+    expect(finished, 1);
   });
 }

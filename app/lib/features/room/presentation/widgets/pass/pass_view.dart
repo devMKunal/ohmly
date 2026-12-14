@@ -12,6 +12,7 @@ import '../../../domain/entities/room_pass.dart';
 import '../room_alert.dart';
 import '../room_scene_view.dart';
 import 'bulb_reveal.dart';
+import 'chapter_strip.dart';
 import 'circuit_diagram.dart';
 
 /// The pass screen (Dev, Dec 8: "show the pass screen all over with some
@@ -19,7 +20,10 @@ import 'circuit_diagram.dart';
 /// level: the room stays behind, blurred and dimmed, while the 3 glass
 /// bulbs click on one by one in the middle. The room behind is a still
 /// picture with its lamps already lit: nothing in it moves or changes.
-/// Under the bulbs: wires against par and cases passed.
+/// Above them, the chapter's street of homes (lit by saved bulbs); on the
+/// pass that completes the chapter, "Street complete!" and Finish chapter
+/// in place of Next level. Under the bulbs: wires against par and cases
+/// passed.
 /// The circuit diagram of the player's wiring shows under the score with
 /// no extra tap (Dev, Dec 8); the middle scrolls when it is tall. At the
 /// bottom: Next level, Replay, Light up the home (the bulbs fly to the
@@ -40,6 +44,7 @@ class PassView extends StatelessWidget {
     required this.onReplay,
     this.onNext,
     this.onLightUpHome,
+    this.onFinishChapter,
     this.streakBonus = 0,
     this.saveFailure = false,
   });
@@ -64,6 +69,10 @@ class PassView extends StatelessWidget {
 
   /// Null when the level has no home on a street (showcase rooms).
   final VoidCallback? onLightUpHome;
+
+  /// Opens the chapter finale; shown instead of Next level when this pass
+  /// completed the chapter.
+  final VoidCallback? onFinishChapter;
   final int streakBonus;
   final bool saveFailure;
 
@@ -159,6 +168,10 @@ class PassView extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final place = LevelPlace.of(room.id);
     final diagram = pass.diagram;
+    final chapter = pass.chapter;
+    final finish = chapter != null && chapter.justCompleted
+        ? onFinishChapter
+        : null;
     return Padding(
       key: const ValueKey('pass-overlay'),
       padding: const EdgeInsets.all(AppSizes.gutter),
@@ -166,6 +179,8 @@ class PassView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSizes.gutter * 0.6,
         children: [
+          if (chapter != null)
+            ChapterStrip(key: const ValueKey('pass-strip'), progress: chapter),
           // The score and the diagram float in the middle; they scroll
           // when they are taller than the space.
           Expanded(
@@ -216,6 +231,16 @@ class PassView extends StatelessWidget {
                           _Chip(AppStrings.casesPassed(passedCases, cases)),
                         ],
                       ),
+                      if (chapter != null && chapter.justCompleted)
+                        Text(
+                          AppStrings.streetComplete,
+                          key: const ValueKey('pass-street-complete'),
+                          textAlign: TextAlign.center,
+                          style: text.titleLarge?.copyWith(
+                            color: PassColors.banner,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       if (bulbs.count < GameRules.bulbsPerLevel)
                         Text(
                           AppStrings.tryForAllBulbs,
@@ -250,7 +275,16 @@ class PassView extends StatelessWidget {
               ),
             ),
           ),
-          if (onNext case final next?)
+          if (finish != null)
+            FilledButton(
+              key: const ValueKey('pass-finish'),
+              onPressed: finish,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppSizes.minTapTarget + 8),
+              ),
+              child: const Text(AppStrings.finishChapter),
+            )
+          else if (onNext case final next?)
             FilledButton(
               key: const ValueKey('pass-next'),
               onPressed: next,
@@ -271,7 +305,7 @@ class PassView extends StatelessWidget {
               ),
               if (onLightUpHome case final light?)
                 Expanded(
-                  child: onNext == null
+                  child: onNext == null && finish == null
                       ? FilledButton(
                           key: const ValueKey('room-light-home'),
                           onPressed: light,

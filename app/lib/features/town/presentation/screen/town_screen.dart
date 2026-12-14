@@ -10,7 +10,11 @@ import '../widgets/town_view.dart';
 /// Home: creates the town cubit and reloads it whenever the player comes
 /// back to the town; [TownView] renders it.
 class TownScreen extends StatelessWidget {
-  const TownScreen({super.key});
+  const TownScreen({super.key, this.revealing});
+
+  /// A chapter whose area a finale just opened: the town shows it lighting
+  /// up, with a card to start it.
+  final int? revealing;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,7 @@ class TownScreen extends StatelessWidget {
           builder: (context) => ReloadOnReturn(
             observer: getIt<RouteObserver<ModalRoute<void>>>(),
             onReturn: context.read<TownCubit>().load,
-            child: const TownView(),
+            child: TownView(revealing: revealing),
           ),
         ),
       ),

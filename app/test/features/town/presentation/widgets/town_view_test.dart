@@ -44,7 +44,11 @@ void main() {
     when(() => cubit.load()).thenAnswer((_) async {});
   });
 
-  Future<GoRouter> pump(WidgetTester tester, TownState state) async {
+  Future<GoRouter> pump(
+    WidgetTester tester,
+    TownState state, {
+    int? revealing,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -56,7 +60,7 @@ void main() {
           builder: (_, _) => Scaffold(
             body: BlocProvider<TownCubit>.value(
               value: cubit,
-              child: const TownView(),
+              child: TownView(revealing: revealing),
             ),
           ),
           routes: [
@@ -157,5 +161,39 @@ void main() {
   testWidgets('shows the failure key', (tester) async {
     await pump(tester, const TownFailed(ContentFailure()));
     expect(find.text('errorContent'), findsOneWidget);
+  });
+
+  group('after a chapter finale', () {
+    final chapter1 = {
+      for (final id in ['c01_l01', 'c01_l02']) id: id,
+    };
+
+    testWidgets('the newly opened area glows and a card offers to start it', (
+      tester,
+    ) async {
+      // Chapter 1's two built levels solved: chapter 2 opens.
+      final town = const BuildTown()(
+        [..._levels, levelEntry('c02_l01')],
+        {for (final id in chapter1.keys) id: progressFor(id)},
+      );
+      final router = await pump(tester, TownReady(town), revealing: 2);
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('town-reveal')), findsOneWidget);
+      expect(find.byKey(const ValueKey('town-reveal-glow')), findsOneWidget);
+      expect(find.text(AppStrings.areaNames[2]!), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('town-reveal-start')));
+      await _settle(tester);
+      expect(router.state.uri.toString(), '/street/2');
+    });
+
+    testWidgets('no reveal for a locked or unknown area', (tester) async {
+      await pump(tester, TownReady(_town()), revealing: 6);
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('town-reveal')), findsNothing);
+      expect(find.byKey(const ValueKey('town-reveal-glow')), findsNothing);
+      await pump(tester, TownReady(_town()), revealing: 42);
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('town-reveal')), findsNothing);
+    });
   });
 }

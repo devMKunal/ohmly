@@ -26,7 +26,9 @@ import 'package:ohmly/features/room/data/repositories/hint_repository_impl.dart'
 import 'package:ohmly/features/room/domain/usecases/build_replay.dart';
 import 'package:ohmly/features/room/domain/usecases/build_room_pass.dart';
 import 'package:ohmly/features/room/domain/usecases/find_hint.dart';
+import 'package:ohmly/features/room/domain/entities/chapter_progress.dart';
 import 'package:ohmly/features/room/domain/usecases/find_next_level.dart';
+import 'package:ohmly/features/room/domain/usecases/load_chapter_progress.dart';
 import 'package:ohmly/features/room/domain/usecases/place_hint_wire.dart';
 import 'package:ohmly/features/room/domain/usecases/find_short_path.dart';
 import 'package:ohmly/features/room/domain/entities/room.dart';
@@ -54,6 +56,8 @@ class _MockRecord extends Mock implements RecordLevelResult {}
 
 class _MockFindNext extends Mock implements FindNextLevel {}
 
+class _MockChapterProgress extends Mock implements LoadChapterProgress {}
+
 final clock = FixedClock(DateTime.utc(2026, 12, 5));
 
 DraftRepositoryImpl _drafts(InMemoryDraftSource s) =>
@@ -63,6 +67,7 @@ void main() {
   late _MockRepo repo;
   late _MockRecord record;
   late _MockFindNext findNext;
+  late _MockChapterProgress chapterProgress;
   late Room room;
   late InMemoryDraftSource drafts;
   late InMemoryProgressSource progress;
@@ -78,6 +83,8 @@ void main() {
     record = _MockRecord();
     findNext = _MockFindNext();
     when(() => findNext(any())).thenAnswer((_) async => null);
+    chapterProgress = _MockChapterProgress();
+    when(() => chapterProgress(any())).thenAnswer((_) async => null);
     drafts = InMemoryDraftSource();
     progress = InMemoryProgressSource();
     wallet = InMemoryHintWalletSource();
@@ -128,6 +135,7 @@ void main() {
         SchematicBuilder(),
       ),
       findNext: findNext,
+      chapterProgress: chapterProgress,
     );
   }
 
@@ -227,6 +235,68 @@ void main() {
         ),
         () => findNext(room.id),
       ]);
+    },
+  );
+
+  ChapterProgress chapterWith(int solved) => ChapterProgress(
+    chapter: 1,
+    homes: [
+      for (var k = 0; k < 8; k++)
+        k < solved
+            ? const Bulbs(solved: true, withinPar: true, noHints: true)
+            : Bulbs.none,
+    ],
+    current: 8,
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'the pass learns its chapter; the pass that completes it says so',
+    setUp: () {
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(room));
+      var calls = 0;
+      // Read before the save (7 lit), then after it (8 lit).
+      when(() => chapterProgress(room.id))
+          .thenAnswer((_) async => chapterWith(calls++ == 0 ? 7 : 8));
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    verify: (bloc) {
+      final chapter = (bloc.state as RoomReady).pass?.chapter;
+      expect(chapter?.lit, 8);
+      expect(chapter?.justCompleted, isTrue);
+      verifyInOrder([
+        () => chapterProgress(room.id),
+        () => record(
+          levelId: any(named: 'levelId'),
+          bulbs: any(named: 'bulbs'),
+          wiring: any(named: 'wiring'),
+        ),
+        () => chapterProgress(room.id),
+      ]);
+    },
+  );
+
+  blocTest<RoomBloc, RoomState>(
+    'replaying a finished chapter does not complete it again',
+    setUp: () {
+      when(() => repo.load(any())).thenAnswer((_) async => Ok(room));
+      when(() => chapterProgress(room.id))
+          .thenAnswer((_) async => chapterWith(8));
+    },
+    build: build,
+    act: (bloc) async {
+      bloc.add(const RoomStarted('demo'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const TestPressed());
+    },
+    verify: (bloc) {
+      final chapter = (bloc.state as RoomReady).pass?.chapter;
+      expect(chapter?.complete, isTrue);
+      expect(chapter?.justCompleted, isFalse);
     },
   );
 

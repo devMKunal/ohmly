@@ -12,6 +12,9 @@ class TownCubit extends Cubit<TownState> {
   /// Also called on return from a street or room, so new bulbs show.
   Future<void> load() async {
     final town = await _loadTown();
+    // The town page can be replaced while it loads (a finale's reveal
+    // opens a new one).
+    if (isClosed) return;
     emit(town.when(ok: TownReady.new, err: TownFailed.new));
   }
 }

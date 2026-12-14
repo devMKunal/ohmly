@@ -35,4 +35,13 @@ void main() {
     act: (c) => c.load(),
     expect: () => [const TownFailed(ContentFailure())],
   );
+
+  test('a load that ends after the page closed emits nothing', () async {
+    when(() => loadTown()).thenAnswer((_) async => Ok(town));
+    final cubit = TownCubit(loadTown);
+    final loading = cubit.load();
+    await cubit.close();
+    await expectLater(loading, completes);
+    expect(cubit.state, const TownLoading());
+  });
 }

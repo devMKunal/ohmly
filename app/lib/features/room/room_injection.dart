@@ -18,6 +18,7 @@ import 'domain/usecases/build_replay.dart';
 import 'domain/usecases/build_room_pass.dart';
 import 'domain/usecases/find_hint.dart';
 import 'domain/usecases/find_next_level.dart';
+import 'domain/usecases/load_chapter_progress.dart';
 import 'domain/usecases/find_short_path.dart';
 import 'domain/usecases/flip_switch.dart';
 import 'domain/usecases/pick_screw.dart';
@@ -80,6 +81,7 @@ void registerRoomFeature(GetIt di) {
     ..registerLazySingleton(SchematicBuilder.new)
     ..registerLazySingleton(() => BuildRoomPass(di(), di(), di()))
     ..registerLazySingleton(() => FindNextLevel(di()))
+    ..registerLazySingleton(() => LoadChapterProgress(di()))
     ..registerFactory(
       () => RoomListCubit(repository: di(), loadProgress: di(), loadTown: di()),
     )
@@ -110,6 +112,7 @@ void registerRoomFeature(GetIt di) {
         recordPlayDay: di(),
         buildPass: di(),
         findNext: di(),
+        chapterProgress: di(),
       ),
     );
 }

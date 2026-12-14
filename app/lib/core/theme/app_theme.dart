@@ -112,6 +112,43 @@ abstract final class PassColors {
   /// blur (the phone asks for less motion) so the text still reads.
   static const frost = Color(0xB3141A33);
   static const frostPlain = Color(0xE6141A33);
+
+  /// The glow round a newly opened area on the town pulses between these.
+  static const revealGlowLow = 0.25;
+  static const revealGlowHigh = 0.6;
+
+  /// The street of homes: its panel, edge, and this level's home glow.
+  static const strip = Color(0x8C11152A);
+  static const stripEdge = Color(0x40F2A93B);
+  static const currentGlow = Color(0xE6F2A93B);
+  static const banner = Color(0xFFFFE08A);
+}
+
+/// The chapter finale (design board "Chapter progress + chapter finale").
+abstract final class FinaleColors {
+  static const card = Color(0xD111152A);
+  static const warmth = Color(0x59F2A93B);
+  static const warmthClear = Color(0x00F2A93B);
+
+  /// Festival lights (toran) and the sparks, in the wire and lamp colours.
+  static const lights = [
+    Color(0xFFFFD978),
+    Color(0xFFFF8A00),
+    Color(0xFFE53935),
+    Color(0xFF7FD37F),
+  ];
+  static const sparks = [
+    OhmlyColors.lamp,
+    Color(0xFFFFE08A),
+    Color(0xFFE53935),
+    Color(0xFF7FB3FF),
+    OhmlyColors.white,
+  ];
+  static const string = Color(0xFF3A4570);
+
+  /// How strong a festival light's halo and a spark are.
+  static const halo = 0.45;
+  static const spark = 0.85;
 }
 
 abstract final class DiagramColors {

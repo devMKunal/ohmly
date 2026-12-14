@@ -2,7 +2,10 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ohmly/features/chapter_finale/presentation/widgets/chapter_finale_view.dart';
 import 'package:ohmly/features/room/presentation/widgets/pass/pass_view.dart';
+import 'package:ohmly/features/town/presentation/widgets/town_view.dart';
 import 'package:ohmly/bootstrap.dart';
 import 'package:ohmly/core/config/flavor.dart';
 import 'package:ohmly/core/constants/app_strings.dart';
@@ -372,6 +375,24 @@ void main() {
       findsOneWidget,
     );
     expect(copied, startsWith('{\n  "id": "c06_l04",'));
+  });
+
+  testWidgets('the finale and the town reveal have routes', (tester) async {
+    await tester.pumpWidget(const OhmlyApp(flavor: Flavor.dev));
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.byType(TownView)));
+    router.go('/street/1/finale');
+    await tester.pumpAndSettle();
+    expect(find.byType(ChapterFinaleView), findsOneWidget);
+    expect(
+      find.text(AppStrings.chapterComplete(1).toUpperCase()),
+      findsOneWidget,
+    );
+    router.go('/?reveal=2');
+    await tester.pumpAndSettle();
+    expect(find.byType(TownView), findsOneWidget);
+    // Chapter 2 is still locked on a fresh install: no reveal.
+    expect(find.byKey(const ValueKey('town-reveal')), findsNothing);
   });
 }
 

@@ -88,6 +88,12 @@ class RoomView extends StatelessWidget {
               ),
               null => null,
             },
+            onFinishChapter: switch (pass.chapter) {
+              final chapter? => () => context.go(
+                Routes.finaleFor(chapter.chapter),
+              ),
+              null => null,
+            },
           ),
         RoomReady(
           :final room,

@@ -62,6 +62,25 @@ abstract final class AppStrings {
   static const nextLevel = 'Next level';
   static const replayLevel = 'Replay';
   static const backToRoom = 'Back to the room';
+
+  /// Chapter progress on the pass screen and the chapter finale.
+  static String homesLitOf(int lit, int of) => '$lit / $of homes lit';
+  static String chapterStrip(String area, int chapter) =>
+      '${area.toUpperCase()} · CHAPTER $chapter';
+  static const streetComplete = 'Street complete!';
+  static const finishChapter = 'Finish chapter';
+  static String chapterComplete(int chapter) => 'Chapter $chapter complete';
+  static String areaLit(String area) => '$area is lit!';
+  static String bulbsOf(int bulbs, int of) => '$bulbs / $of bulbs';
+  static const finaleNote =
+      'Every home on the street has light. Come back for missing bulbs any '
+      'time.';
+  static const openNextArea = 'Open the next area';
+  static const moreAreasSoon = 'More areas are coming soon.';
+  static const backToStreet = 'Back to the street';
+  static const newAreaUnlocked = 'New area unlocked';
+  static String newHomes(int homes) => '$homes new homes to light.';
+  static String startChapter(int chapter) => 'Start chapter $chapter';
   static const tryForAllBulbs =
       'Rewire with fewer wires or no hints to light every bulb.';
   static const closeBox = 'Close box';
